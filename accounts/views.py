@@ -392,3 +392,6 @@ class LogOutConfirmView(LoginRequiredMixin, TemplateView):
 
 class LogOutView(BaseLogoutView):
     template_name = "accounts/log_out.html"
+
+class IndexView(TemplateView):
+    template_name = "accounts/index.html"

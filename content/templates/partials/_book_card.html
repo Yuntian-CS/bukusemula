@@ -1,0 +1,68 @@
+
+<div class="book-card h-100">
+
+    <!-- Seller Information -->
+    <div class="book-seller">
+
+        <img
+            src="{{ book.seller.avatar_url|default:'https://placehold.co/40x40' }}"
+            alt="{{ book.seller.nickname }}"
+            class="seller-avatar"
+        >
+
+        <div class="seller-details">
+
+            <div class="seller-name">
+                {{ book.seller.nickname }}
+                · UKM
+            </div>
+
+            <div class="seller-time">
+                {% if book.created_at %}
+                    {{ book.created_at|timesince }} ago
+                {% else %}
+                    Recently listed
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Book Image -->
+    <div class="book-image">
+
+        <img
+            src="{{ book.image_url|default:'https://placehold.co/128x183' }}"
+            alt="{{ book.title }}"
+        >
+
+    </div>
+
+
+    <!-- Book Details -->
+    <div class="book-details">
+
+        <h6 class="book-title">
+            {{ book.title }}
+        </h6>
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <span class="book-price">
+                RM {{ book.price }}
+            </span>
+
+            {% if book.quality %}
+                <span class="book-quality">
+                    {{ book.quality }}
+                </span>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+

@@ -15,11 +15,13 @@ from .views import (
         RestorePasswordDoneView,
         RestorePasswordView,
         SignUpView,
+        IndexView,
         )
 
 app_name = "accounts"
 
 urlpatterns = [
+        path("", IndexView.as_view(), name="index"),
         path("log-in/", LogInView.as_view(), name="log_in"),
         path("log-out/confirm/", LogOutConfirmView.as_view(), name="log_out_confirm"),
         path("log-out/", LogOutView.as_view(), name="log_out"),
