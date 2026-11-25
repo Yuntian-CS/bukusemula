@@ -16,7 +16,13 @@ urlpatterns = [
     path("language/", ChangeLanguageView.as_view(), name="change_language"),
     path("accounts/", include("accounts.urls")),
     path("books/", include('books.urls')),
-]
+    path("wishlist/", include('wishlist.urls')),
+    path("chat/", include('chat.urls')),
+    path("sell/", include('sell.urls')),
+
+
+
+    ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

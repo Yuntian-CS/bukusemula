@@ -4,6 +4,4 @@ import datetime
 # Create your views here.
 
 def index(request):
-    now = datetime.datetime.now()
-    html = '<html lang="en"><body>It is now %s.</body></html>' % now
-    return HttpResponse(html)
+    return render(request, "books/index.html")

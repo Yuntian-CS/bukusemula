@@ -41,7 +41,7 @@ Library | BukuSemula
 
 			<aside class="col-12 col-lg-3 col-xl-2">
 
-				<form method="GET" action="{% url 'textbooks' %}"
+				<form method="GET" action="/books/"
 						   class="filter-sidebar">
 
 					<!-- FILTER HEADER -->
@@ -49,7 +49,7 @@ Library | BukuSemula
 
 						<h6>Filters</h6>
 
-						<a href="{% url 'textbooks' %}"
+						<a href="/books/"
 						   class="reset-filter">
 							Reset all
 						</a>
@@ -310,7 +310,7 @@ Library | BukuSemula
 
 					<!-- SORT FORM -->
 					<form id="sort-form" method="GET"
-							     action="{% url 'textbooks' %}">
+							     action="/books/">
 
 						{% for key, value in request.GET.items %}
 
@@ -356,7 +356,7 @@ Library | BukuSemula
 								Try adjusting your filters or search criteria.
 								</p>
 
-								<a href="{% url 'textbooks' %}"
+								<a href="/books/"
 								   class="btn btn-reset-empty">
 									Clear filters
 								</a>

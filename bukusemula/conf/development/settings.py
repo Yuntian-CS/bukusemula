@@ -51,7 +51,10 @@ INSTALLED_APPS = [
         # Application apps
         "main",
         "accounts",
-        "books"
+        "books",
+        "chat",
+        "wishlist",
+        "sell",
         ]
 
 MIDDLEWARE = [
