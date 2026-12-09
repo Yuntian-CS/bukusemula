@@ -1,0 +1,498 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+{{ book.title }} | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/book_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="book-detail-page">
+
+	<div class="container-fluid px-4 px-lg-5 py-4">
+
+		<!-- BREADCRUMB -->
+		<nav aria-label="breadcrumb" class="mb-4">
+
+			<ol class="breadcrumb detail-breadcrumb">
+
+				<li class="breadcrumb-item">
+					<a href="{% url 'books:index' %}">
+						Browse Books
+					</a>
+				</li>
+
+				<li class="breadcrumb-item">
+					{{ book.category }}
+				</li>
+
+				<li class="breadcrumb-item active">
+					{{ book.title }}
+				</li>
+
+			</ol>
+
+		</nav>
+
+
+		<!-- MAIN DETAIL LAYOUT -->
+		<div class="row g-4">
+
+			<!-- LEFT COLUMN -->
+			<div class="col-12 col-xl-8">
+
+				<!-- =========================
+					BOOK IMAGE GALLERY
+					========================== -->
+
+					<section class="book-gallery">
+
+						<!-- MAIN IMAGE -->
+						<div class="book-gallery-main">
+
+							{% if book_images %}
+
+							{% with first_image=book_images.0 %}
+
+							<img
+									id="main-book-image"
+									src="{{ first_image.image.url }}"
+									alt="{{ book.title }}"
+									class="main-book-image"
+									>
+
+									{% endwith %}
+
+									{% else %}
+
+									<div class="no-book-image">
+										<i class="bi bi-book"></i>
+										<span>No book image available</span>
+									</div>
+
+									{% endif %}
+
+									<!-- IMAGE COUNTER -->
+									{% if book_images %}
+
+									<div class="image-counter">
+										<i class="bi bi-images"></i>
+
+										<span id="image-counter">
+											1 / {{ book_images|length }} photos
+										</span>
+									</div>
+
+									{% endif %}
+
+						</div>
+
+
+						<!-- IMAGE THUMBNAILS -->
+						{% if book_images|length > 1 %}
+
+						<div class="book-image-thumbnails">
+
+							{% for image in book_images %}
+
+							<button
+									type="button"
+									class="thumbnail-button {% if forloop.first %}active{% endif %}"
+									data-image-url="{{ image.image.url }}"
+									data-image-index="{{ forloop.counter }}"
+									aria-label="View book photo {{ forloop.counter }}"
+									>
+
+									<img
+											src="{{ image.image.url }}"
+											alt="{{ book.title }} photo {{ forloop.counter }}"
+											>
+
+							</button>
+
+									{% endfor %}
+
+						</div>
+
+								{% endif %}
+
+								<p class="gallery-caption">
+								Photos shared by the seller.
+								Ask for more details through the contact option.
+								</p>
+
+					</section>
+
+
+					<!-- =========================
+						BOOK INFORMATION
+						========================== -->
+
+						<section class="book-information">
+
+							<!-- STATUS BADGES -->
+							<div class="book-status-badges">
+
+								<span class="status-badge for-sale">
+									For sale
+								</span>
+
+								<span class="status-badge available">
+									Available
+								</span>
+
+							</div>
+
+
+							<!-- TITLE -->
+							<div class="book-heading">
+
+								<h1>
+									{{ book.title }}
+								</h1>
+
+								<p class="book-detail-author">
+								{{ book.author }}
+								</p>
+
+								<p class="book-category">
+								{{ book.category }}
+								</p>
+
+							</div>
+
+
+							<!-- PRICE -->
+							<div class="book-detail-price">
+
+								<span>
+									RM {{ book.price|floatformat:2 }}
+								</span>
+
+							</div>
+
+
+							<div class="detail-divider"></div>
+
+
+							<!-- ACTION BUTTONS -->
+							<div class="book-action-buttons">
+
+								{% if book.user.userdetail.email %}
+
+								<a
+										href="mailto:{{ book.user.userdetail.email }}?subject=Enquiry about {{ book.title|urlencode }}"
+										class="btn-book-primary"
+										>
+										<i class="bi bi-chat-dots"></i>
+										Make an offer
+								</a>
+
+								<a
+										href="mailto:{{ book.user.userdetail.email }}?subject=Interested in {{ book.title|urlencode }}"
+										class="btn-book-secondary"
+										>
+										<i class="bi bi-envelope"></i>
+										Contact owner
+								</a>
+
+								{% else %}
+
+								<a
+										href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+										class="btn-book-primary"
+										>
+										<i class="bi bi-person"></i>
+										View seller profile
+								</a>
+
+								{% endif %}
+
+							</div>
+
+
+							<!-- CONDITION -->
+							<div class="book-condition-info">
+
+								<div class="detail-icon">
+									<i class="bi bi-bookmark-check"></i>
+								</div>
+
+								<div>
+
+									<span class="detail-label">
+										Condition
+									</span>
+
+									<strong>
+										{{ book.get_condition_display }}
+									</strong>
+
+								</div>
+
+							</div>
+
+
+							<!-- ABOUT BOOK -->
+							<div class="about-book">
+
+								<h5>About this book</h5>
+
+								<p>
+								{{ book.description|linebreaksbr }}
+								</p>
+
+							</div>
+
+
+							<!-- LOCATION INFORMATION -->
+							<div class="book-location-card">
+
+								<div class="location-detail">
+
+									<i class="bi bi-geo-alt"></i>
+
+									<span>
+										Meet at {{ book.location }}
+									</span>
+
+								</div>
+
+								<div class="location-detail secondary">
+
+									<i class="bi bi-clock"></i>
+
+									<span>
+										Listed {{ book.pub_date|timesince }} ago
+									</span>
+
+								</div>
+
+							</div>
+
+						</section>
+
+			</div>
+
+
+			<!-- RIGHT COLUMN -->
+			<div class="col-12 col-xl-4">
+
+				<aside class="seller-sidebar">
+
+					<div class="seller-card">
+
+						<div class="seller-card-heading">
+							MEET THE OWNER
+						</div>
+
+
+						<!-- SELLER PROFILE -->
+						<div class="seller-profile">
+
+							<a href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}">
+
+								{% if book.user.userdetail.picture %}
+
+								<img
+										src="{{ book.user.userdetail.picture }}"
+										alt="{{ book.user.username }}"
+										class="seller-profile-picture"
+										>
+
+										{% else %}
+
+										<img
+												src="https://placehold.co/50x50"
+												alt="{{ book.user.username }}"
+												class="seller-profile-picture"
+												>
+
+												{% endif %}
+
+							</a>
+
+
+										<div class="seller-profile-info">
+
+											<a
+													href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+													class="seller-profile-name"
+													>
+													{{ book.user.username }}
+											</a>
+
+												<span class="seller-verification">
+													BukuSemula Member
+												</span>
+
+										</div>
+
+						</div>
+
+
+						<!-- SELLER DETAILS -->
+						<div class="seller-academic-info">
+
+							{% if book.user.userdetail.study_field %}
+
+							<p>
+							{{ book.user.userdetail.study_field }}
+							</p>
+
+							{% endif %}
+
+							<p>
+							Member since
+							{{ book.user.date_joined|date:"F Y" }}
+							</p>
+
+						</div>
+
+
+						<div class="seller-divider"></div>
+
+
+						<p class="seller-contact-caption">
+						Interested in this textbook?
+						Contact the owner for more information.
+						</p>
+
+
+						<!-- CONTACT OWNER -->
+						{% if book.user.userdetail.email %}
+
+						<a
+								href="mailto:{{ book.user.userdetail.email }}?subject=Enquiry about {{ book.title|urlencode }}"
+								class="seller-contact-button"
+								>
+								<i class="bi bi-chat-dots"></i>
+								Contact Owner
+						</a>
+
+						{% else %}
+
+						<a
+								href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+								class="seller-contact-button"
+								>
+								<i class="bi bi-person"></i>
+								View Seller Profile
+						</a>
+
+						{% endif %}
+
+
+						<a
+								href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+								class="seller-view-profile"
+								>
+								View {{ book.user.username }}'s profile
+								<i class="bi bi-arrow-up-right"></i>
+						</a>
+
+					</div>
+
+				</aside>
+
+			</div>
+
+		</div>
+
+
+		<!-- =========================
+			SIMILAR LISTINGS
+			========================== -->
+
+			{% if similar_books %}
+
+			<section class="similar-listings">
+
+				<div class="similar-heading">
+
+					<h2>Similar listings</h2>
+
+					<a href="{% url 'books:index' %}">
+						Browse all books
+						<i class="bi bi-arrow-right"></i>
+					</a>
+
+				</div>
+
+
+				<div class="row g-3 g-lg-4">
+
+					{% for similar in similar_books %}
+
+					<div class="col-12 col-sm-6 col-lg-4 col-xl-2">
+
+						{% include 'partials/_book_card.html' with book=similar %}
+
+					</div>
+
+					{% endfor %}
+
+				</div>
+
+			</section>
+
+			{% endif %}
+
+	</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+	document.addEventListener("DOMContentLoaded", function () {
+
+		// BOOK IMAGE GALLERY
+
+		const mainImage = document.getElementById("main-book-image");
+
+		const thumbnails = document.querySelectorAll(".thumbnail-button");
+
+		const imageCounter = document.getElementById("image-counter");
+
+		thumbnails.forEach(function (thumbnail) {
+
+			thumbnail.addEventListener("click", function () {
+
+				const imageUrl = this.dataset.imageUrl;
+				const imageIndex = this.dataset.imageIndex;
+
+				if (mainImage) {
+					mainImage.src = imageUrl;
+				}
+
+				thumbnails.forEach(function (item) {
+					item.classList.remove("active");
+				});
+
+				this.classList.add("active");
+
+				if (imageCounter) {
+					imageCounter.textContent =
+						imageIndex + " / " + thumbnails.length + " photos";
+				}
+
+			});
+
+		});
+
+	});
+
+</script>
+
+{% endblock %}
+

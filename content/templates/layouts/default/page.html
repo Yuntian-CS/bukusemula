@@ -1,196 +1,498 @@
 {% load bootstrap5 i18n static %}
-{% bootstrap_css %}
-{% bootstrap_javascript %}
 
 {% get_current_language as language_code %}
 
 <!DOCTYPE html>
 <html lang="{{ language_code }}">
+
 	<head>
 
 		<meta charset="utf-8">
 
-		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="An secondhand book marketplace for college students.">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+
+		<meta name="description"
+		      content="A secondhand book marketplace for college students.">
+
 		<meta name="author" content="Yuntian Wu">
 
 		<link rel="icon" href="{% static 'favicon.ico' %}">
 
-		<title>Buklusemula: secondhand book marketplace</title>
+		<title>{% block title %}BukuSemula | Secondhand Book Marketplace{% endblock %}</title>
 
-		<link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-		<link href="{% static 'css/styles.css' %}" rel="stylesheet">
+
+		<!-- =================================
+			BOOTSTRAP 5 CSS
+			================================== -->
+
+			{% bootstrap_css %}
+
+			<link
+					href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}"
+					rel="stylesheet"
+					>
+
+					<!-- GLOBAL CSS -->
+			<link
+					href="{% static 'css/styles.css' %}"
+					rel="stylesheet"
+					>
+
+					<!-- PAGE-SPECIFIC CSS -->
+			{% block extra_css %}
+			{% endblock %}
 
 	</head>
 
+
 	<body>
-		<!-- top toolbar-->
-		<ul class="nav justify-content-around">
-				<a class="nav-link " href="{% url 'change_language' %}">{% translate 'language' %}</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link " href="/books/">{% translate 'Library' %}</a>
-			</li>
-			{% if request.user.is_authenticated %}
 
-			{% if request.user.is_superuser %}
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'admin:login' %}">
-					{% translate 'Django administration' %}
-				</a>
-			</li>
-			{% endif %}
+		<!-- =================================
+			TOP TOOLBAR
+			================================== -->
 
-			<!--profile dropdownlist-->
-			<li class="nav-item">
-				<a href="/wishlist/" class="nav-link-custom">
-					{% translate 'Wishlist' %}
-				</a>
-			</li>
+			<div class="top-toolbar">
 
-			<li class="nav-item">
-				<a href="/chat/" class="nav-link-custom">
-					{% translate 'Chat' %}
-					<span class="message-badge">2</span>
-				</a>
-			</li>
-			<!-- user dropdown menu-->
-			<li class="nav-item dropdown">
-				<a class="nav-link dropdown-toggle" href="#" id="navbarDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-					UserName
-				</a>
-				<ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+				<ul class="nav justify-content-around align-items-center">
+
 					<li class="nav-item">
-						<a class="dropdown-item" href="#" class="nav-link-custom">
-							{% translate 'My Listings' %}
+
+						<a class="nav-link"
+						   href="{% url 'change_language' %}">
+							{% translate 'Language' %}
 						</a>
+
 					</li>
+
+
 					<li class="nav-item">
-						<a class="dropdown-item" href="{% url 'accounts:index' %}">
-							{% translate 'My Account' %}
+
+						<a class="nav-link"
+						   href="{% url 'books:index' %}">
+							{% translate 'Library' %}
 						</a>
+
 					</li>
-					<li><hr class="dropdown-divider"></li>
-					<li>
-						<a class="dropdown-item text-danger" href="{% url 'accounts:log_out_confirm' %}">
-							{% translate 'Log out' %}
+
+
+					{% if request.user.is_authenticated %}
+
+					{% if request.user.is_superuser %}
+
+					<li class="nav-item">
+
+						<a class="nav-link"
+						   href="{% url 'admin:login' %}">
+							{% translate 'Django administration' %}
 						</a>
+
 					</li>
+
+					{% endif %}
+
+
+					<!-- WISHLIST -->
+
+					<li class="nav-item">
+
+						<a href="/wishlist/"
+						   class="nav-link-custom">
+							{% translate 'Wishlist' %}
+						</a>
+
+					</li>
+
+
+					<!-- CHAT -->
+
+					<li class="nav-item">
+
+						<a href="/chat/"
+						   class="nav-link-custom">
+
+							{% translate 'Chat' %}
+
+							<span class="message-badge">2</span>
+
+						</a>
+
+					</li>
+
+
+					<!-- USER DROPDOWN -->
+
+					<li class="nav-item dropdown">
+
+						<a
+								class="nav-link dropdown-toggle"
+								href="#"
+								id="navbarDropdownMenuLink"
+								role="button"
+								data-bs-toggle="dropdown"
+								aria-expanded="false"
+								>
+
+								{{ request.user.username }}
+
+						</a>
+
+
+							<ul
+									class="dropdown-menu"
+									aria-labelledby="navbarDropdownMenuLink"
+									>
+
+									<li>
+
+										<a
+												class="dropdown-item"
+												href="{% url 'accounts:index' %}"
+												>
+												{% translate 'My Account' %}
+										</a>
+
+									</li>
+
+
+								<li>
+
+									<a
+											class="dropdown-item"
+											href="{% url 'accounts:profile' %}"
+											>
+											{% translate 'My Profile' %}
+									</a>
+
+								</li>
+
+
+								<li>
+									<hr class="dropdown-divider">
+								</li>
+
+
+								<li>
+
+									<a
+											class="dropdown-item text-danger"
+											href="{% url 'accounts:log_out_confirm' %}"
+											>
+											{% translate 'Log out' %}
+									</a>
+
+								</li>
+
+							</ul>
+
+					</li>
+
+
+					{% else %}
+
+					<!-- SIGN UP -->
+
+					<li class="nav-item">
+
+						<a
+								class="nav-link"
+								href="{% url 'accounts:sign_up' %}"
+								>
+								{% translate 'Sign up' %}
+						</a>
+
+					</li>
+
+
+					<!-- LOG IN -->
+
+					<li class="nav-item">
+
+						<a
+								class="nav-link"
+								href="{% url 'accounts:log_in' %}"
+								>
+								{% translate 'Log in' %}
+						</a>
+
+					</li>
+
+					{% endif %}
+
+
+					<!-- LIST BOOK BUTTON -->
+
+					<li class="nav-item">
+
+						<a
+								class="btn btn-outline-success"
+								href="{% url 'sell' %}"
+								>
+								{% translate 'List books' %}
+						</a>
+
+					</li>
+
 				</ul>
-			</li>
 
-			{% else %}
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'accounts:sign_up' %}">
-					{% translate 'Sign up' %}
-				</a>
-			</li>
-			<li class="nav-item">
-				<a class="nav-link" href="{% url 'accounts:log_in' %}">
-					{% translate 'Log in' %}
-				</a>
-			</li>
-			{% endif %}
-			<!--Listing book button-->
-			<li class="nav-item">
-				<button type="button" class="tn btn-outline-success me-2">
-					<a class="nav-link" href="{% url 'sell:index' %}">
-						{% translate 'Sell books' %}
-					</a>
-				</button>
-			</li>
-		</ul>
-		<!--brand bar-->
-		<nav class="navbar navbar-expand-lg navbar-light bg-light static-top">
-			<div class="container-fluid">
-				<!-- Left: Home -->
-				<div class="navbar-brand-text">
-					<a class="navbar-brand" href="{% url 'index' %}">
-						<img src="https://getbootstrap.com//docs/5.0/assets/brand/bootstrap-logo.svg" alt="" width="30" height="24">
-						BukuSemula
-				</div>
-					</a>
-
-					<!-- Right: Search Bar -->
-					<form class="d-flex" role="search">
-						<input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-						<button class="btn btn-outline-success" type="submit">Search</button>
-					</form>
 			</div>
-		</nav>
-		<!--book categories-->
-		<ul class="nav nav-tabs sticky-top bg-white justify-content-around">
-			<li class="nav-item dropdown">
-				<a class="nav-link link-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Textbooks</a>
-				<ul class="dropdown-menu">
-				</ul>
-			</li>
-			<li class="nav-item link-dark dropdown">
-				<a class="nav-link link-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Fiction</a>
-				<ul class="dropdown-menu">
-				</ul>
-			</li>
-			<li class="nav-item link-dark dropdown">
-				<a class="nav-link link-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Non-Fiction</a>
-				<ul class="dropdown-menu">
-				</ul>
-			</li>
-			<li class="nav-item link-dark dropdown">
-				<a class="nav-link link-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Malay Books</a>
-				<ul class="dropdown-menu">
-				</ul>
-			</li>
-			<li class="nav-item link-dark dropdown">
-				<a class="nav-link link-dark dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Chinese Books</a>
-				<ul class="dropdown-menu">
-				</ul>
-			</li>
-
-		</ul>
-
-		<div class="container-fluid mt-3">
-
-			{% bootstrap_messages %}
-
-			{% block content %}
-			No content.
-			{% endblock content %}
-
-		</div>
 
 
-		<!--page footer-->
-		<footer class="bd-footer d-flex flex-wrap justify-content-around align-items-center py-5 mt-5 border-top"> 
-			<div>
-				<a class="Navbar-brand-text">
-					BukuSemula 				
-				</a>
-			</div>
-			<div class="d-flex justify-content-between">
-				<li>
-					<a class="nav-item" href="/faq">
-						FAQ
-					</a>
-				</li>
-				<li>
-					<a class="nav-item" href="/about">
-						About us
-					</a>
-				</li>
-				<li>
-					<a class="nav-item" href="/help"> 
-						Help & community guideline
-					</a>
-				</li>
-			</div>
+			<!-- =================================
+				BRAND BAR / SEARCH
+				================================== -->
+
+				<nav class="navbar navbar-expand-lg navbar-light bg-light static-top">
+
+					<div class="container-fluid">
 
 
-		</footer>
-		<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
-		<script src="{% static 'vendor/popper/popper.min.js' %}"></script>
-		<script src="{% static 'vendor/bootstrap/js/bootstrap.min.js' %}"></script>
+						<!-- LEFT: BRAND -->
 
-		<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+						<a
+								class="navbar-brand d-flex align-items-center"
+								href="{% url 'index' %}"
+								>
+
+								<img
+										src="https://getbootstrap.com/docs/5.0/assets/brand/bootstrap-logo.svg"
+										alt="BukuSemula"
+										width="30"
+										height="24"
+										class="me-2"
+										>
+
+										BukuSemula
+
+						</a>
+
+
+								<!-- RIGHT: SEARCH -->
+
+							<form
+									class="d-flex"
+									role="search"
+									method="GET"
+									action="{% url 'books:index' %}"
+									>
+
+									<input
+											class="form-control me-2"
+											type="search"
+											name="q"
+											placeholder="Search books"
+											aria-label="Search"
+											>
+
+											<button
+													class="btn btn-outline-success"
+													type="submit"
+													>
+													Search
+											</button>
+
+							</form>
+
+					</div>
+
+				</nav>
+
+
+				<!-- =================================
+					BOOK CATEGORIES
+					================================== -->
+
+					<ul class="nav nav-tabs sticky-top bg-white justify-content-around">
+
+						<li class="nav-item dropdown">
+
+							<a
+									class="nav-link link-dark dropdown-toggle"
+									href="#"
+									role="button"
+									data-bs-toggle="dropdown"
+									aria-expanded="false"
+									>
+									Textbooks
+							</a>
+
+								<ul class="dropdown-menu">
+								</ul>
+
+						</li>
+
+
+						<li class="nav-item dropdown">
+
+							<a
+									class="nav-link link-dark dropdown-toggle"
+									href="#"
+									role="button"
+									data-bs-toggle="dropdown"
+									aria-expanded="false"
+									>
+									Fiction
+							</a>
+
+								<ul class="dropdown-menu">
+								</ul>
+
+						</li>
+
+
+						<li class="nav-item dropdown">
+
+							<a
+									class="nav-link link-dark dropdown-toggle"
+									href="#"
+									role="button"
+									data-bs-toggle="dropdown"
+									aria-expanded="false"
+									>
+									Non-Fiction
+							</a>
+
+								<ul class="dropdown-menu">
+								</ul>
+
+						</li>
+
+
+						<li class="nav-item dropdown">
+
+							<a
+									class="nav-link link-dark dropdown-toggle"
+									href="#"
+									role="button"
+									data-bs-toggle="dropdown"
+									aria-expanded="false"
+									>
+									Malay Books
+							</a>
+
+								<ul class="dropdown-menu">
+								</ul>
+
+						</li>
+
+
+						<li class="nav-item dropdown">
+
+							<a
+									class="nav-link link-dark dropdown-toggle"
+									href="#"
+									role="button"
+									data-bs-toggle="dropdown"
+									aria-expanded="false"
+									>
+									Chinese Books
+							</a>
+
+								<ul class="dropdown-menu">
+								</ul>
+
+						</li>
+
+					</ul>
+
+
+					<!-- =================================
+						MAIN CONTENT
+						================================== -->
+
+						<main class="container-fluid mt-3">
+
+
+							<!-- DJANGO MESSAGES -->
+
+							{% bootstrap_messages %}
+
+
+							{% if messages %}
+
+							{% for message in messages %}
+
+							<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+							     role="alert">
+
+								{{ message }}
+
+								<button
+										type="button"
+										class="btn-close"
+										data-bs-dismiss="alert"
+										aria-label="Close"
+										></button>
+
+							</div>
+
+							{% endfor %}
+
+							{% endif %}
+
+
+							<!-- PAGE CONTENT -->
+
+							{% block content %}
+
+							No content.
+
+							{% endblock content %}
+
+
+						</main>
+
+
+						<!-- =================================
+							PAGE FOOTER
+							================================== -->
+
+							<footer class="bd-footer buku-footer">
+
+								<div class="footer-brand">
+									<a href="{% url 'index' %}">
+										BukuSemula
+									</a>
+								</div>
+
+								<div class="footer-links">
+
+									<a href="/faq/">
+										FAQ
+									</a>
+
+									<a href="/about/">
+										About us
+									</a>
+
+									<a href="/help/">
+										Help &amp; community guidelines ↗
+									</a>
+
+								</div>
+
+							</footer>
+
+
+							<!-- =================================
+								JAVASCRIPT
+								================================== -->
+
+								<!-- Bootstrap 5 Bundle includes Popper -->
+
+								{% bootstrap_javascript %}
+
+								<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
+
+								<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+
+
+								<!-- PAGE-SPECIFIC JAVASCRIPT -->
+
+								{% block extra_js %}
+								{% endblock %}
+
 
 	</body>
+
 </html>
+

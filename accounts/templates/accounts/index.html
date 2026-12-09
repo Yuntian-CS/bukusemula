@@ -1,10 +1,306 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Greeting</title>
-</head>
-<body>
-    <h1>Hello, {{ name }}!</h1>
-</body>
-</html>
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+My Account | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="account-page">
+
+	<div class="container-fluid px-4 px-lg-5 py-4">
+
+		<!-- =================================
+			BREADCRUMB
+			================================== -->
+
+			<nav aria-label="breadcrumb" class="account-breadcrumb mb-4">
+
+				<a href="{% url 'index' %}">Home</a>
+
+				<span>/</span>
+
+				<span>Account</span>
+
+			</nav>
+
+
+			<!-- =================================
+				ACCOUNT HEADER
+				================================== -->
+
+				<section class="account-header">
+
+					<h1>My Account</h1>
+
+					<div class="account-header-content">
+
+						<!-- USER PROFILE -->
+						<div class="account-identity">
+
+							{% if request.user.userdetail.picture %}
+
+							<img
+									src="{{ request.user.userdetail.picture }}"
+									alt="{{ request.user.username }}"
+									class="account-avatar"
+									>
+
+									{% else %}
+
+									<img
+											src="https://placehold.co/60x60"
+											alt="{{ request.user.username }}"
+											class="account-avatar"
+											>
+
+											{% endif %}
+
+
+											<span class="account-verification">
+												<i class="bi bi-check-circle-fill"></i>
+												Verified student
+											</span>
+
+						</div>
+
+
+						<!-- ACCOUNT STATISTICS -->
+						<div class="account-header-right">
+
+							<div class="account-statistics">
+
+								<div class="account-stat">
+
+									<span class="account-stat-number">
+										{{ total_listed }}
+									</span>
+
+									<span class="account-stat-label">
+										Listed books
+									</span>
+
+								</div>
+
+
+								<div class="account-stat">
+
+									<span class="account-stat-number">
+										{{ available_books }}
+									</span>
+
+									<span class="account-stat-label">
+										Available now
+									</span>
+
+								</div>
+
+							</div>
+
+
+							<!-- VIEW PUBLIC PROFILE -->
+							<a
+									href="{% url 'accounts:profile' %}"
+									class="account-view-profile"
+									>
+									My Profile
+							</a>
+
+						</div>
+
+					</div>
+
+				</section>
+
+
+				<!-- =================================
+					ACCOUNT DASHBOARD
+					================================== -->
+
+					<section class="account-dashboard">
+
+
+						<!-- =================================
+							COLUMN 1: ACCOUNT MENU
+							================================== -->
+
+							<div class="account-column">
+
+								<div class="account-card account-menu-card">
+
+									<!-- LOGOUT -->
+									<form
+											method="POST"
+											action="{% url 'accounts:log_out' %}"
+											>
+
+											{% csrf_token %}
+
+											<button
+													type="submit"
+													class="account-logout-button"
+													>
+
+													<span>
+														Log out
+													</span>
+
+												<i class="bi bi-box-arrow-right"></i>
+
+											</button>
+
+									</form>
+
+								</div>
+
+							</div>
+
+
+							<!-- =================================
+								COLUMN 2: MY LISTINGS
+								================================== -->
+
+								<div class="account-column">
+
+									<div class="account-card">
+
+										<div class="account-card-header">
+
+											<h5>My Listing</h5>
+
+											<a
+													href="{% url 'sell' %}"
+													class="account-card-arrow"
+													aria-label="Create a new listing"
+													>
+													<i class="bi bi-chevron-right"></i>
+											</a>
+
+										</div>
+
+
+										<div class="account-card-divider"></div>
+
+
+										<!-- USER BOOK LIST -->
+										<div class="account-listings">
+
+											{% for book in my_books %}
+
+											<a
+													href="{% url 'books:detail' pk=book.id %}"
+													class="account-listing-item"
+													>
+
+													<span class="account-listing-title">
+														{{ book.title }}
+													</span>
+
+												<span class="account-listing-status
+														     {% if book.status == 'PUBLISHED' %}
+														     published
+														     {% else %}
+														     draft
+														     {% endif %}
+														     ">
+													{{ book.get_status_display }}
+												</span>
+
+											</a>
+
+											{% empty %}
+
+											<div class="account-empty-listings">
+
+												<i class="bi bi-book"></i>
+
+												<p>
+												You haven't listed any books yet.
+												</p>
+
+												<a href="{% url 'books:list' %}">
+													List a textbook
+												</a>
+
+											</div>
+
+											{% endfor %}
+
+										</div>
+
+									</div>
+
+								</div>
+
+
+								<!-- =================================
+									COLUMN 3: ORDER HISTORY
+									================================== -->
+
+									<div class="account-column">
+
+										<div class="account-card">
+
+											<div class="account-card-header">
+
+												<h5>Order History</h5>
+
+												<i class="bi bi-chevron-right account-card-arrow"></i>
+
+											</div>
+
+
+											<div class="account-card-divider"></div>
+
+
+											<!-- ORDER HISTORY PLACEHOLDER -->
+											{% if orders %}
+
+											<div class="account-orders">
+
+												{% for order in orders %}
+
+												<div class="account-order-item">
+
+													<span>
+														Order #{{ order.id }}
+													</span>
+
+													<span class="account-order-status">
+														{{ order.status }}
+													</span>
+
+												</div>
+
+												{% endfor %}
+
+											</div>
+
+											{% else %}
+
+											<div class="account-no-orders">
+												None
+											</div>
+
+											{% endif %}
+
+										</div>
+
+									</div>
+
+
+					</section>
+
+	</div>
+
+</div>
+
+{% endblock %}
+
 

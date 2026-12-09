@@ -54,7 +54,6 @@ INSTALLED_APPS = [
         "books",
         "chat",
         "wishlist",
-        "sell",
         ]
 
 MIDDLEWARE = [

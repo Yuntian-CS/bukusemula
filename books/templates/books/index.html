@@ -21,437 +21,414 @@ Library | BukuSemula
 				<a href="{% url 'index' %}">Home</a>
 			</li>
 			<li class="breadcrumb-item">
-				<a href="{% url 'books:index' %}">books</a>
+				<a href="{% url 'books:index' %}">Books</a>
+			</li>
+			<li class="breadcrumb-item active" aria-current="page">
+				Library
 			</li>
 		</ol>
 	</nav>
-
 
 	<!-- PAGE HEADER -->
 	<div class="page-header mb-4">
 		<h1>Library</h1>
 	</div>
 
-
 	<div class="row g-4">
 
-		<!-- =================================
-			FILTER SIDEBAR
-			================================== -->
+		<!-- FILTER SIDEBAR -->
+		<aside class="col-12 col-lg-3 col-xl-2">
 
-			<aside class="col-12 col-lg-3 col-xl-2">
+			<form method="GET"
+			      action="{% url 'books:index' %}"
+			      class="filter-sidebar">
 
-				<form method="GET" action="/books/"
-						   class="filter-sidebar">
+				<div class="filter-header">
+					<h6>Filters</h6>
 
-					<!-- FILTER HEADER -->
-					<div class="filter-header">
+					<a href="{% url 'books:index' %}"
+					   class="reset-filter">
+						Reset all
+					</a>
+				</div>
 
-						<h6>Filters</h6>
+				<!-- CATEGORY FILTER -->
+				<div class="filter-group">
 
-						<a href="/books/"
-						   class="reset-filter">
-							Reset all
+					<h6>Category</h6>
+
+					<div class="filter-options">
+						{% for category in categories %}
+
+						<label class="filter-option">
+
+							<input
+									type="radio"
+									name="category"
+									value="{{ category.category }}"
+									{% if selected_category == category.category %}
+									checked
+									{% endif %}
+									>
+
+									<span class="custom-radio"></span>
+
+									<span class="filter-label">
+										{{ category.category }}
+									</span>
+
+									<span class="filter-count">
+										{{ category.count }}
+									</span>
+
+						</label>
+
+						{% endfor %}
+
+					</div>
+
+				</div>
+
+				<div class="filter-divider"></div>
+
+				<!-- AUTHOR FILTER -->
+				<div class="filter-group">
+
+					<h6>Author</h6>
+
+					<input
+							type="text"
+							class="form-control author-search"
+							name="author"
+							placeholder="Search author"
+							value="{{ selected_author }}"
+							>
+
+							<div class="filter-options mt-3">
+
+								{% for item in author_letters %}
+
+								<label class="filter-option">
+
+									<input
+											type="radio"
+											name="author_initial"
+											value="{{ item.letter }}"
+											{% if selected_initial == item.letter %}
+											checked
+											{% endif %}
+											>
+
+											<span class="custom-radio"></span>
+
+											<span class="filter-label">
+												{{ item.letter }}
+											</span>
+
+					<span class="filter-count">
+						{{ item.count }}
+					</span>
+
+								</label>
+
+								{% endfor %}
+
+							</div>
+
+				</div>
+
+				<div class="filter-divider"></div>
+
+				<!-- PRICE FILTER -->
+				<div class="filter-group">
+
+					<h6>Price range (RM)</h6>
+
+					<div class="price-range-line"></div>
+
+					<div class="row g-2">
+
+						<div class="col-6">
+							<input
+									type="number"
+									name="min_price"
+									class="form-control price-input"
+									placeholder="RM 0"
+									min="0"
+									step="0.01"
+									value="{{ selected_min_price }}"
+									>
+						</div>
+
+							<div class="col-6">
+								<input
+										type="number"
+										name="max_price"
+										class="form-control price-input"
+										placeholder="RM 1000"
+										min="0"
+										step="0.01"
+										value="{{ selected_max_price }}"
+										>
+							</div>
+
+					</div>
+
+				</div>
+
+				<div class="filter-divider"></div>
+
+				<!-- CONDITION FILTER -->
+				<div class="filter-group">
+
+					<h6>Condition</h6>
+
+					<div class="filter-options">
+
+						{% for value, label in conditions %}
+
+						<label class="filter-option">
+
+							<input
+									type="checkbox"
+									name="condition"
+									value="{{ value }}"
+									{% if value in selected_conditions %}
+									checked
+									{% endif %}
+									>
+
+									<span class="custom-checkbox"></span>
+
+									<span class="filter-label">
+										{{ label }}
+									</span>
+
+						</label>
+
+						{% endfor %}
+
+					</div>
+
+				</div>
+
+				<!-- APPLY FILTER -->
+				<button type="submit"
+					class="btn btn-filter w-100 mt-3">
+					Apply Filters
+				</button>
+
+			</form>
+
+		</aside>
+
+		<!-- BOOK COLLECTION -->
+		<main class="col-12 col-lg-9 col-xl-10">
+
+			<!-- RESULTS TOOLBAR -->
+			<div class="results-toolbar mb-4">
+
+				<div class="results-info">
+
+					<strong>{{ total_books }} books</strong>
+
+					<span>across UKM</span>
+
+				</div>
+
+				<div class="results-actions">
+
+					<span class="results-pagination-info">
+
+						Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+						of {{ total_books }} books
+
+					</span>
+
+					<div class="sort-wrapper">
+
+						<label for="sort" class="sort-label">
+							Sort by
+						</label>
+
+						<select
+								name="sort"
+								id="sort"
+								class="form-select sort-select"
+								form="sort-form"
+								>
+
+								<option value="newest"
+									{% if selected_sort == 'newest' %}selected{% endif %}>
+								Newest first
+								</option>
+
+							<option value="oldest"
+								{% if selected_sort == 'oldest' %}selected{% endif %}>
+							Oldest first
+							</option>
+
+							<option value="price_low"
+								{% if selected_sort == 'price_low' %}selected{% endif %}>
+							Price: Low to High
+							</option>
+
+							<option value="price_high"
+								{% if selected_sort == 'price_high' %}selected{% endif %}>
+							Price: High to Low
+							</option>
+
+							<option value="title"
+								{% if selected_sort == 'title' %}selected{% endif %}>
+							Title A-Z
+							</option>
+
+						</select>
+
+					</div>
+
+				</div>
+
+			</div>
+
+			<!-- SORT FORM -->
+			<form id="sort-form"
+			      method="GET"
+			      action="{% url 'books:index' %}">
+
+				{% for key, value in request.GET.lists %}
+
+				{% if key != 'sort' and key != 'page' %}
+
+				{% for item in value %}
+
+				<input type="hidden"
+				       name="{{ key }}"
+				       value="{{ item }}">
+
+				{% endfor %}
+
+				{% endif %}
+
+				{% endfor %}
+
+			</form>
+
+			<!-- BOOK GRID -->
+			<div class="row g-3 g-xl-4">
+
+				{% for book in page_obj %}
+
+				<div class="col-12 col-sm-6 col-md-6 col-xl-3">
+
+					{% include 'partials/_book_card.html' with book=book %}
+
+				</div>
+
+				{% empty %}
+
+				<div class="col-12">
+
+					<div class="empty-state">
+
+						<i class="bi bi-book"></i>
+
+						<h5>No textbooks found</h5>
+
+						<p>
+						Try adjusting your filters or search criteria.
+						</p>
+
+						<a href="{% url 'books:index' %}"
+						   class="btn btn-reset-empty">
+							Clear filters
 						</a>
 
 					</div>
 
+				</div>
 
-					<!-- CATEGORY FILTER -->
-					<div class="filter-group">
+				{% endfor %}
 
-						<h6>Category</h6>
+			</div>
 
-						<div class="filter-options">
+			<!-- PAGINATION -->
+			{% if page_obj.has_other_pages %}
 
-							{% for category in categories %}
+			<nav class="book-pagination mt-5"
+			     aria-label="Book pagination">
 
-							<label class="filter-option">
+				<ul class="pagination justify-content-center">
 
-								<input
-										type="radio"
-										name="category"
-										value="{{ category.slug }}"
-										{% if selected_category == category.slug %}
-										checked
-										{% endif %}
-										>
+					<!-- PREVIOUS -->
+					<li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
 
-										<span class="custom-radio"></span>
+						{% if page_obj.has_previous %}
 
-										<span class="filter-label">
-											{{ category.name }}
-										</span>
+						<a class="page-link"
+						   href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ num }}"
+						   <i class="bi bi-chevron-left"></i>
+						</a>
 
-										<span class="filter-count">
-											{{ category.count }}
-										</span>
+{% else %}
 
-							</label>
+<span class="page-link">
+	<i class="bi bi-chevron-left"></i>
+</span>
 
-							{% endfor %}
+{% endif %}
 
-						</div>
+					</li>
 
-					</div>
+					<!-- PAGE NUMBERS -->
+					{% for num in page_obj.paginator.page_range %}
 
+{% if num == page_obj.number %}
 
-					<div class="filter-divider"></div>
+<li class="page-item active">
+	<span class="page-link">{{ num }}</span>
+</li>
 
+{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
 
-					<!-- AUTHOR FILTER -->
-					<div class="filter-group">
+<li class="page-item">
+	<a class="page-link"
+		  href="?{{ querystring }}&page={{ num }}">
+							  {{ num }}
+	</a>
+</li>
 
-						<h6>Author</h6>
+{% endif %}
 
-						<input
-								type="text"
-								class="form-control author-search"
-								name="author"
-								placeholder="Search Options"
-								value="{{ selected_author }}"
-								>
+{% endfor %}
 
-								<div class="filter-options mt-3">
+<!-- NEXT -->
+<li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
 
-									{% for item in author_letters %}
+{% if page_obj.has_next %}
 
-									<label class="filter-option">
+<a class="page-link"
+	  href="?{{ querystring }}&page={{ page_obj.next_page_number }}">
+	<i class="bi bi-chevron-right"></i>
+</a>
 
-										<input
-												type="radio"
-												name="author_initial"
-												value="{{ item.letter }}"
-												{% if selected_initial == item.letter %}
-												checked
-												{% endif %}
-												>
+{% else %}
 
-												<span class="custom-radio"></span>
+<span class="page-link">
+	<i class="bi bi-chevron-right"></i>
+</span>
 
-												<span class="filter-label">
-													{{ item.letter }}
-												</span>
+{% endif %}
 
-						<span class="filter-count">
-							{{ item.count }}
-						</span>
+</li>
 
-									</label>
+				</ul>
 
-									{% endfor %}
+			</nav>
 
-								</div>
+{% endif %}
 
-					</div>
-
-
-					<div class="filter-divider"></div>
-
-
-					<!-- PRICE FILTER -->
-					<div class="filter-group">
-
-						<h6>Price range (RM)</h6>
-
-						<div class="price-range-line"></div>
-
-						<div class="row g-2">
-
-							<div class="col-6">
-
-								<input
-										type="number"
-										name="min_price"
-										class="form-control price-input"
-										placeholder="RM 0"
-										min="0"
-										value="{{ selected_min_price }}"
-										>
-
-							</div>
-
-								<div class="col-6">
-
-									<input
-											type="number"
-											name="max_price"
-											class="form-control price-input"
-											placeholder="RM 1000"
-											min="0"
-											value="{{ selected_max_price }}"
-											>
-
-								</div>
-
-						</div>
-
-					</div>
-
-
-					<div class="filter-divider"></div>
-
-
-					<!-- CONDITION FILTER -->
-					<div class="filter-group">
-
-						<h6>Condition</h6>
-
-						<div class="filter-options">
-
-							{% for condition in conditions %}
-
-							<label class="filter-option">
-
-								<input
-										type="checkbox"
-										name="condition"
-										value="{{ condition }}"
-										{% if condition in selected_conditions %}
-										checked
-										{% endif %}
-										>
-
-										<span class="custom-checkbox"></span>
-
-										<span class="filter-label">
-											{{ condition }}
-										</span>
-
-							</label>
-
-							{% endfor %}
-
-						</div>
-
-					</div>
-
-
-					<!-- APPLY FILTER BUTTON -->
-					<button type="submit" class="btn btn-filter w-100 mt-3">
-						Apply Filters
-					</button>
-
-				</form>
-
-			</aside>
-
-
-			<!-- =================================
-				BOOK COLLECTION
-				================================== -->
-
-				<main class="col-12 col-lg-9 col-xl-10">
-
-					<!-- RESULTS TOOLBAR -->
-					<div class="results-toolbar mb-4">
-
-						<div class="results-info">
-
-							<strong>{{ total_books }} books</strong>
-
-							<span>across UKM</span>
-
-						</div>
-
-						<div class="results-actions">
-
-							<span class="results-pagination-info">
-								Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
-								of {{ total_books }} books
-							</span>
-
-							<div class="sort-wrapper">
-
-								<label for="sort" class="sort-label">
-									Sort by
-								</label>
-
-								<select
-										name="sort"
-										id="sort"
-										class="form-select sort-select"
-										form="sort-form"
-										>
-
-										<option value="newest"
-											{% if selected_sort == 'newest' %}selected{% endif %}>
-										Newest first
-										</option>
-
-									<option value="oldest"
-										{% if selected_sort == 'oldest' %}selected{% endif %}>
-									Oldest first
-									</option>
-
-									<option value="price_low"
-										{% if selected_sort == 'price_low' %}selected{% endif %}>
-									Price: Low to High
-									</option>
-
-									<option value="price_high"
-										{% if selected_sort == 'price_high' %}selected{% endif %}>
-									Price: High to Low
-									</option>
-
-									<option value="title"
-										{% if selected_sort == 'title' %}selected{% endif %}>
-									Title A-Z
-									</option>
-
-								</select>
-
-							</div>
-
-						</div>
-
-					</div>
-
-
-					<!-- SORT FORM -->
-					<form id="sort-form" method="GET"
-							     action="/books/">
-
-						{% for key, value in request.GET.items %}
-
-						{% if key != 'sort' and key != 'page' and key != 'condition' %}
-
-						<input type="hidden" name="{{ key }}" value="{{ value }}">
-
-						{% endif %}
-
-						{% endfor %}
-
-						{% for condition in selected_conditions %}
-
-						<input type="hidden" name="condition" value="{{ condition }}">
-
-						{% endfor %}
-
-					</form>
-
-
-					<!-- BOOK GRID -->
-					<div class="row g-3 g-xl-4">
-
-						{% for book in page_obj %}
-
-						<div class="col-12 col-sm-6 col-md-6 col-xl-3">
-
-							{% include 'partials/_textbook_card.html' with book=book %}
-
-						</div>
-
-						{% empty %}
-
-						<div class="col-12">
-
-							<div class="empty-state">
-
-								<i class="bi bi-book"></i>
-
-								<h5>No textbooks found</h5>
-
-								<p>
-								Try adjusting your filters or search criteria.
-								</p>
-
-								<a href="/books/"
-								   class="btn btn-reset-empty">
-									Clear filters
-								</a>
-
-							</div>
-
-						</div>
-
-						{% endfor %}
-
-					</div>
-
-
-					<!-- =================================
-						PAGINATION
-						================================== -->
-
-						{% if page_obj.has_other_pages %}
-
-						<nav class="book-pagination mt-5"
-						     aria-label="Book pagination">
-
-							<ul class="pagination justify-content-center">
-
-								<!-- PREVIOUS -->
-								<li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
-
-									{% if page_obj.has_previous %}
-
-									<a class="page-link"
-									   href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">
-										<i class="bi bi-chevron-left"></i>
-									</a>
-
-									{% else %}
-
-									<span class="page-link">
-										<i class="bi bi-chevron-left"></i>
-									</span>
-
-									{% endif %}
-
-								</li>
-
-
-								<!-- PAGE NUMBERS -->
-								{% for num in page_obj.paginator.page_range %}
-
-								{% if num == page_obj.number %}
-
-								<li class="page-item active">
-									<span class="page-link">{{ num }}</span>
-								</li>
-
-								{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-
-								<li class="page-item">
-									<a class="page-link"
-									   href="?{{ querystring }}&page={{ num }}">
-										{{ num }}
-									</a>
-								</li>
-
-								{% endif %}
-
-								{% endfor %}
-
-
-								<!-- NEXT -->
-								<li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
-
-									{% if page_obj.has_next %}
-
-									<a class="page-link"
-									   href="?{{ querystring }}&page={{ page_obj.next_page_number }}">
-										<i class="bi bi-chevron-right"></i>
-									</a>
-
-									{% else %}
-
-									<span class="page-link">
-										<i class="bi bi-chevron-right"></i>
-									</span>
-
-									{% endif %}
-
-								</li>
-
-							</ul>
-
-						</nav>
-
-						{% endif %}
-
-				</main>
+		</main>
 
 	</div>
 
@@ -459,21 +436,23 @@ Library | BukuSemula
 
 {% endblock %}
 
-
 {% block extra_js %}
 
 <script>
-	document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", function () {
 
-		const sortSelect = document.getElementById("sort");
+const sortSelect = document.getElementById("sort");
+					    const sortForm = document.getElementById("sort-form");
 
-		if (sortSelect) {
-			sortSelect.addEventListener("change", function () {
-				document.getElementById("sort-form").submit();
-			});
-		}
+if (sortSelect && sortForm) {
 
-	});
+sortSelect.addEventListener("change", function () {
+			     sortForm.submit();
+			     });
+
+}
+
+});
 </script>
 
 {% endblock %}

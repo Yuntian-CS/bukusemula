@@ -1,0 +1,817 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+Library | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid book-list-page py-4 py-lg-5">
+
+	<!-- PAGE HEADER -->
+	<div class="d-flex justify-content-between align-items-start
+		    flex-wrap gap-3 mb-4">
+
+		<div>
+			<span class="section-label">CREATE A LISTING</span>
+
+			<h1 class="page-heading mt-2">
+				Give your book a next chapter.
+			</h1>
+
+			<p class="page-subtitle">
+			A few details, and your textbook is ready to meet its next student.
+			</p>
+		</div>
+
+		<span class="draft-indicator">
+			<i class="bi bi-circle-fill me-2"></i>
+			Draft · Not published
+		</span>
+
+	</div>
+
+	{% if form.errors %}
+	<div class="alert alert-danger">
+		{% for field, errors in form.errors.items %}
+		{% for error in errors %}
+		<div>{{ error }}</div>
+		{% endfor %}
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<form method="POST" enctype="multipart/form-data" action="{% url 'sell' %}" id="book-list-form">
+
+		{% csrf_token %}
+
+		<div class="row g-4">
+
+			<!-- LEFT: BOOK FORM -->
+			<div class="col-lg-8">
+
+				<!-- SE`CTION 0: IMAGE UPLOAD -->
+				<div class="listing-section mb-4">
+
+					<div class="section-header">
+						<div class="section-number">1</div>
+
+						<div>
+							<h5>Add pictures</h5>
+							<p>
+							A clear front cover helps students find the right edition.
+							</p>
+						</div>
+					</div>
+					<div class="row g-3">
+
+						<!-- IMAGE PREVIEW -->
+						<div class="col-md-4">
+							<div class="image-preview-container">
+
+								<div id="cover-preview" class="cover-preview">
+									<i class="bi bi-book"></i>
+									<span>Cover photo</span>
+								</div>
+
+								<div class="cover-label">Cover photo</div>
+
+							</div>
+						</div>
+
+						<!-- UPLOAD AREA -->
+						<div class="col-md-8">
+
+							<label for="book-images" class="upload-area" id="upload-area">
+
+								<i class="bi bi-cloud-arrow-up upload-icon"></i>
+
+								<div class="upload-title">
+									Click to upload or drag photos here
+								</div>
+
+								<div class="upload-info">
+									JPG or PNG · Up to 5 MB each · Maximum 5 photos
+								</div>
+
+								<div class="upload-hint">
+									Include the spine and any highlighting or wear.
+								</div>
+
+								<input
+										type="file"
+										id="book-images"
+										name="images"
+										accept="image/jpeg,image/png"
+										multiple
+										hidden
+										>
+
+							</label>
+
+						</div>
+
+					</div>
+
+					<!-- ADDITIONAL IMAGE PREVIEWS -->
+					<div id="image-list" class="row g-3 mt-2"></div>
+
+				</div>
+				<!-- SECTION 1: BOOK DETAILS -->
+				<div class="listing-section mb-4">
+
+					<div class="section-header">
+						<span class="section-number">1</span>
+
+						<div>
+							<h5>Add book details</h5>
+							<p>Provide accurate information about your textbook.</p>
+						</div>
+					</div>
+
+
+					<!-- BOOK TITLE -->
+					<div class="mb-3">
+
+						<label for="id_name" class="form-label">
+							Book title *
+						</label>
+
+						<input
+								type="text"
+								class="form-control"
+								id="id_name"
+								name="title"
+								maxlength="200"
+								placeholder="e.g. Fundamentals of Physics"
+								value="{{ form.title.value|default_if_none:'' }}"
+								required
+								>
+
+								{% if form.title.errors %}
+								<div class="text-danger small mt-1">
+									{{ form.name.errors }}
+								</div>
+						{% endif %}
+
+					</div>
+
+
+					<!-- AUTHOR -->
+					<div class="g-3 mb-3">
+
+						<label for="id_author" class="form-label">
+							Author *
+						</label>
+
+						<input
+								type="text"
+								class="form-control"
+								id="id_author"
+								name="author"
+								maxlength="200"
+								placeholder="Book author"
+								value="{{ form.author.value|default_if_none:'' }}"
+								required
+								>
+
+					</div>
+
+
+						<!-- CATEGORY -->
+						<div class="mb-3">
+
+							<label for="id_category" class="form-label">
+								Category *
+							</label>
+
+							<input
+									type="text"
+									class="form-control"
+									id="id_category"
+									name="category"
+									maxlength="200"
+									placeholder="e.g. Science & Technology"
+									value="{{ form.category.value|default_if_none:'' }}"
+									required
+									>
+
+						</div>
+
+
+							<!-- DESCRIPTION -->
+							<div class="mb-3">
+
+								<label for="id_description" class="form-label">
+									Description *
+								</label>
+
+								<textarea
+										class="form-control"
+										id="id_description"
+										name="description"
+										rows="4"
+										maxlength="1000"
+										placeholder="Tell students about highlighting, notes and any signs of wear."
+										required
+										>{{ form.description.value|default_if_none:'' }}</textarea>
+
+								<div class="d-flex justify-content-between mt-2">
+
+									<small class="text-muted">
+										Describe the book's condition and any signs of wear.
+									</small>
+
+									<small class="text-muted">
+										<span id="description-count">0</span> / 1,000
+									</small>
+
+								</div>
+
+							</div>
+
+
+							<!-- CONDITION -->
+							<div class="mb-2">
+
+								<label class="form-label">
+									Condition *
+								</label>
+
+								<div class="row g-2">
+
+									<div class="col-md-4">
+
+										<label class="condition-option w-100">
+
+											<input
+													type="radio"
+													name="condition"
+													value="LIKE_NEW"
+													{% if form.condition.value == 'LIKE_NEW' %}checked{% endif %}
+													required
+													>
+
+													<span class="condition-content">
+														<strong>Like new</strong>
+														<small>Minimal signs of use</small>
+													</span>
+
+										</label>
+
+									</div>
+
+
+									<div class="col-md-4">
+
+										<label class="condition-option w-100">
+
+											<input
+													type="radio"
+													name="condition"
+													value="GOOD"
+													{% if form.condition.value == 'GOOD' or not form.condition.value %}checked{% endif %}
+													>
+
+													<span class="condition-content">
+														<strong>Good</strong>
+														<small>Light notes or wear</small>
+													</span>
+
+										</label>
+
+									</div>
+
+
+									<div class="col-md-4">
+
+										<label class="condition-option w-100">
+
+											<input
+													type="radio"
+													name="condition"
+													value="FAIR"
+													{% if form.condition.value == 'FAIR' %}checked{% endif %}
+													>
+
+													<span class="condition-content">
+														<strong>Fair</strong>
+														<small>Well-used, still complete</small>
+													</span>
+
+										</label>
+
+									</div>
+
+								</div>
+
+							</div>
+
+				</div>
+
+
+				<!-- SECTION 2: LISTING TERMS -->
+				<div class="listing-section mb-4">
+
+					<div class="section-header">
+
+						<span class="section-number">2</span>
+
+						<div>
+							<h5>Set your terms</h5>
+							<p>Let students know your asking price and preferred meetup location.</p>
+						</div>
+
+					</div>
+
+
+
+					<!-- PRICE AND MEETUP -->
+
+					<div class="mb-3">
+
+						<label for="id_price" class="form-label">
+							Asking price (RM) *
+						</label>
+
+						<input
+								type="number"
+								class="form-control"
+								id="id_price"
+								name="price"
+								min="0"
+								step="1"
+								placeholder="20.00"
+								value="{{ form.price.value|default_if_none:'' }}"
+								required
+								>
+
+								<small class="text-muted mt-2 d-block">
+									Your asking price, not an online payment.
+								</small>
+
+					</div>
+
+
+					<div class="mb-3">
+
+						<label for="id_meetup_location" class="form-label">
+							Preferred meetup location
+						</label>
+
+						<div class="input-group">
+
+							<span class="input-group-text">
+								<i class="bi bi-geo-alt"></i>
+							</span>
+
+							<input
+									type="text"
+									class="form-control"
+									id="id_location"
+									name="location"
+									maxlength="200"
+									placeholder="e.g. University Library"
+									value="{{ form.location.value|default_if_none:'UKM' }}"
+									>
+
+						</div>
+
+					</div>
+
+
+				</div>
+
+
+				<!-- FORM ERRORS -->
+				{% if form.non_field_errors %}
+				<div class="alert alert-danger">
+					{{ form.non_field_errors }}
+				</div>
+				{% endif %}
+
+
+				<!-- FORM ACTIONS -->
+				<div class="d-flex justify-content-between
+					    align-items-center flex-wrap gap-3">
+
+					<small class="text-muted">
+						* Required fields
+					</small>
+
+					<div class="d-flex gap-2">
+
+						<button
+								type="submit"
+								name="status"
+								value="DRAFT"
+								class="btn btn-outline-success px-4"
+								>
+								Save draft
+						</button>
+
+							<button
+									type="submit"
+									name="status"
+									value="PUBLISHED"
+									class="btn btn-success px-4"
+									>
+									<i class="bi bi-send me-2"></i>
+									Publish listing
+							</button>
+
+					</div>
+
+				</div>
+
+			</div>
+
+
+			<!-- RIGHT: LIVE BOOK PREVIEW -->
+			<div class="col-lg-4">
+
+				<div class="preview-sticky">
+
+					<div class="mb-3">
+
+						<h4 class="preview-heading">
+							Book preview
+						</h4>
+
+						<p class="page-subtitle">
+						Here's how your listing will look to other students.
+						</p>
+
+					</div>
+
+
+					<!-- BOOK CARD PREVIEW -->
+					<div class="book-preview-card">
+
+						<div class="book-preview-cover">
+
+							<div class="book-cover-placeholder">
+
+								<div class="book-title-preview"
+								     id="preview-title">
+									Fundamentals of Physics
+								</div>
+
+								<div class="book-author-preview"
+								     id="preview-author">
+									Halliday, Resnick & Walker
+								</div>
+
+								<div class="book-cover-decoration"></div>
+
+							</div>
+
+							<span class="for-sale-badge"
+							      id="preview-listing-type">
+								For sale
+							</span>
+
+						</div>
+
+
+						<div class="book-preview-info">
+
+							<h6 id="preview-card-title">
+								Fundamentals of Physics
+							</h6>
+
+							<p id="preview-card-author">
+							Halliday, Resnick & Walker
+							</p>
+
+							<div class="d-flex justify-content-between
+								    align-items-center">
+
+								<span class="book-preview-price">
+									RM <span id="preview-price">50.00</span>
+								</span>
+
+								<span class="book-condition-badge"
+								      id="preview-condition">
+									Good
+								</span>
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<!-- INFORMATION NOTICE -->
+					<div class="exchange-notice mt-4">
+
+						<i class="bi bi-shield-check"></i>
+
+						<div>
+
+							<strong>
+								You're in charge of the exchange.
+							</strong>
+
+							<p>
+							BukuSemula connects students — it doesn't handle
+							payments, rentals or purchases. Agree on terms
+							and arrange the handover directly in Messages.
+							</p>
+
+						</div>
+
+					</div>
+
+
+					<!-- LISTING TIPS -->
+					<div class="listing-tips mt-4">
+
+						<h6>A great listing starts with...</h6>
+
+						<div>
+							<i class="bi bi-check2"></i>
+							A clear description of the actual book
+						</div>
+
+						<div>
+							<i class="bi bi-check2"></i>
+							The correct title
+						</div>
+
+						<div>
+							<i class="bi bi-check2"></i>
+							An honest description of its condition
+						</div>
+
+						<div>
+							<i class="bi bi-check2"></i>
+							A fair, student-friendly asking price
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</form>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+
+		// SORT FUNCTION
+		const sortSelect = document.getElementById("sort");
+
+		if (sortSelect) {
+			sortSelect.addEventListener("change", function () {
+				document.getElementById("sort-form").submit();
+			});
+		}
+
+
+		// LIVE BOOK PREVIEW
+		const titleInput = document.getElementById("id_name");
+		const authorInput = document.getElementById("id_author");
+		const priceInput = document.getElementById("id_price");
+		const descriptionInput = document.getElementById("id_description");
+
+		function updatePreview() {
+			const title = titleInput.value.trim() || "Book title";
+			const author = authorInput.value.trim() || "Book author";
+			const price = priceInput.value || "0.00";
+
+			document.getElementById("preview-title").textContent = title;
+			document.getElementById("preview-card-title").textContent = title;
+
+			document.getElementById("preview-author").textContent = author;
+			document.getElementById("preview-card-author").textContent = author;
+
+			document.getElementById("preview-price").textContent =
+				Number(price).toFixed(2);
+
+		}
+
+		[titleInput, authorInput, priceInput].forEach(function(input) {
+			input.addEventListener("input", updatePreview);
+		});
+
+
+		// DESCRIPTION CHARACTER COUNTER
+		function updateDescriptionCount() {
+
+			const count = descriptionInput.value.length;
+
+			document.getElementById("description-count").textContent = count;
+
+		}
+
+		descriptionInput.addEventListener("input", updateDescriptionCount);
+		updateDescriptionCount();
+
+
+		// CONDITION PREVIEW
+		document.querySelectorAll('input[name="condition"]').forEach(function(input) {
+
+			input.addEventListener("change", function() {
+
+				const condition = this.value;
+
+				const labels = {
+					"LIKE_NEW": "Like new",
+					"GOOD": "Good",
+					"FAIR": "Fair"
+				};
+
+				document.getElementById("preview-condition").textContent =
+					labels[condition];
+
+			});
+
+		});
+
+		// INITIALISE PREVIEW
+		updatePreview();
+
+		const selectedCondition = document.querySelector(
+			'input[name="condition"]:checked'
+		);
+
+		if (selectedCondition) {
+			selectedCondition.dispatchEvent(new Event("change"));
+		}
+
+
+	});
+
+	document.addEventListener("DOMContentLoaded", function () {
+
+		const input = document.getElementById("book-images");
+		const uploadArea = document.getElementById("upload-area");
+		const coverPreview = document.getElementById("cover-preview");
+		const imageList = document.getElementById("image-list");
+
+		if (!input) return;
+
+		let selectedFiles = [];
+
+		function renderImages() {
+
+			imageList.innerHTML = "";
+
+			coverPreview.innerHTML = "";
+
+			if (selectedFiles.length === 0) {
+				coverPreview.innerHTML = `
+					<i class="bi bi-book"></i>
+					<span>Cover photo</span>
+					`;
+			} else {
+				const coverURL = URL.createObjectURL(selectedFiles[0]);
+
+				const img = document.createElement("img");
+				img.src = coverURL;
+
+				coverPreview.appendChild(img);
+			}
+
+			selectedFiles.forEach((file, index) => {
+
+				const col = document.createElement("div");
+				col.className = "col-4 col-md-3 image-item";
+
+				const img = document.createElement("img");
+				img.src = URL.createObjectURL(file);
+
+				const removeButton = document.createElement("button");
+				removeButton.type = "button";
+				removeButton.className = "remove-image";
+				removeButton.innerHTML = `
+					<i class="bi bi-x"></i>
+					`;
+
+				removeButton.addEventListener("click", function () {
+					selectedFiles.splice(index, 1);
+					updateInput();
+					renderImages();
+				});
+
+				const caption = document.createElement("div");
+				caption.className = "image-caption";
+				caption.textContent = index === 0
+					? "Cover photo"
+					: `Photo ${index + 1}`;
+
+				col.appendChild(img);
+				col.appendChild(removeButton);
+				col.appendChild(caption);
+
+				imageList.appendChild(col);
+
+			});
+
+		}
+
+		function updateInput() {
+
+			const dataTransfer = new DataTransfer();
+
+			selectedFiles.forEach(file => {
+				dataTransfer.items.add(file);
+			});
+
+			input.files = dataTransfer.files;
+		}
+
+		function addFiles(files) {
+
+			let validFiles = Array.from(files);
+
+			validFiles.forEach(file => {
+
+				if (!["image/jpeg", "image/png"].includes(file.type)) {
+					alert(file.name + " is not a JPG or PNG image.");
+					return;
+				}
+
+				if (file.size > 5 * 1024 * 1024) {
+					alert(file.name + " exceeds the 5 MB limit.");
+					return;
+				}
+
+				if (selectedFiles.length >= 5) {
+					alert("Maximum 5 images allowed.");
+					return;
+				}
+
+				if (selectedFiles.some(existing =>
+					existing.name === file.name &&
+					existing.size === file.size
+				)) {
+					return;
+				}
+
+				selectedFiles.push(file);
+
+			});
+
+			updateInput();
+			renderImages();
+		}
+
+		input.addEventListener("change", function () {
+			addFiles(input.files);
+		});
+
+		uploadArea.addEventListener("dragover", function (e) {
+			e.preventDefault();
+			uploadArea.classList.add("drag-over");
+		});
+
+		uploadArea.addEventListener("dragleave", function () {
+			uploadArea.classList.remove("drag-over");
+		});
+
+		uploadArea.addEventListener("drop", function (e) {
+			e.preventDefault();
+
+			uploadArea.classList.remove("drag-over");
+
+			addFiles(e.dataTransfer.files);
+		});
+
+	});
+
+	//temporary codes
+	const input = document.getElementById("book-images");
+
+	input.addEventListener("change", function () {
+
+		console.log("Selected images:", input.files.length);
+
+		for (const file of input.files) {
+			console.log(file.name, file.size);
+		}
+
+	});
+
+</script>
+
+{% endblock %}
+

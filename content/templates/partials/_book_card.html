@@ -1,68 +1,123 @@
-
 <div class="book-card h-100">
 
-    <!-- Seller Information -->
-    <div class="book-seller">
+	<!-- SELLER INFORMATION -->
+	<div class="book-seller">
 
-        <img
-            src="{{ book.seller.avatar_url|default:'https://placehold.co/40x40' }}"
-            alt="{{ book.seller.nickname }}"
-            class="seller-avatar"
-        >
+		<!-- Seller Profile Picture -->
+		<a href="/accounts/{{ book.user.userdetail.uuid|stringformat:'s' }}/"
+		   class="seller-profile-link">
 
-        <div class="seller-details">
+			{% if book.user.userdetail.picture %}
 
-            <div class="seller-name">
-                {{ book.seller.nickname }}
-                · UKM
-            </div>
+			<img
+					src="{{ book.user.userdetail.picture }}"
+					alt="{{ book.user.username }}"
+					class="seller-avatar"
+					>
 
-            <div class="seller-time">
-                {% if book.created_at %}
-                    {{ book.created_at|timesince }} ago
-                {% else %}
-                    Recently listed
-                {% endif %}
-            </div>
+					{% else %}
 
-        </div>
+					<img
+							src="https://placehold.co/40x40"
+							alt="{{ book.user.username }}"
+							class="seller-avatar"
+							>
 
-    </div>
+							{% endif %}
+
+		</a>
+
+					<div class="seller-details">
+
+						<!-- Seller Username -->
+			<div class="seller-name">
+
+				<a href="/accounts/{{ book.user.userdetail.uuid|stringformat:'s' }}/"
+				   class="seller-name-link">
+
+					{{ book.user.username }}
+
+				</a>
+
+				· {{ book.location }}
+
+			</div>
+
+			<!-- Listing Date -->
+			<div class="seller-time">
+				{{ book.pub_date|timesince }} ago
+			</div>
+
+					</div>
+
+	</div>
 
 
-    <!-- Book Image -->
-    <div class="book-image">
+	<!-- BOOK IMAGE -->
+	<div class="book-image">
 
-        <img
-            src="{{ book.image_url|default:'https://placehold.co/128x183' }}"
-            alt="{{ book.title }}"
-        >
+		<a href="/books/{{ book.id }}/"
+		   class="book-image-link">
 
-    </div>
+			{% with primary_image=book.images.all.0 %}
+
+			{% if primary_image and primary_image.image %}
+
+			<img
+					src="{{ primary_image.image.url }}"
+					alt="{{ book.title }}"
+					>
+
+					{% else %}
+
+					<img
+							src="https://placehold.co/128x183?text=No+Cover"
+							alt="No book cover available"
+							>
+
+							{% endif %}
+
+							{% endwith %}
+
+		</a>
+
+	</div>
 
 
-    <!-- Book Details -->
-    <div class="book-details">
+			<!-- BOOK DETAILS -->
+			<div class="book-details">
 
-        <h6 class="book-title">
-            {{ book.title }}
-        </h6>
+				<!-- Clickable Book Title -->
+				<h6 class="book-title">
 
-        <div class="d-flex justify-content-between align-items-center">
+					<a href="/books/{{ book.id }}/"
+					   class="book-title-link">
 
-            <span class="book-price">
-                RM {{ book.price }}
-            </span>
+						{{ book.title }}
 
-            {% if book.quality %}
-                <span class="book-quality">
-                    {{ book.quality }}
-                </span>
-            {% endif %}
+					</a>
 
-        </div>
+				</h6>
 
-    </div>
+				<!-- Price and Condition -->
+				<div class="d-flex justify-content-between align-items-center">
+
+					<span class="book-price">
+						RM {{ book.price|floatformat:2 }}
+					</span>
+
+					<span class="book-quality">
+						{{ book.get_condition_display }}
+					</span>
+
+				</div>
+
+				<!-- Author -->
+				<div class="book-author mt-2">
+					{{ book.author }}
+				</div>
+
+			</div>
 
 </div>
 

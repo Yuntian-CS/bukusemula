@@ -1,21 +1,22 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import REDIRECT_FIELD_NAME, authenticate, login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import AnonymousUser, User
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import (
-    LogoutView as BaseLogoutView,
-)
+        LogoutView as BaseLogoutView,
+        )
 from django.contrib.auth.views import (
-    PasswordChangeView as BasePasswordChangeView,
-)
+        PasswordChangeView as BasePasswordChangeView,
+        )
 from django.contrib.auth.views import (
-    PasswordResetConfirmView as BasePasswordResetConfirmView,
-)
+        PasswordResetConfirmView as BasePasswordResetConfirmView,
+        )
 from django.contrib.auth.views import (
-    PasswordResetDoneView as BasePasswordResetDoneView,
-)
+        PasswordResetDoneView as BasePasswordResetDoneView,
+        )
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import get_random_string
 from django.utils.decorators import method_decorator
@@ -28,27 +29,30 @@ from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import FormView, View
 from django.views.generic.base import TemplateView
+from django.db.models import Prefetch
 
 from .forms import (
-    ChangeEmailForm,
-    ChangeProfileForm,
-    RemindUsernameForm,
-    ResendActivationCodeForm,
-    ResendActivationCodeViaEmailForm,
-    RestorePasswordForm,
-    RestorePasswordViaEmailOrUsernameForm,
-    SignInViaEmailForm,
-    SignInViaEmailOrUsernameForm,
-    SignInViaUsernameForm,
-    SignUpForm,
-)
-from .models import Activation
+        ChangeEmailForm,
+        ChangeProfileForm,
+        RemindUsernameForm,
+        ResendActivationCodeForm,
+        ResendActivationCodeViaEmailForm,
+        RestorePasswordForm,
+        RestorePasswordViaEmailOrUsernameForm,
+        SignInViaEmailForm,
+        SignInViaEmailOrUsernameForm,
+        SignInViaUsernameForm,
+        SignUpForm,
+        )
+from .models import Activation, UserDetail
+from books.models import Book, BookImage
+import uuid
 from .utils import (
-    send_activation_change_email,
-    send_activation_email,
-    send_forgotten_username_email,
-    send_reset_password_email,
-)
+        send_activation_change_email,
+        send_activation_email,
+        send_forgotten_username_email,
+        send_reset_password_email,
+        )
 
 
 class GuestOnlyView(View):
@@ -98,13 +102,13 @@ class LogInView(GuestOnlyView, FormView):
         login(request, form.user_cache)
 
         redirect_to = request.POST.get(
-            REDIRECT_FIELD_NAME, request.GET.get(REDIRECT_FIELD_NAME)
-        )
+                REDIRECT_FIELD_NAME, request.GET.get(REDIRECT_FIELD_NAME)
+                )
         url_is_safe = is_safe_url(
-            redirect_to,
-            allowed_hosts=request.get_host(),
-            require_https=request.is_secure(),
-        )
+                redirect_to,
+                allowed_hosts=request.get_host(),
+                require_https=request.is_secure(),
+                )
 
         if not redirect_to:
             redirect_to = "/"
@@ -113,6 +117,7 @@ class LogInView(GuestOnlyView, FormView):
             return redirect(redirect_to)
 
         return redirect(settings.LOGIN_REDIRECT_URL)
+
 
 
 class SignUpView(GuestOnlyView, FormView):
@@ -132,14 +137,21 @@ class SignUpView(GuestOnlyView, FormView):
         if settings.ENABLE_USER_ACTIVATION:
             user.is_active = False
 
-        # Create a user record
+        # 1. Create Django User account
         user.save()
 
-        # Change the username to the "user_ID" form
+# 2. Change username to user_ID format if required
         if settings.DISABLE_USERNAME:
             user.username = f"user_{user.id}"
             user.save()
 
+        # 3. Automatically create linked UserDetail record
+        UserDetail.objects.create(
+                user=user,
+                email=user.email,
+                )
+
+        # 4. Continue with existing activation process
         if settings.ENABLE_USER_ACTIVATION:
             code = get_random_string(20)
 
@@ -151,18 +163,26 @@ class SignUpView(GuestOnlyView, FormView):
             send_activation_email(request, user.email, code)
 
             messages.success(
-                request,
-                _(
-                    "You are signed up. To activate the account, follow the link sent to the mail."
-                ),
-            )
+                    request,
+                    _(
+                        "You are signed up. To activate the account, "
+                        "follow the link sent to the mail."
+                        ),
+                    )
+
         else:
             raw_password = form.cleaned_data["password1"]
 
-            user = authenticate(username=user.username, password=raw_password)
+            user = authenticate(
+                    username=user.username,
+                    password=raw_password
+                    )
             login(request, user)
 
-            messages.success(request, _("You are successfully signed up!"))
+            messages.success(
+                    request,
+                    _("You are successfully signed up!")
+                    )
 
         return redirect("index")
 
@@ -184,6 +204,27 @@ class ActivateView(View):
 
         return redirect("accounts:log_in")
 
+class DeactivateView(LoginRequiredMixin, View):
+
+    def post(self, request, *args, **kwargs):
+
+        # Get currently logged-in user
+        user = request.user
+
+        # Deactivate account
+        user.is_active = False
+        user.save(update_fields=["is_active"])
+
+        # Log out user
+        logout(request)
+
+        # Display confirmation message
+        messages.success(
+                request,
+                _("Your account has been successfully deactivated.")
+                )
+
+        return redirect("accounts:log_in")
 
 class ResendActivationCodeView(GuestOnlyView, FormView):
     template_name = "accounts/resend_activation_code.html"
@@ -212,9 +253,9 @@ class ResendActivationCodeView(GuestOnlyView, FormView):
         send_activation_email(self.request, user.email, code)
 
         messages.success(
-            self.request,
-            _("A new activation code has been sent to your email address."),
-        )
+                self.request,
+                _("A new activation code has been sent to your email address."),
+                )
 
         return redirect("accounts:resend_activation_code")
 
@@ -305,11 +346,11 @@ class ChangeEmailView(FormView, LoginRequiredMixin):
             send_activation_change_email(self.request, email, code)
 
             messages.success(
-                self.request,
-                _(
-                    "To complete the change of email address, click on the link sent to it."
-                ),
-            )
+                    self.request,
+                    _(
+                        "To complete the change of email address, click on the link sent to it."
+                        ),
+                    )
         else:
             user.email = email
             user.save()
@@ -346,8 +387,8 @@ class RemindUsernameView(FormView, GuestOnlyView):
         send_forgotten_username_email(user.email, user.username)
 
         messages.success(
-            self.request, _("Your username has been successfully sent to your email.")
-        )
+                self.request, _("Your username has been successfully sent to your email.")
+                )
 
         return redirect("accounts:remind_username")
 
@@ -375,9 +416,9 @@ class RestorePasswordConfirmView(BasePasswordResetConfirmView):
         form.save()
 
         messages.success(
-            self.request,
-            _("Your password has been set. You may go ahead and log in now."),
-        )
+                self.request,
+                _("Your password has been set. You may go ahead and log in now."),
+                )
 
         return redirect("accounts:log_in")
 
@@ -395,3 +436,137 @@ class LogOutView(BaseLogoutView):
 
 class IndexView(TemplateView):
     template_name = "accounts/index.html"
+
+
+class UserDetailView(TemplateView):
+
+    template_name = "accounts/user_detail.html"
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        # Retrieve user profile
+        user_detail = get_object_or_404(
+                UserDetail.objects.select_related("user"),
+                uuid=self.kwargs["uuid"]
+                )
+
+        # Retrieve published books belonging to this user
+        user_books = (
+                Book.objects.filter(
+                    user=user_detail.user,
+                    status="PUBLISHED"
+                    )
+                .select_related(
+                    "user",
+                    "user__userdetail"
+                    )
+                .prefetch_related(
+                    Prefetch(
+                        "images",
+                        queryset=BookImage.objects.order_by(
+                            "-is_primary",
+                            "uploaded_at"
+                            )
+                        )
+                    )
+                .order_by("-pub_date")
+                )
+
+        # Listing statistics
+        total_listed = user_books.count()
+
+        # Currently, PUBLISHED is the only available listing status.
+        available_books = total_listed
+
+        context["profile"] = user_detail
+        context["profile_user"] = user_detail.user
+
+        context["user_books"] = user_books
+
+        context["total_listed"] = total_listed
+        context["available_books"] = available_books
+
+        return context
+
+@login_required
+def account_index(request):
+
+    # Retrieve all books belonging to logged-in user
+    my_books = (
+            Book.objects.filter(
+                user=request.user
+                )
+            .prefetch_related(
+                Prefetch(
+                    "images",
+                    queryset=BookImage.objects.order_by(
+                        "-is_primary",
+                        "uploaded_at"
+                        )
+                    )
+                )
+            .order_by("-pub_date")
+            )
+
+    # Total listings including drafts
+    total_listed = my_books.count()
+
+    # Published listings only
+    available_books = my_books.filter(
+            status="PUBLISHED"
+            ).count()
+
+    context = {
+            "my_books": my_books,
+            "total_listed": total_listed,
+            "available_books": available_books,
+            "orders": [],
+            }
+
+    return render(
+            request,
+            "accounts/index.html",
+            context
+            )
+
+class MyProfileView(LoginRequiredMixin, TemplateView):
+
+    template_name = "accounts/profile/index.html"
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        # Current logged-in user
+        user = self.request.user
+
+        # Retrieve user detail
+        profile = get_object_or_404(
+                UserDetail,
+                user=user
+                )
+
+        # Retrieve user's published books
+        my_books = Book.objects.filter(
+                user=user,
+                status="PUBLISHED"
+                )
+
+        # Book statistics
+        total_listed = Book.objects.filter(
+                user=user
+                ).count()
+
+        available_books = my_books.count()
+
+        context.update({
+            "profile": profile,
+            "profile_user": user,
+            "total_listed": total_listed,
+            "available_books": available_books,
+            "my_books": my_books,
+            })
+
+        return context

@@ -450,3 +450,58 @@ h1, h2 {
 
 }
 
+/* BOOK CAROUSEL */
+
+.book-carousel-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    position: relative;
+}
+
+.book-carousel {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    flex: 1;
+    padding: 4px 0;
+}
+
+.book-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.book-carousel-item {
+    flex: 0 0 250px;
+    min-width: 250px;
+}
+
+.carousel-arrow {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    color: #245C45;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.carousel-arrow:hover {
+    background: #EEE9DB;
+    border-radius: 50%;
+}
+
+@media (max-width: 768px) {
+    .book-carousel-item {
+        flex-basis: 220px;
+        min-width: 220px;
+    }
+
+    .carousel-arrow {
+        display: none;
+    }
+}

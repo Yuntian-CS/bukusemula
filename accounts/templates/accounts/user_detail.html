@@ -1,0 +1,301 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+{{ profile_user.username }} | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/user_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="user-detail-page">
+
+	<div class="container-fluid px-4 px-lg-5 py-4">
+
+		<!-- =================================
+			PROFILE HEADER
+			================================== -->
+
+			<section class="profile-header">
+
+				<h1 class="profile-username">
+					{{ profile_user.username }}
+				</h1>
+
+				<div class="profile-header-content">
+
+					<!-- PROFILE INFORMATION -->
+					<div class="profile-identity">
+
+						<div class="profile-avatar-wrapper">
+
+							{% if profile.picture %}
+
+							<img
+									src="{{ profile.picture }}"
+									alt="{{ profile_user.username }}"
+									class="profile-avatar"
+									>
+
+									{% else %}
+
+									<img
+											src="https://placehold.co/60x60"
+											alt="{{ profile_user.username }}"
+											class="profile-avatar"
+											>
+
+											{% endif %}
+
+						</div>
+
+									<span class="profile-badge">
+										<i class="bi bi-person-check-fill"></i>
+										BukuSemula Member
+									</span>
+
+					</div>
+
+
+					<!-- PROFILE STATISTICS -->
+					<div class="profile-statistics">
+
+						<div class="profile-stat">
+
+							<span class="stat-number">
+								{{ total_listed }}
+							</span>
+
+							<span class="stat-label">
+								Listed books
+							</span>
+
+						</div>
+
+						<div class="profile-stat">
+
+							<span class="stat-number">
+								{{ available_books }}
+							</span>
+
+							<span class="stat-label">
+								Available now
+							</span>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</section>
+
+
+			<!-- =================================
+				PROFILE TABS
+				================================== -->
+
+				<div class="profile-tabs">
+
+					<button
+							type="button"
+							class="profile-tab active"
+							data-tab="listings"
+							>
+							Listings
+					</button>
+
+						<button
+								type="button"
+								class="profile-tab"
+								data-tab="reviews"
+								>
+								Reviews
+						</button>
+
+				</div>
+
+
+				<!-- =================================
+					LISTINGS TAB
+					================================== -->
+
+					<section id="listings" class="profile-tab-content active">
+
+						<div class="profile-listings-card">
+
+							<div class="row g-3 g-lg-4">
+
+								{% for book in user_books %}
+
+								<div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+
+									<div class="profile-book-card">
+
+										<!-- BOOK COVER -->
+										<a
+												href="/books/{{ book.id }}/"
+												class="profile-book-image"
+												>
+
+												{% with primary_image=book.images.all.0 %}
+
+												{% if primary_image and primary_image.image %}
+
+												<img
+														src="{{ primary_image.image.url }}"
+														alt="{{ book.title }}"
+														>
+
+														{% else %}
+
+														<img
+																src="https://placehold.co/128x183?text=No+Cover"
+																alt="No book cover available"
+																>
+
+																{% endif %}
+
+																{% endwith %}
+
+										</a>
+
+
+														<!-- BOOK DETAILS -->
+												<div class="profile-book-details">
+
+													<a
+															href="/books/{{ book.id }}/"
+															class="profile-book-title"
+															>
+															{{ book.title }}
+													</a>
+
+														<div class="profile-book-price">
+															RM {{ book.price|floatformat:2 }}
+														</div>
+
+											<span class="profile-book-condition">
+												{{ book.get_condition_display }}
+											</span>
+
+												</div>
+
+									</div>
+
+								</div>
+
+								{% empty %}
+
+								<div class="col-12">
+
+									<div class="profile-empty-state">
+
+										<i class="bi bi-book"></i>
+
+										<h5>No books listed yet</h5>
+
+										<p>
+										This user hasn't published any textbooks.
+										</p>
+
+									</div>
+
+								</div>
+
+								{% endfor %}
+
+							</div>
+
+						</div>
+
+					</section>
+
+
+					<!-- =================================
+						REVIEWS TAB
+						================================== -->
+
+						<section
+								id="reviews"
+								class="profile-tab-content"
+								hidden
+								>
+
+								<div class="profile-reviews-card">
+
+									<div class="profile-empty-state">
+
+										<i class="bi bi-chat-square-text"></i>
+
+										<h5>No reviews yet</h5>
+
+										<p>
+										Reviews from other users will appear here.
+										</p>
+
+									</div>
+
+								</div>
+
+						</section>
+
+	</div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+	document.addEventListener("DOMContentLoaded", function () {
+
+		const tabs = document.querySelectorAll(".profile-tab");
+
+		const tabContents = document.querySelectorAll(
+			".profile-tab-content"
+		);
+
+		tabs.forEach(function (tab) {
+
+			tab.addEventListener("click", function () {
+
+				const target = this.dataset.tab;
+
+				// Remove active state
+				tabs.forEach(function (item) {
+					item.classList.remove("active");
+				});
+
+				tabContents.forEach(function (content) {
+					content.classList.remove("active");
+					content.hidden = true;
+				});
+
+				// Activate selected tab
+				this.classList.add("active");
+
+				const selectedContent = document.getElementById(target);
+
+				if (selectedContent) {
+					selectedContent.hidden = false;
+					selectedContent.classList.add("active");
+				}
+
+			});
+
+		});
+
+	});
+
+</script>
+
+{% endblock %}
+

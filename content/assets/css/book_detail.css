@@ -1,0 +1,542 @@
+/* =========================================
+BUKUSEMULA BOOK DETAIL PAGE
+========================================= */
+
+.book-detail-page {
+	background: #FAFAF7;
+	min-height: 100vh;
+	color: #20352B;
+	font-family: 'Inter', sans-serif;
+}
+
+.detail-breadcrumb {
+	font-size: 12px;
+	color: #647168;
+	margin-bottom: 0;
+}
+
+.detail-breadcrumb a {
+	color: #245C45;
+	text-decoration: none;
+}
+
+.detail-breadcrumb a:hover {
+	text-decoration: underline;
+}
+
+/* =========================================
+BOOK GALLERY
+========================================= */
+
+.book-gallery {
+	width: 100%;
+}
+
+.book-gallery-main {
+	position: relative;
+	height: 484px;
+	background: #EEE9DB;
+	border-radius: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	padding: 25px;
+}
+
+.main-book-image {
+	max-width: 100%;
+	max-height: 100%;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	border-radius: 5px;
+	box-shadow: 3px 6px 15px rgba(21, 45, 39, 0.15);
+	transition: opacity 0.2s ease;
+}
+
+.no-book-image {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	color: #647168;
+}
+
+.no-book-image i {
+	font-size: 55px;
+}
+
+.image-counter {
+	position: absolute;
+	bottom: 15px;
+	left: 16px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: #647168;
+	font-size: 11px;
+	background: rgba(255,255,255,0.8);
+	padding: 6px 10px;
+	border-radius: 20px;
+}
+
+/* IMAGE THUMBNAILS */
+
+.book-image-thumbnails {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.thumbnail-button {
+	height: 98px;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #EEE9DB;
+	padding: 4px;
+	cursor: pointer;
+}
+
+.thumbnail-button.active {
+	border-color: #245C45;
+}
+
+.thumbnail-button img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	border-radius: 5px;
+}
+
+.thumbnail-button:hover {
+	border-color: #245C45;
+}
+
+.gallery-caption {
+	margin-top: 10px;
+	font-size: 11px;
+	color: #647168;
+}
+
+/* =========================================
+BOOK INFORMATION
+========================================= */
+
+.book-information {
+	padding-top: 28px;
+}
+
+.book-status-badges {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 22px;
+}
+
+.status-badge {
+	padding: 5px 10px;
+	border-radius: 6px;
+	font-size: 11px;
+	font-weight: 600;
+}
+
+.for-sale {
+	background: #EAF0E8;
+	color: #245C45;
+}
+
+.available {
+	background: #F7F5ED;
+	color: #647168;
+}
+
+.book-heading h1 {
+	font-family: 'Lora', serif;
+	font-size: clamp(26px, 3vw, 36px);
+	font-weight: 400;
+	line-height: 1.25;
+	color: #20352B;
+	margin-bottom: 12px;
+}
+
+.book-detail-author {
+	font-size: 16px;
+	color: #647168;
+	margin-bottom: 8px;
+}
+
+.book-category {
+	font-size: 13px;
+	color: #647168;
+}
+
+.book-detail-price {
+	margin-top: 22px;
+	color: #245C45;
+	font-size: 36px;
+	font-weight: 600;
+}
+
+.detail-divider {
+	height: 1px;
+	background: #E2E6DE;
+	margin: 24px 0;
+}
+
+/* =========================================
+ACTION BUTTONS
+========================================= */
+
+.book-action-buttons {
+	display: flex;
+	gap: 12px;
+	margin-bottom: 28px;
+}
+
+.btn-book-primary,
+.btn-book-secondary {
+	flex: 1;
+	min-height: 44px;
+	padding: 10px 18px;
+	border-radius: 8px;
+	display: inline-flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	transition: all 0.2s ease;
+}
+
+.btn-book-primary {
+	background: #245C45;
+	color: white;
+	border: 1px solid #245C45;
+}
+
+.btn-book-primary:hover {
+	background: #1B4936;
+	color: white;
+}
+
+.btn-book-secondary {
+	background: #245C45;
+	color: white;
+	border: 1px solid #245C45;
+}
+
+.btn-book-secondary:hover {
+	background: #1B4936;
+	color: white;
+}
+
+/* =========================================
+CONDITION
+========================================= */
+
+.book-condition-info {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 25px 0;
+}
+
+.detail-icon {
+	width: 38px;
+	height: 38px;
+	background: #EAF0E8;
+	color: #245C45;
+	border-radius: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 19px;
+}
+
+.book-condition-info div:last-child {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.detail-label {
+	font-size: 12px;
+	color: #647168;
+}
+
+.book-condition-info strong {
+	font-size: 14px;
+	color: #20352B;
+}
+
+/* =========================================
+ABOUT BOOK
+========================================= */
+
+.about-book {
+	margin-top: 25px;
+}
+
+.about-book h5 {
+	font-size: 15px;
+	font-weight: 600;
+	margin-bottom: 12px;
+}
+
+.about-book p {
+	font-size: 14px;
+	line-height: 1.8;
+	color: #647168;
+	margin-bottom: 0;
+	overflow-wrap: anywhere;
+}
+
+/* =========================================
+LOCATION
+========================================= */
+
+.book-location-card {
+	margin-top: 25px;
+	padding: 18px;
+	background: white;
+	border: 1px solid #E2E6DE;
+	border-radius: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.location-detail {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 13px;
+	color: #20352B;
+}
+
+.location-detail i {
+	color: #245C45;
+	font-size: 17px;
+}
+
+.location-detail.secondary {
+	font-size: 12px;
+	color: #647168;
+}
+
+/* =========================================
+SELLER CARD
+========================================= */
+
+.seller-sidebar {
+	padding-top: 28px;
+}
+
+.seller-card {
+	background: white;
+	border: 1px solid #E2E6DE;
+	border-radius: 12px;
+	padding: 24px;
+	position: sticky;
+	top: 100px;
+}
+
+.seller-card-heading {
+	font-size: 11px;
+	letter-spacing: 1.4px;
+	font-weight: 600;
+	color: #647168;
+	margin-bottom: 22px;
+}
+
+.seller-profile {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.seller-profile-picture {
+	width: 50px;
+	height: 50px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.seller-profile-info {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.seller-profile-name {
+	color: #20352B;
+	font-size: 16px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.seller-profile-name:hover {
+	color: #245C45;
+}
+
+.seller-verification {
+	font-size: 11px;
+	color: #245C45;
+}
+
+.seller-academic-info {
+	margin-top: 20px;
+}
+
+.seller-academic-info p {
+	color: #647168;
+	font-size: 12px;
+	margin-bottom: 8px;
+}
+
+.seller-divider {
+	height: 1px;
+	background: #E2E6DE;
+	margin: 20px 0;
+}
+
+.seller-contact-caption {
+	font-size: 13px;
+	color: #647168;
+	line-height: 1.6;
+}
+
+.seller-contact-button {
+	width: 100%;
+	height: 44px;
+	margin-top: 12px;
+	background: #245C45;
+	color: white;
+	border-radius: 8px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: 600;
+	transition: background 0.2s ease;
+}
+
+.seller-contact-button:hover {
+	background: #1B4936;
+	color: white;
+}
+
+.seller-view-profile {
+	display: block;
+	text-align: center;
+	margin-top: 16px;
+	font-size: 12px;
+	color: #245C45;
+	text-decoration: none;
+}
+
+.seller-view-profile:hover {
+	text-decoration: underline;
+}
+
+/* =========================================
+SIMILAR LISTINGS
+========================================= */
+
+.similar-listings {
+	margin-top: 55px;
+	padding-top: 25px;
+	border-top: 1px solid #E2E6DE;
+}
+
+.similar-heading {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 15px;
+	margin-bottom: 22px;
+}
+
+.similar-heading h2 {
+	font-family: 'Lora', serif;
+	font-size: 25px;
+	font-weight: 400;
+	margin: 0;
+}
+
+.similar-heading a {
+	color: #245C45;
+	text-decoration: none;
+	font-size: 13px;
+}
+
+.similar-heading a:hover {
+	text-decoration: underline;
+}
+
+/* =========================================
+RESPONSIVE
+========================================= */
+
+@media (max-width: 1199.98px) {
+
+	.seller-sidebar {
+		padding-top: 0;
+	}
+
+	.seller-card {
+		position: static;
+	}
+
+}
+
+@media (max-width: 767.98px) {
+
+	.book-gallery-main {
+		height: 350px;
+		padding: 18px;
+	}
+
+	.book-image-thumbnails {
+		gap: 8px;
+	}
+
+	.thumbnail-button {
+		height: 75px;
+	}
+
+	.book-information {
+		padding-top: 18px;
+	}
+
+	.book-detail-price {
+		font-size: 30px;
+	}
+
+	.book-action-buttons {
+		flex-direction: column;
+	}
+
+	.similar-heading h2 {
+		font-size: 21px;
+	}
+
+}
+
+@media (max-width: 420px) {
+
+	.book-gallery-main {
+		height: 280px;
+	}
+
+	.seller-card {
+		padding: 18px;
+	}
+
+}
+
