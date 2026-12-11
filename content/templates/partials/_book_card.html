@@ -80,44 +80,47 @@
 							{% endwith %}
 
 		</a>
+					<span class="language-badge"
+					      id="preview-language">
+						{{ book.language }}		
+					</span>
 
 	</div>
 
 
-			<!-- BOOK DETAILS -->
-			<div class="book-details">
+	<!-- BOOK DETAILS -->
+	<div class="book-details">
 
-				<!-- Clickable Book Title -->
-				<h6 class="book-title">
+		<!-- Clickable Book Title -->
+		<h6 class="book-title">
 
-					<a href="/books/{{ book.id }}/"
-					   class="book-title-link">
+			<a href="/books/{{ book.id }}/"
+			   class="book-title-link">
 
-						{{ book.title }}
+				{{ book.title }}
 
-					</a>
+			</a>
 
-				</h6>
+		</h6>
 
-				<!-- Price and Condition -->
-				<div class="d-flex justify-content-between align-items-center">
+		<!-- Price and Condition -->
+		<div class="d-flex justify-content-between align-items-center">
 
-					<span class="book-price">
-						RM {{ book.price|floatformat:2 }}
-					</span>
+			<span class="book-price">
+				RM {{ book.price|floatformat:2 }}
+			</span>
 
-					<span class="book-quality">
-						{{ book.get_condition_display }}
-					</span>
+			<span class="book-quality">
+				{{ book.get_condition_display }}
+			</span>
 
-				</div>
+		</div>
 
-				<!-- Author -->
-				<div class="book-author mt-2">
-					{{ book.author }}
-				</div>
+		<!-- Author -->
+		<div class="book-author mt-2">
+			{{ book.author }}
+		</div>
 
-			</div>
+	</div>
 
 </div>
-

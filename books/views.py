@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 def index(request):
 
     books = Book.objects.filter(
-            status="PUBLISHED"
+            is_published=True
             ).select_related(
                     "user",
                     "user__userdetail"
@@ -45,7 +45,7 @@ def index(request):
     # --------------------------------------
 
     categories = Book.objects.filter(
-            status="PUBLISHED"
+            is_published=True
             ).values(
                     "category"
                     ).annotate(
@@ -79,7 +79,7 @@ def index(request):
 
     # Author alphabetical counts
     author_letters = (
-            Book.objects.filter(status="PUBLISHED")
+            Book.objects.filter(is_published=True)
             .values("author")
             .annotate(count=Count("id"))
             )
@@ -259,7 +259,7 @@ def book_detail(request, pk):
     # Retrieve published book and seller information
     book = get_object_or_404(
             Book.objects.filter(
-                status="PUBLISHED"
+                is_published=True
                 ).select_related(
                     "user",
                     "user__userdetail"
@@ -281,7 +281,7 @@ def book_detail(request, pk):
     # Retrieve similar books
     similar_books = (
             Book.objects.filter(
-                status="PUBLISHED",
+                is_published=True,
                 category=book.category
                 )
             .exclude(pk=book.pk)

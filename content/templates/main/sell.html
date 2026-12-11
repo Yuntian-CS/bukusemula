@@ -135,6 +135,31 @@ Library | BukuSemula
 						</div>
 					</div>
 
+					<!-- BOOK LANGUAGE -->
+					<div class="mb-3">
+
+						<label for="id_language" class="form-label">
+							Book Language *
+						</label>
+
+						<select
+								type="select"
+								class="form-control"
+								id="id_language"
+								name="language"
+								maxlength="200"
+								placeholder="English"
+								value="{{ form.language.value|default_if_none:'English' }}"
+								required
+								>
+								<option value="ENGLISH">English</option>
+								<option value="MALAY">Malay</option>
+								<option value="CHINESE">中文</option>
+						</select>
+
+
+					</div>
+
 
 					<!-- BOOK TITLE -->
 					<div class="mb-3">
@@ -472,9 +497,9 @@ Library | BukuSemula
 
 							</div>
 
-							<span class="for-sale-badge"
-							      id="preview-listing-type">
-								For sale
+							<span class="language-badge"
+							      id="preview-language">
+								ENGLISH
 							</span>
 
 						</div>
@@ -587,15 +612,22 @@ Library | BukuSemula
 
 
 		// LIVE BOOK PREVIEW
+	const languageInput = document.getElementById("id_language");
 		const titleInput = document.getElementById("id_name");
 		const authorInput = document.getElementById("id_author");
 		const priceInput = document.getElementById("id_price");
 		const descriptionInput = document.getElementById("id_description");
 
 		function updatePreview() {
+			const language = languageInput.value.trim() || "English";
 			const title = titleInput.value.trim() || "Book title";
 			const author = authorInput.value.trim() || "Book author";
 			const price = priceInput.value || "0.00";
+			
+			document.getElementById("preview-language").textContent = language;
+
+			document.getElementById("preview-title").textContent = title;
+			document.getElementById("preview-card-title").textContent = title;
 
 			document.getElementById("preview-title").textContent = title;
 			document.getElementById("preview-card-title").textContent = title;
@@ -608,7 +640,7 @@ Library | BukuSemula
 
 		}
 
-		[titleInput, authorInput, priceInput].forEach(function(input) {
+		[languageInput, titleInput, authorInput, priceInput].forEach(function(input) {
 			input.addEventListener("input", updatePreview);
 		});
 

@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from main.views import ChangeLanguageView, IndexPageView, sell
+from main.views import manage_listings, update_listing_status, edit_listing, delete_listing, ChangeLanguageView, IndexPageView, sell
 # myproject/urls.py (your main root urls.py)
 from django.urls import path, include
 from django.http import HttpResponse
@@ -15,6 +15,22 @@ urlpatterns = [
     path("i18n/", include("django.conf.urls.i18n")),
     path("language/", ChangeLanguageView.as_view(), name="change_language"),
     path("accounts/", include("accounts.urls")),
+    path("manage-listings/", manage_listings, name="manage-listings"),    
+    path(
+        "manage-listings/<int:pk>/availability/",
+        update_listing_status,
+        name="update_listing_status",
+        ),
+    path(
+        "manage-listings/<int:pk>/edit/",
+        edit_listing,
+        name="edit_listing",
+        ),
+    path(
+        "manage-listings/<int:pk>/delete/",
+        delete_listing,
+        name="delete_listing",
+        ),
     path("books/", include('books.urls')),
     path("sell/", sell, name="sell"),
     path("wishlist/", include('wishlist.urls')),

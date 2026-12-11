@@ -15,7 +15,6 @@ from .views import (
         RestorePasswordDoneView,
         RestorePasswordView,
         SignUpView,
-        IndexView,
         #userdetail
         UserDetailView,
         account_index,

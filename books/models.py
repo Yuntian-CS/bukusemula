@@ -7,6 +7,17 @@ class Book(models.Model):
 
     # Book information
     id = models.BigAutoField(primary_key=True)
+    
+    LANGUAGE_OPTION = [
+            ('ENGLISH', 'English'),
+            ('MALAY','Malay'),
+            ('CHINESE','Chinese'),
+            ]
+    language = models.CharField(
+            max_length=200,
+            choices=LANGUAGE_OPTION,
+            default="ENGLISH"
+            )
 
     title = models.CharField(max_length=200)
 
@@ -18,45 +29,43 @@ class Book(models.Model):
 
     # Book condition
     CONDITION_CHOICES = [
-        ('LIKE_NEW', 'Like New'),
-        ('GOOD', 'Good'),
-        ('FAIR', 'Fair'),
-    ]
+            ('LIKE_NEW', 'Like New'),
+            ('GOOD', 'Good'),
+            ('FAIR', 'Fair'),
+            ]
 
     condition = models.CharField(
-        max_length=20,
-        choices=CONDITION_CHOICES
-    )
+            max_length=20,
+            choices=CONDITION_CHOICES
+            )
 
     # Price and location
     price = models.DecimalField(
-        max_digits=10,
-        decimal_places=2
-    )
+            max_digits=10,
+            decimal_places=2
+            )
 
     location = models.CharField(
-        max_length=200,
-        blank=True,
-        default="UKM"
-    )
+            max_length=200,
+            blank=True,
+            default="UKM"
+            )
 
     # Seller relationship
     user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE
-    )
+            User,
+            on_delete=models.CASCADE
+            )
 
-    # Listing status
-    STATUS_CHOICES = [
-        ('DRAFT', 'Draft'),
-        ('PUBLISHED', 'Published'),
-    ]
+    # Book publicity
+    is_published = models.BooleanField(
+            default=False,
+            )
 
-    status = models.CharField(
-        max_length=10,
-        choices=STATUS_CHOICES,
-        default='DRAFT'
-    )
+    #Book availbility
+    is_available = models.BooleanField(
+            default=True,
+            )
 
     # Date information
     pub_date = models.DateTimeField(auto_now_add=True)
@@ -68,16 +77,16 @@ class Book(models.Model):
 class BookImage(models.Model):
 
     book = models.ForeignKey(
-        Book,
-        on_delete=models.CASCADE,
-        related_name="images"
-    )
+            Book,
+            on_delete=models.CASCADE,
+            related_name="images"
+            )
 
     image = models.ImageField(
-        upload_to="books/",
-        null=True,
-        blank=True
-    )
+            upload_to="books/",
+            null=True,
+            blank=True
+            )
 
     is_primary = models.BooleanField(default=False)
 

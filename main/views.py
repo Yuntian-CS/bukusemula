@@ -2,6 +2,7 @@ from django.views.generic import TemplateView
 from django.db.models import Q
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, Prefetch
@@ -21,7 +22,7 @@ class IndexPageView(TemplateView):
         context = super().get_context_data(**kwargs)
 
         published_books = Book.objects.filter(
-                status="PUBLISHED"
+                is_published=True
                 )
 
         # Most recently listed books
@@ -36,14 +37,198 @@ class IndexPageView(TemplateView):
 
         return context
 
-
 class ChangeLanguageView(TemplateView):
     template_name = "main/change_language.html"
 
+@login_required
+def manage_listings(request):
+    # Base queryset for the logged-in user
+    user_books = Book.objects.filter(user=request.user).prefetch_related(
+            Prefetch(
+                "images",
+                queryset=BookImage.objects.order_by("-is_primary", "uploaded_at"),
+                )
+            )
+
+    # Counts (computed before filtering so tab & card numbers stay accurate)
+    published_books = user_books.filter(is_published=True)
+    draft_books = user_books.filter(is_published=False)
+
+    published_count = published_books.count()
+    available_count = published_books.filter(is_available=True).count()
+    unavailable_count = published_books.filter(is_available=False).count()
+    drafts_count = draft_books.count()
+    latest_draft = draft_books.order_by("-pub_date").first()
+
+    # ----------------------------------
+    # FILTER BY STATUS TAB
+    # ----------------------------------
+    current_status = request.GET.get("status", "all")
+
+    if current_status == "available":
+        listings = published_books.filter(is_available=True)
+    elif current_status == "unavailable":
+        listings = published_books.filter(is_available=False)
+    elif current_status == "drafts":
+        listings = draft_books
+    else:
+        current_status = "all"
+        listings = published_books
+
+    # ----------------------------------
+    # SORT ORDER
+    # ----------------------------------
+    sort_options = {
+            "newest": "-pub_date",
+            "oldest": "pub_date",
+            "price_low": "price",
+            "price_high": "-price",
+            }
+    current_sort = request.GET.get("sort", "newest")
+    if current_sort not in sort_options:
+        current_sort = "newest"
+
+    listings = listings.order_by(sort_options[current_sort])
+
+    context = {
+            "listings": listings,
+            "published_count": published_count,
+            "available_count": available_count,
+            "unavailable_count": unavailable_count,
+            "drafts_count": drafts_count,
+            "latest_draft": latest_draft,
+            "current_status": current_status,
+            "current_sort": current_sort,
+            }
+
+    return render(request, "main/manage-listings.html", context)
+
+@require_POST
+def update_listing_status(request, pk):
+    book = get_object_or_404(Book, pk=pk, user=request.user)
+    book.is_available = request.POST.get("is_available") == "true"
+    book.save(update_fields=["is_available"])
+    return redirect("manage-listings")
+
+@login_required
+def edit_listing(request, pk):
+    book = get_object_or_404(Book, pk=pk, user=request.user)
+    existing_images = book.images.order_by("-is_primary", "uploaded_at")
+
+    if request.method == "POST":
+        form = BookForm(request.POST, instance=book)
+        new_images = request.FILES.getlist("images")
+        delete_image_ids = request.POST.getlist("delete_images")
+
+        remaining_images = existing_images.exclude(pk__in=delete_image_ids)
+        total_images_count = remaining_images.count() + len(new_images)
+
+        # ----------------------------------
+        # LISTING STATUS
+        # ----------------------------------
+        status = request.POST.get("status", "DRAFT").upper()
+
+        if status not in ["DRAFT", "PUBLISHED"]:
+            form.add_error(None, "Invalid listing status.")
+
+        # Published books require at least one image (existing or new)
+        if status == "PUBLISHED" and total_images_count == 0:
+            form.add_error(None, "Please upload at least one book image.")
+
+        # Maximum 5 images total
+        if total_images_count > 5:
+            form.add_error(None, "You can upload a maximum of 5 images.")
+
+        # ----------------------------------
+        # NEW IMAGE VALIDATION
+        # ----------------------------------
+        for image in new_images:
+            if image.size > 5 * 1024 * 1024:
+                form.add_error(None, f"{image.name} exceeds the 5 MB limit.")
+                continue
+
+            try:
+                img = Image.open(image)
+                if img.format not in ["JPEG", "PNG"]:
+                    form.add_error(None, f"{image.name} must be JPG or PNG.")
+                img.verify()
+            except (UnidentifiedImageError, OSError, ValueError):
+                form.add_error(None, f"{image.name} is not a valid image.")
+            finally:
+                image.seek(0)
+
+        # ----------------------------------
+        # SAVE CHANGES
+        # ----------------------------------
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    updated_book = form.save(commit=False)
+                    updated_book.is_published = status == "PUBLISHED"
+                    updated_book.save()
+
+                    # Remove any existing images marked for deletion
+                    if delete_image_ids:
+                        existing_images.filter(pk__in=delete_image_ids).delete()
+
+                    has_primary = updated_book.images.filter(is_primary=True).exists()
+
+                    # Save newly uploaded images
+                    for index, image in enumerate(new_images):
+                        BookImage.objects.create(
+                                book=updated_book,
+                                image=image,
+                                is_primary=(not has_primary and index == 0),
+                                )
+
+                    # Ensure a primary image exists if the old primary was deleted
+                    if not updated_book.images.filter(is_primary=True).exists():
+                        first_image = updated_book.images.order_by("uploaded_at").first()
+                        if first_image:
+                            first_image.is_primary = True
+                            first_image.save(update_fields=["is_primary"])
+
+                messages.success(request, "Book listing updated successfully!")
+                return redirect("manage-listings")
+
+            except Exception:
+                logger.exception("Error while updating book listing %s", book.pk)
+                messages.error(request, "Unable to update listing. Please try again.")
+        else:
+            logger.warning("Book edit validation failed: %s", form.errors)
+    else:
+        form = BookForm(instance=book)
+
+    return render(
+            request,
+            "main/sell.html",
+            {
+                "form": form,
+                "book": book,
+                "existing_images": existing_images,
+                "is_edit": True,
+                },
+            )
+
+
+@login_required
+@require_POST
+def delete_listing(request, pk):
+    book = get_object_or_404(Book, pk=pk, user=request.user)
+
+    try:
+        book.delete()
+        messages.success(request, "Book listing deleted successfully.")
+    except Exception:
+        logger.exception("Error while deleting book listing %s", book.pk)
+        messages.error(request, "Unable to delete listing. Please try again.")
+
+    return redirect("manage-listings")
+
 
 # ==========================================
-# CREATE BOOK LISTING
-# ==========================================
+            # CREATE BOOK LISTING
+            # ==========================================
 
 @login_required
 def sell(request):
@@ -54,9 +239,9 @@ def sell(request):
 
         images = request.FILES.getlist("images")
 
-        # ----------------------------------
-        # LISTING STATUS
-        # ----------------------------------
+            # ----------------------------------
+            # LISTING STATUS
+            # ----------------------------------
 
         status = request.POST.get(
                 "status", "DRAFT"
@@ -68,7 +253,7 @@ def sell(request):
                     "Invalid listing status."
                     )
 
-        # Published books require images
+            # Published books require images
         if status == "PUBLISHED" and not images:
             form.add_error(
                     None,
@@ -135,7 +320,7 @@ def sell(request):
                     book.user = request.user
 
                     # Assign listing status
-                    book.status = status
+                    book.is_published = True if status == "PUBLISHED" else False
 
                     book.save()
 

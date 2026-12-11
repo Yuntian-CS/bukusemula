@@ -434,10 +434,6 @@ class LogOutConfirmView(LoginRequiredMixin, TemplateView):
 class LogOutView(BaseLogoutView):
     template_name = "accounts/log_out.html"
 
-class IndexView(TemplateView):
-    template_name = "accounts/index.html"
-
-
 class UserDetailView(TemplateView):
 
     template_name = "accounts/user_detail.html"
@@ -514,14 +510,14 @@ def account_index(request):
     total_listed = my_books.count()
 
     # Published listings only
-    available_books = my_books.filter(
-            status="PUBLISHED"
+    published_books = my_books.filter(
+            is_published = True
             ).count()
 
     context = {
             "my_books": my_books,
             "total_listed": total_listed,
-            "available_books": available_books,
+            "published_books": published_books,
             "orders": [],
             }
 

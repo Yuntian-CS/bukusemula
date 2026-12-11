@@ -7,6 +7,7 @@ class BookForm(forms.ModelForm):
         model = Book
 
         fields = [
+                "language",
                 "title",
                 "author",
                 "category",
@@ -17,6 +18,9 @@ class BookForm(forms.ModelForm):
                 ]
 
         widgets = {
+                "language": forms.Select(attrs={
+                    "class": "form-select",
+                    }),
 
                 "title": forms.TextInput(attrs={
                     "class": "form-control",

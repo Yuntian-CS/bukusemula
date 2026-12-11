@@ -1,0 +1,318 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+List Management | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/manage-listings.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="container py-4 py-md-5">
+
+	<!-- Header Section -->
+	<header class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+		<div>
+			<h1 class="listings-title mb-2">My listings</h1>
+			<p class="listings-subtitle mb-0">
+			A second life for your books. Keep your listings and availability up to date.
+			</p>
+		</div>
+
+		<a href="{% url 'sell' %}" class="btn btn-brand d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0">
+			<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<line x1="12" y1="5" x2="12" y2="19"></line>
+				<line x1="5" y1="12" x2="19" y2="12"></line>
+			</svg>
+			<span>Create new listing</span>
+		</a>
+	</header>
+
+	<!-- Stats Cards Section -->
+	<section class="row g-3 mb-4" aria-label="Listing statistics">
+		<div class="col-12 col-md-4">
+			<article class="card stat-card h-100">
+				<div class="card-body d-flex align-items-center gap-3 px-4 py-3">
+					<div class="stat-icon-wrapper d-flex align-items-center justify-content-center flex-shrink-0">
+						<svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+							<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+						</svg>
+					</div>
+					<div class="flex-grow-1">
+						<div class="stat-label">Published books</div>
+						<div class="stat-sublabel">On your bookshelf</div>
+					</div>
+					<div class="stat-value">{{ published_count }}</div>
+				</div>
+			</article>
+		</div>
+
+		<div class="col-12 col-md-4">
+			<article class="card stat-card h-100">
+				<div class="card-body d-flex align-items-center gap-3 px-4 py-3">
+					<div class="stat-icon-wrapper d-flex align-items-center justify-content-center flex-shrink-0">
+						<svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+							<path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+						</svg>
+					</div>
+					<div class="flex-grow-1">
+						<div class="stat-label">Available now</div>
+						<div class="stat-sublabel">Ready for a new chapter</div>
+					</div>
+					<div class="stat-value">{{ available_count }}</div>
+				</div>
+			</article>
+		</div>
+
+		<div class="col-12 col-md-4">
+			<article class="card stat-card h-100">
+				<div class="card-body d-flex align-items-center gap-3 px-4 py-3">
+					<div class="stat-icon-wrapper d-flex align-items-center justify-content-center flex-shrink-0">
+						<svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+						</svg>
+					</div>
+					<div class="flex-grow-1">
+						<div class="stat-label">Unavailable</div>
+						<div class="stat-sublabel">Already found a new home</div>
+					</div>
+					<div class="stat-value">{{ unavailable_count }}</div>
+				</div>
+			</article>
+		</div>
+	</section>
+
+	<!-- Listings Panel (Filter Tabs + Table) -->
+	<section class="card listings-panel mb-4" aria-label="Your book listings">
+		<!-- Filter Tabs & Sort Bar -->
+		<div class="listings-toolbar d-flex flex-wrap justify-content-between align-items-center px-4">
+			<nav class="d-flex align-items-center gap-4 overflow-x-auto" aria-label="Filter listings">
+				<a href="?status=all{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="filter-tab {% if current_status == 'all' or not current_status %}active{% endif %}">
+					All listings ({{ published_count|default:0 }})
+				</a>
+				<a href="?status=available{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="filter-tab {% if current_status == 'available' %}active{% endif %}">
+					Available ({{ available_count|default:0 }})
+				</a>
+				<a href="?status=unavailable{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="filter-tab {% if current_status == 'unavailable' %}active{% endif %}">
+					Unavailable ({{ unavailable_count|default:0 }})
+				</a>
+				<a href="?status=drafts{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="filter-tab {% if current_status == 'drafts' %}active{% endif %}">
+					Drafts ({{ drafts_count|default:0 }})
+				</a>
+			</nav>
+
+			<!-- Sort Dropdown -->
+			<div class="dropdown py-2 py-md-0">
+				<button class="btn sort-toggle d-inline-flex align-items-center gap-2 p-0 border-0"
+					type="button" data-bs-toggle="dropdown" aria-expanded="false">
+					<span>
+						{% if current_sort == 'oldest' %}Oldest first
+						{% elif current_sort == 'price_low' %}Price: Low to High
+						{% elif current_sort == 'price_high' %}Price: High to Low
+						{% else %}Newest first{% endif %}
+					</span>
+					<svg class="chevron-icon text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<polyline points="6 9 12 15 18 9"></polyline>
+					</svg>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-end shadow-sm">
+					<li><a class="dropdown-item {% if current_sort == 'newest' or not current_sort %}active{% endif %}" href="?status={{ current_status|default:'all' }}&sort=newest">Newest first</a></li>
+					<li><a class="dropdown-item {% if current_sort == 'oldest' %}active{% endif %}" href="?status={{ current_status|default:'all' }}&sort=oldest">Oldest first</a></li>
+					<li><a class="dropdown-item {% if current_sort == 'price_low' %}active{% endif %}" href="?status={{ current_status|default:'all' }}&sort=price_low">Price: Low to High</a></li>
+					<li><a class="dropdown-item {% if current_sort == 'price_high' %}active{% endif %}" href="?status={{ current_status|default:'all' }}&sort=price_high">Price: High to Low</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<!-- Listings Table -->
+		<div class="table-responsive">
+			<table class="table listings-table align-middle mb-0">
+				<thead>
+					<tr>
+						<th scope="col" class="ps-4">BOOK</th>
+						<th scope="col" class="col-price">ASKING PRICE</th>
+						<th scope="col" class="col-availability">AVAILABILITY</th>
+						<th scope="col" class="col-updated">Created At</th>
+						<th scope="col" class="col-actions pe-4">ACTIONS</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for listing in listings %}
+					<tr>
+						<!-- Book Column -->
+						<td class="ps-4">
+							<div class="d-flex align-items-center gap-3">
+								<div class="book-thumb-frame d-flex align-items-center justify-content-center flex-shrink-0">
+									{% if listing.cover_image %}
+									<img src="{{ listing.cover_image.url }}" alt="{{ listing.title }}" class="book-cover-img">
+									{% else %}
+									<!-- Fallback mini-cover matching your design -->
+									<div class="book-cover-fallback">
+										<div class="book-cover-header">
+											{% if listing.edition %}
+											<span class="book-cover-edition">{{ listing.edition|upper }}</span>
+											{% endif %}
+											<span class="book-cover-title">{{ listing.title }}</span>
+											{% if listing.author %}
+											<span class="book-cover-author">{{ listing.author }}</span>
+											{% endif %}
+										</div>
+										<div class="book-cover-art"></div>
+										<div class="book-cover-spine"></div>
+									</div>
+									{% endif %}
+								</div>
+
+								<div>
+									<div class="book-title mb-1">{{ listing.title }}</div>
+									<div class = "book-description">{{ listing.description }}</div>
+									<div class="book-meta">
+										{{ listing.condition }}
+									</div>
+								</div>
+							</div>
+						</td>
+
+						<!-- Asking Price Column -->
+						<td class="col-price">
+							<span class="book-price">RM {{ listing.price|floatformat:"-2" }}</span>
+						</td>
+
+						<!-- Availability Column -->
+						<td class="col-availability">
+							<div class="dropdown">
+								<button class="btn availability-pill {% if listing.is_available %}is-available{% else %}is-unavailable{% endif %} d-flex justify-content-between align-items-center w-100"
+									type="button" data-bs-toggle="dropdown" aria-expanded="false">
+									<span class="d-inline-flex align-items-center gap-2">
+										<span class="status-dot"></span>
+										<span>{% if listing.is_available %}Available{% else %}Unavailable{% endif %}</span>
+									</span>
+									<svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<polyline points="6 9 12 15 18 9"></polyline>
+									</svg>
+								</button>
+
+								<!-- Update 'update_listing_status' to your URL pattern name -->
+								<ul class="dropdown-menu shadow-sm w-100">
+									<li>
+										<form method="post" action="{% url 'update_listing_status' listing.pk %}">
+											{% csrf_token %}
+											<input type="hidden" name="is_available" value="true">
+											<button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+												<span class="status-dot dot-available"></span> Available
+											</button>
+										</form>
+									</li>
+									<li>
+										<form method="post" action="{% url 'update_listing_status' listing.pk %}">
+											{% csrf_token %}
+											<input type="hidden" name="is_available" value="false">
+											<button type="submit" class="dropdown-item d-flex align-items-center gap-2">
+												<span class="status-dot dot-unavailable"></span> Unavailable
+											</button>
+										</form>
+									</li>
+								</ul>
+							</div>
+						</td>
+
+						<!-- Updated Column -->
+						<td class="col-updated">
+							<span class="updated-text">{{ listing.pub_date|date:"Y-m-d H:i:s" }}</span>
+						</td>
+
+						<!-- Actions Column -->
+						<td class="col-actions pe-4">
+							<div class="d-flex align-items-center gap-2">
+								<a href="{% url 'edit_listing' listing.pk %}" class="btn btn-action-edit d-inline-flex align-items-center gap-2">
+									<svg class="action-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+										<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+									</svg>
+									<span>Edit</span>
+								</a>
+
+								<form method="post" action="{% url 'delete_listing' listing.pk %}" class="d-inline"
+																   onsubmit="return confirm('Delete this listing?');">
+									{% csrf_token %}
+									<button type="submit" class="btn btn-action-delete d-inline-flex align-items-center justify-content-center"
+											      aria-label="Delete {{ listing.title }}">
+										<svg class="action-icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<polyline points="3 6 5 6 21 6"></polyline>
+											<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+										</svg>
+									</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+					{% empty %}
+					<tr>
+						<td colspan="5" class="text-center py-5 text-muted">
+							No book listings found in this view.
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<!-- Bottom Info Banner & Drafts Card -->
+	<section class="row g-4 align-items-stretch" aria-label="Tips and drafts">
+		<div class="col-12 col-lg">
+			<div class="info-banner h-100 d-flex align-items-start gap-3">
+				<svg class="info-banner-icon flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+					<path d="M9 12l2 2 4-4"></path>
+				</svg>
+				<div>
+					<h2 class="info-banner-title mb-1">Found a new owner? Update your availability.</h2>
+					<p class="info-banner-text mb-0">
+					Mark a book unavailable after you arrange an exchange. You can make it available again at any time.
+					</p>
+				</div>
+			</div>
+		</div>
+
+		{% if drafts_count > 0 %}
+		<div class="col-12 col-lg-auto drafts-col">
+			<a href="?status=drafts" class="drafts-card h-100 d-flex align-items-center gap-3 text-decoration-none">
+				<svg class="drafts-icon flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+					<polyline points="14 2 14 8 20 8"></polyline>
+					<line x1="16" y1="13" x2="8" y2="13"></line>
+					<line x1="16" y1="17" x2="8" y2="17"></line>
+				</svg>
+				<div class="flex-grow-1">
+					<div class="drafts-title mb-1">
+						{% if drafts_count == 1 %}
+						One book is waiting in drafts
+						{% else %}
+						{{ drafts_count }} books are waiting in drafts
+						{% endif %}
+					</div>
+					{% if latest_draft %}
+					<div class="drafts-subtitle">{{ latest_draft.title }}</div>
+					{% endif %}
+				</div>
+				<svg class="drafts-arrow flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<line x1="5" y1="12" x2="19" y2="12"></line>
+					<polyline points="12 5 19 12 12 19"></polyline>
+				</svg>
+			</a>
+		</div>
+		{% endif %}
+	</section>
+
+</main>
+{%endblock%}

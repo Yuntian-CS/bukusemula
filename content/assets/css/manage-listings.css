@@ -1,0 +1,444 @@
+:root {
+  --brand-primary: #245c45;
+  --brand-primary-hover: #1c4a37;
+  --brand-surface-tint: #eaf0e8;
+  --surface-warm: #f7f5ed;
+  --text-heading: #20352b;
+  --text-muted-custom: #647168;
+  --border-subtle-custom: #e2e6de;
+  --danger-custom: #a3473a;
+  --font-serif: 'Lora', serif;
+  --font-sans: 'Inter', sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #f9faf8;
+  color: var(--text-heading);
+}
+
+.text-brand {
+  color: var(--brand-primary);
+}
+
+/* Header */
+.listings-title {
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 48px;
+  color: var(--text-heading);
+}
+
+.listings-subtitle {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-muted-custom);
+}
+
+.btn-brand {
+  height: 44px;
+  padding: 0 18px;
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-brand:hover,
+.btn-brand:focus-visible {
+  background-color: var(--brand-primary-hover);
+  border-color: var(--brand-primary-hover);
+  color: #ffffff;
+}
+
+.btn-icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* Stat Cards */
+.stat-card {
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle-custom);
+}
+
+.stat-icon-wrapper {
+  width: 44px;
+  height: 44px;
+  background-color: var(--brand-surface-tint);
+  color: var(--brand-primary);
+  border-radius: 12px;
+}
+
+.stat-icon {
+  width: 23px;
+  height: 23px;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted-custom);
+  margin-bottom: 2px;
+}
+
+.stat-sublabel {
+  font-size: 11px;
+  color: var(--text-muted-custom);
+}
+
+.stat-value {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--brand-primary);
+}
+
+/* Listings Panel & Toolbar */
+.listings-panel {
+  border-radius: 12px;
+  border: 1px solid var(--border-subtle-custom);
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.listings-toolbar {
+  min-height: 67px;
+}
+
+.filter-tab {
+  height: 67px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted-custom);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.filter-tab:hover {
+  color: var(--brand-primary);
+}
+
+.filter-tab.active {
+  color: var(--brand-primary);
+  font-weight: 600;
+  border-bottom-color: var(--brand-primary);
+}
+
+.sort-toggle {
+  font-size: 12px;
+  color: var(--text-muted-custom);
+  background: transparent;
+}
+
+.sort-toggle:hover,
+.sort-toggle:focus {
+  color: var(--text-heading);
+}
+
+.chevron-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Listings Table */
+.listings-table {
+  min-width: 780px;
+}
+
+.listings-table thead th {
+  background-color: var(--surface-warm);
+  color: var(--text-muted-custom);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding-top: 15px;
+  padding-bottom: 15px;
+  border-bottom: 0;
+}
+
+.listings-table tbody td {
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-top: 1px solid var(--border-subtle-custom);
+  border-bottom: 0;
+}
+
+.col-price {
+  width: 120px;
+}
+
+.col-availability {
+  width: 195px;
+}
+
+.col-updated {
+  width: 115px;
+}
+
+.col-actions {
+  width: 160px;
+}
+
+/* Book Thumbnail & Fallback Cover */
+.book-thumb-frame {
+  width: 68px;
+  height: 88px;
+  background-color: var(--surface-warm);
+  border-radius: 6px;
+}
+
+.book-cover-img {
+  width: 50px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 3px 6px 9px rgba(21, 45, 39, 0.15);
+}
+
+.book-cover-fallback {
+  width: 50px;
+  height: 72px;
+  position: relative;
+  background-color: #4a536e;
+  box-shadow: 3px 6px 9px rgba(21, 45, 39, 0.15);
+  border-radius: 2px 5px 5px 2px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.book-cover-header {
+  padding: 4.5px 3.5px 4px 4.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+}
+
+.book-cover-edition {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 3px;
+  font-weight: 500;
+  letter-spacing: 0.25px;
+}
+
+.book-cover-title {
+  color: #ffffff;
+  font-family: var(--font-serif);
+  font-size: 5px;
+  line-height: 1.1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.book-cover-author {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 3px;
+  line-height: 1.2;
+}
+
+.book-cover-art {
+  flex: 1 1 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.05));
+}
+
+.book-cover-spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.14);
+}
+
+/* Book Details & Price */
+.book-title {
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 21px;
+}
+
+.book-meta {
+  color: var(--text-muted-custom);
+  font-size: 11px;
+}
+
+.book-price {
+  color: var(--brand-primary);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Availability Pill Dropdown */
+.availability-pill {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 400;
+  border: 0;
+}
+
+.availability-pill.is-available {
+  background-color: var(--brand-surface-tint);
+  color: var(--brand-primary);
+}
+
+.availability-pill.is-available .status-dot {
+  background-color: var(--brand-primary);
+}
+
+.availability-pill.is-unavailable {
+  background-color: #f0f1ee;
+  color: var(--text-muted-custom);
+  text-decoration: line-through;
+}
+
+.availability-pill.is-unavailable .status-dot {
+  background-color: var(--text-muted-custom);
+}
+
+.availability-pill .chevron-icon {
+  color: var(--text-muted-custom);
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-available {
+  background-color: var(--brand-primary);
+}
+
+.dot-unavailable {
+  background-color: var(--text-muted-custom);
+}
+
+.updated-text {
+  color: var(--text-muted-custom);
+  font-size: 12px;
+}
+
+/* Row Action Buttons */
+.btn-action-edit,
+.btn-action-delete {
+  height: 35px;
+  border: 1px solid var(--border-subtle-custom);
+  border-radius: 6px;
+  background-color: #ffffff;
+  font-size: 12px;
+}
+
+.btn-action-edit {
+  padding: 0 10px;
+  color: var(--brand-primary);
+}
+
+.btn-action-edit:hover {
+  background-color: var(--brand-surface-tint);
+  border-color: var(--brand-surface-tint);
+  color: var(--brand-primary);
+}
+
+.btn-action-delete {
+  width: 34px;
+  padding: 0;
+  color: var(--danger-custom);
+}
+
+.btn-action-delete:hover {
+  background-color: #fdf2f0;
+  border-color: #f3d4cf;
+  color: var(--danger-custom);
+}
+
+.action-icon-sm {
+  width: 13px;
+  height: 13px;
+}
+
+.action-icon-md {
+  width: 15px;
+  height: 15px;
+}
+
+/* Bottom Info Banner & Drafts Card */
+.info-banner {
+  padding: 18px 20px;
+  background-color: var(--brand-surface-tint);
+  border-radius: 12px;
+  color: var(--brand-primary);
+}
+
+.info-banner-icon {
+  width: 21px;
+  height: 21px;
+}
+
+.info-banner-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-primary);
+}
+
+.info-banner-text {
+  font-size: 12px;
+  line-height: 19px;
+  color: var(--brand-primary);
+}
+
+@media (min-width: 992px) {
+  .drafts-col {
+    width: 440px;
+  }
+}
+
+.drafts-card {
+  padding: 20px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle-custom);
+  border-radius: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.drafts-card:hover {
+  border-color: var(--brand-primary);
+  background-color: #fcfdfb;
+}
+
+.drafts-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--brand-primary);
+}
+
+.drafts-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-heading);
+}
+
+.drafts-subtitle {
+  font-size: 12px;
+  color: var(--text-muted-custom);
+}
+
+.drafts-arrow {
+  width: 18px;
+  height: 18px;
+  color: var(--brand-primary);
+}

@@ -141,17 +141,27 @@
 									class="dropdown-menu"
 									aria-labelledby="navbarDropdownMenuLink"
 									>
-
 									<li>
 
 										<a
 												class="dropdown-item"
-												href="{% url 'accounts:index' %}"
+												href="{% url 'manage-listings' %}"
 												>
-												{% translate 'My Account' %}
+												{% translate 'My listing' %}
 										</a>
 
 									</li>
+
+								<li>
+
+									<a
+											class="dropdown-item"
+											href="{% url 'accounts:index' %}"
+											>
+											{% translate 'My Account' %}
+									</a>
+
+								</li>
 
 
 								<li>
