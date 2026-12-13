@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, Prefetch
+from django.db.models import Count, Prefetch, Q
 from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.utils.http import urlencode
@@ -12,8 +12,14 @@ from PIL import Image, UnidentifiedImageError
 import logging
 
 from .models import Book, BookImage
-from .forms import BookImageForm, BookForm
+from .forms import BookImageForm, BookForm, SearchForm
 
+#nlp
+import spacy
+import importlib.resources
+from symspellpy import SymSpell
+import operator
+from functools import reduce
 
 logger = logging.getLogger(__name__)
 
@@ -22,24 +28,63 @@ logger = logging.getLogger(__name__)
 # BOOK LIBRARY
 # ==========================================
 
+#search term processing
+nlp=spacy.load("en_core_web_sm")
+sym_spell = SymSpell(max_dictionary_edit_distance=2, prefix_length=7)
+dict_path = (
+        importlib.resources.files("symspellpy")
+        / "frequency_dictionary_en_82_765.txt"
+        )
+sym_spell.load_dictionary(str(dict_path), term_index=0, count_index=1)
+
+def text_preprocess(term):
+    suggestions = sym_spell.lookup_compound(
+        term, max_edit_distance=2, transfer_casing=True
+    )
+    corrected_term = suggestions[0].term if suggestions else term
+    #tokenize
+    doc=nlp(corrected_term)
+    #correct spelling
+    #lemmatization
+    term = [token.lemma_ for token in doc]
+    return term
+
 def index(request):
 
-    books = Book.objects.filter(
-            is_published=True
-            ).select_related(
-                    "user",
-                    "user__userdetail"
-                    ).prefetch_related(
-                            Prefetch(
-                                "images",
-                                queryset=BookImage.objects.order_by(
-                                    "-is_primary",
-                                    "uploaded_at"
+    form = SearchForm(request.GET)
+
+    if form.is_valid():
+        search_term = form.cleaned_data["q"]
+        term = text_preprocess(search_term)
+        search_term = " ".join(term)
+        query = reduce(
+                operator.and_,
+                (
+                    Q(title__icontains=word) | Q(author__icontains=word) | Q(category__icontains=word)  | Q(description__icontains=word)
+                    for word in term
+                    )
+                )
+        books = Book.objects.filter(
+                query
+                )
+
+    else:
+        books = Book.objects.filter(
+                is_published=True
+                ).select_related(
+                        "user",
+                        "user__userdetail"
+                        ).prefetch_related(
+                                Prefetch(
+                                    "images",
+                                    queryset=BookImage.objects.order_by(
+                                        "-is_primary",
+                                        "uploaded_at"
+                                        )
                                     )
                                 )
-                            )
 
-
+        search_term=""
     # --------------------------------------
     # CATEGORY FILTER
     # --------------------------------------
@@ -240,7 +285,7 @@ def index(request):
             "total_books": total_books,
             "page_obj": page_obj,
 
-            "querystring": querystring,
+            "search_term": search_term,
             }
 
     return render(

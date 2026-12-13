@@ -289,8 +289,10 @@
 											class="form-control me-2"
 											type="search"
 											name="q"
+											value="{{ search_term }}"
 											placeholder="Search books"
 											aria-label="Search"
+											required
 											>
 
 											<button
@@ -306,153 +308,119 @@
 
 				</nav>
 
-
 				<!-- =================================
 					BOOK CATEGORIES
 					================================== -->
 
-					<ul class="nav nav-tabs sticky-top bg-white justify-content-around">
+					<ul class="nav nav-tabs sticky-top bg-white justify-content-around book-categories-nav">
 
 						<li class="nav-item dropdown">
-
 							<a
 									class="nav-link link-dark dropdown-toggle"
-									href="#"
-									role="button"
-									data-bs-toggle="dropdown"
-									aria-expanded="false"
+									href="/categories/textbooks/"
 									>
 									Textbooks
 							</a>
-
 								<ul class="dropdown-menu">
+									<li><a class="dropdown-item" href="/categories/primary-secondary/">Primary & Secondary School</a></li>
+									<li><a class="dropdown-item" href="/categories/pre-university/">Pre-University & Exam Prep</a></li>
+									<li><a class="dropdown-item" href="/categories/computer-science-it/">Computer Science & IT</a></li>
+									<li><a class="dropdown-item" href="/categories/engineering-mathematics/">Engineering & Mathematics</a></li>
+									<li><a class="dropdown-item" href="/categories/business-finance-accounting/">Business, Finance & Accounting</a></li>
+									<li><a class="dropdown-item" href="/categories/medicine-health-sciences/">Medicine & Health Sciences</a></li>
+									<li><a class="dropdown-item" href="/categories/law-social-sciences/">Law & Social Sciences</a></li>
+									<li><a class="dropdown-item" href="/categories/dictionaries-language/">Dictionaries & Language Reference</a></li>
+									<li><a class="dropdown-item" href="/categories/guide-books/">Guide Books</a></li>
 								</ul>
-
 						</li>
-
 
 						<li class="nav-item dropdown">
-
 							<a
 									class="nav-link link-dark dropdown-toggle"
-									href="#"
-									role="button"
-									data-bs-toggle="dropdown"
-									aria-expanded="false"
+									href="/categories/general-books/"
 									>
-									Fiction
+									General Books
 							</a>
-
 								<ul class="dropdown-menu">
+									<li><a class="dropdown-item" href="/categories/self-help/">Self-Help</a></li>
+									<li><a class="dropdown-item" href="/categories/popular-science/">Popular Science</a></li>
+									<li><a class="dropdown-item" href="/categories/humanities-biographies/">Humanities & Biographies</a></li>
+									<li><a class="dropdown-item" href="/categories/history/">History</a></li>
+									<li><a class="dropdown-item" href="/categories/psychology/">Psychology</a></li>
+									<li><a class="dropdown-item" href="/categories/religion-belief/">Religion & Belief</a></li>
+									<li><a class="dropdown-item" href="/categories/food-drink/">Food & Drink</a></li>
+									<li><a class="dropdown-item" href="/categories/islamic-references/">Islamic References</a></li>
 								</ul>
-
 						</li>
-
 
 						<li class="nav-item dropdown">
-
 							<a
 									class="nav-link link-dark dropdown-toggle"
-									href="#"
-									role="button"
-									data-bs-toggle="dropdown"
-									aria-expanded="false"
+									href="/categories/malay/"
 									>
-									Non-Fiction
+									Malay
 							</a>
-
 								<ul class="dropdown-menu">
+									<li><a class="dropdown-item" href="/categories/novel/">Novel</a></li>
+									<li><a class="dropdown-item" href="/categories/cinta/">Cinta</a></li>
+									<li><a class="dropdown-item" href="/categories/adaptasi/">Adaptasi</a></li>
+									<li><a class="dropdown-item" href="/categories/cerpen-drama/">Cerpen / Drama</a></li>
+									<li><a class="dropdown-item" href="/categories/misteri-thriller/">Misteri / Thriller</a></li>
+									<li><a class="dropdown-item" href="/categories/islamik/">Islamik</a></li>
+									<li><a class="dropdown-item" href="/categories/motivasi/">Motivasi</a></li>
+									<li><a class="dropdown-item" href="/categories/sastera/">Sastera</a></li>
+									<li><a class="dropdown-item" href="/categories/antalogi-puisi/">Antalogi Puisi</a></li>
+									<li><a class="dropdown-item" href="/categories/terjemahan/">Terjemahan</a></li>
+									<li><a class="dropdown-item" href="/categories/pengembaraan/">Pengembaraan</a></li>
+									<li><a class="dropdown-item" href="/categories/sejarah/">Sejarah</a></li>
+									<li><a class="dropdown-item" href="/categories/kisah-benar/">Kisah Benar</a></li>
+									<li><a class="dropdown-item" href="/categories/lain-lain/">Lain-Lain</a></li>
 								</ul>
-
 						</li>
-
 
 						<li class="nav-item dropdown">
-
 							<a
 									class="nav-link link-dark dropdown-toggle"
-									href="#"
-									role="button"
-									data-bs-toggle="dropdown"
-									aria-expanded="false"
+									href="/categories/chinese/"
 									>
-									Malay Books
+									Chinese
 							</a>
-
 								<ul class="dropdown-menu">
+									<li><a class="dropdown-item" href="/categories/general-interest/">General Interest</a></li>
+									<li><a class="dropdown-item" href="/categories/business-finance/">Business & Finance</a></li>
+									<li><a class="dropdown-item" href="/categories/self-help/">Self-Help</a></li>
+									<li><a class="dropdown-item" href="/categories/fiction/">Fiction</a></li>
+									<li><a class="dropdown-item" href="/categories/humanities/">Humanities</a></li>
+									<li><a class="dropdown-item" href="/categories/lifestyle/">Lifestyle</a></li>
+									<li><a class="dropdown-item" href="/categories/children-books/">Children Books</a></li>
+									<li><a class="dropdown-item" href="/categories/toddler-preschool/">Toddler / Preschool</a></li>
+									<li><a class="dropdown-item" href="/categories/comics/">Comics</a></li>
 								</ul>
-
 						</li>
-
-
-						<li class="nav-item dropdown">
-
-							<a
-									class="nav-link link-dark dropdown-toggle"
-									href="#"
-									role="button"
-									data-bs-toggle="dropdown"
-									aria-expanded="false"
-									>
-									Chinese Books
-							</a>
-
-								<ul class="dropdown-menu">
-								</ul>
-
-						</li>
-
-					</ul>
-
-
-					<!-- =================================
-						MAIN CONTENT
-						================================== -->
-
-						<main class="container-fluid mt-3">
-
-
-							<!-- DJANGO MESSAGES -->
-
-							{% bootstrap_messages %}
-
-
-							{% if messages %}
-
-							{% for message in messages %}
-
-							<div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
-							     role="alert">
-
-								{{ message }}
-
-								<button
-										type="button"
-										class="btn-close"
-										data-bs-dismiss="alert"
-										aria-label="Close"
-										></button>
-
-							</div>
-
-							{% endfor %}
-
-							{% endif %}
-
-
-							<!-- PAGE CONTENT -->
-
-							{% block content %}
-
-							No content.
-
-							{% endblock content %}
-
-
-						</main>
-
 
 						<!-- =================================
+							MAIN CONTENT
+							================================== -->
+
+							<main class="container-fluid mt-3">
+
+								<!-- DJANGO MESSAGES -->
+								{% bootstrap_messages %}
+
+
+								<!-- PAGE CONTENT -->
+
+{% block content %}
+
+No content.
+
+{% endblock content %}
+
+
+							</main>
+
+
+							<!-- =================================
 							PAGE FOOTER
 							================================== -->
 
@@ -460,22 +428,22 @@
 
 								<div class="footer-brand">
 									<a href="{% url 'index' %}">
-										BukuSemula
+										 BukuSemula
 									</a>
 								</div>
 
 								<div class="footer-links">
 
 									<a href="/faq/">
-										FAQ
+										 FAQ
 									</a>
 
 									<a href="/about/">
-										About us
+										 About us
 									</a>
 
 									<a href="/help/">
-										Help &amp; community guidelines ↗
+										 Help &amp; community guidelines ↗
 									</a>
 
 								</div>
@@ -484,22 +452,22 @@
 
 
 							<!-- =================================
-								JAVASCRIPT
-								================================== -->
+							JAVASCRIPT
+							================================== -->
 
-								<!-- Bootstrap 5 Bundle includes Popper -->
+							<!-- Bootstrap 5 Bundle includes Popper -->
 
-								{% bootstrap_javascript %}
+{% bootstrap_javascript %}
 
-								<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
+<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
 
-								<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
 
 
-								<!-- PAGE-SPECIFIC JAVASCRIPT -->
+<!-- PAGE-SPECIFIC JAVASCRIPT -->
 
-								{% block extra_js %}
-								{% endblock %}
+{% block extra_js %}
+{% endblock %}
 
 
 	</body>

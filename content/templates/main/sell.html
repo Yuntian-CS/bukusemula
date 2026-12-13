@@ -480,30 +480,33 @@ Library | BukuSemula
 					<div class="book-preview-card">
 
 						<div class="book-preview-cover">
+							<div class="cover-preview">
+								<img
+										id="preview-cover-image"
+										class="w-100 h-100 object-fit-cover d-none"
+										alt="Book cover preview"
+										>
 
-							<div class="book-cover-placeholder">
+										<div class="book-cover-placeholder" id="preview-cover-placeholder">
 
-								<div class="book-title-preview"
-								     id="preview-title">
-									Fundamentals of Physics
-								</div>
+											<div class="book-title-preview" id="preview-title">
+												Fundamentals of Physics
+											</div>
 
-								<div class="book-author-preview"
-								     id="preview-author">
+								<div class="book-author-preview" id="preview-author">
 									Halliday, Resnick & Walker
 								</div>
 
 								<div class="book-cover-decoration"></div>
 
+										</div>
+
+										<span class="language-badge" id="preview-language">
+											ENGLISH
+										</span>
+
 							</div>
-
-							<span class="language-badge"
-							      id="preview-language">
-								ENGLISH
-							</span>
-
 						</div>
-
 
 						<div class="book-preview-info">
 
@@ -612,7 +615,7 @@ Library | BukuSemula
 
 
 		// LIVE BOOK PREVIEW
-	const languageInput = document.getElementById("id_language");
+		const languageInput = document.getElementById("id_language");
 		const titleInput = document.getElementById("id_name");
 		const authorInput = document.getElementById("id_author");
 		const priceInput = document.getElementById("id_price");
@@ -623,7 +626,7 @@ Library | BukuSemula
 			const title = titleInput.value.trim() || "Book title";
 			const author = authorInput.value.trim() || "Book author";
 			const price = priceInput.value || "0.00";
-			
+
 			document.getElementById("preview-language").textContent = language;
 
 			document.getElementById("preview-title").textContent = title;
@@ -693,7 +696,8 @@ Library | BukuSemula
 	});
 
 	document.addEventListener("DOMContentLoaded", function () {
-
+		const previewCoverImg = document.getElementById("preview-cover-image");
+		const previewCoverPlaceholder = document.getElementById("preview-cover-placeholder");
 		const input = document.getElementById("book-images");
 		const uploadArea = document.getElementById("upload-area");
 		const coverPreview = document.getElementById("cover-preview");
@@ -714,6 +718,11 @@ Library | BukuSemula
 					<i class="bi bi-book"></i>
 					<span>Cover photo</span>
 					`;
+				if (previewCoverImg && previewCoverPlaceholder) {
+					previewCoverImg.src = "";
+					previewCoverImg.classList.add("d-none");
+					previewCoverPlaceholder.classList.remove("d-none");
+				}
 			} else {
 				const coverURL = URL.createObjectURL(selectedFiles[0]);
 
@@ -721,6 +730,11 @@ Library | BukuSemula
 				img.src = coverURL;
 
 				coverPreview.appendChild(img);
+				if (previewCoverImg && previewCoverPlaceholder) {
+					previewCoverImg.src = coverURL;
+					previewCoverImg.classList.remove("d-none");
+					previewCoverPlaceholder.classList.add("d-none");
+				}
 			}
 
 			selectedFiles.forEach((file, index) => {
@@ -841,6 +855,43 @@ Library | BukuSemula
 			console.log(file.name, file.size);
 		}
 
+	});
+	document.addEventListener("DOMContentLoaded", function () {
+		const form = document.getElementById("book-list-form");
+		if (!form) return;
+
+		let hasUnsavedChanges = false;
+		let isSubmitting = false;
+
+		// Mark form as dirty on any typing, selection, or file pick
+		form.addEventListener("input", () => {
+			hasUnsavedChanges = true;
+		});
+
+		form.addEventListener("change", () => {
+			hasUnsavedChanges = true;
+		});
+
+		// Also catch drag-and-drop image uploads
+		const uploadArea = document.getElementById("upload-area");
+		if (uploadArea) {
+			uploadArea.addEventListener("drop", () => {
+				hasUnsavedChanges = true;
+			});
+		}
+
+		// Allow normal submission without triggering the warning
+		form.addEventListener("submit", () => {
+			isSubmitting = true;
+		});
+
+		// Warn before closing tab, refreshing, or navigating away
+		window.addEventListener("beforeunload", function (e) {
+			if (hasUnsavedChanges && !isSubmitting) {
+				e.preventDefault();
+				e.returnValue = ""; // Required for Chrome/Edge/Safari
+			}
+		});
 	});
 
 </script>

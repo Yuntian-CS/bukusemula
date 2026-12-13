@@ -179,6 +179,10 @@ body {
   width: 195px;
 }
 
+.col-publicity {
+  width: 115px;
+}
+
 .col-updated {
   width: 115px;
 }
@@ -277,6 +281,12 @@ body {
   color: var(--brand-primary);
   font-size: 16px;
   font-weight: 600;
+  white-space: nowrap;
+}
+.publicity-text {
+  color: var(--brand-primary);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
 }
 

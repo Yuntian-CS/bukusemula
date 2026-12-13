@@ -1,0 +1,128 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+FAQ | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-lg-5" style="max-width: 820px;">
+
+	<!-- PAGE HEADER -->
+	<div class="mb-4">
+		<span class="section-label">FREQUENTLY ASKED QUESTIONS</span>
+		<h1 class="page-heading mt-2">Got questions? We've got answers.</h1>
+		<p class="page-subtitle">
+		Everything you need to know about listing, finding, and exchanging textbooks on BukuSemula.
+		</p>
+	</div>
+
+	<!-- FAQ ACCORDION -->
+	<div class="listing-section mb-4">
+		<div class="accordion accordion-flush" id="faqAccordion">
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-1">
+					<button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-1" aria-expanded="true" aria-controls="faq-1">
+						How does BukuSemula work?
+					</button>
+				</h2>
+				<div id="faq-1" class="accordion-collapse collapse show" aria-labelledby="faq-heading-1" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						BukuSemula connects students who have finished using a textbook with students who need it next. Browse the library, message the seller to agree on a price and meetup spot, and hand over the book in person.
+					</div>
+				</div>
+			</div>
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-2">
+					<button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-2" aria-expanded="false" aria-controls="faq-2">
+						Does BukuSemula handle payments or charge a fee?
+					</button>
+				</h2>
+				<div id="faq-2" class="accordion-collapse collapse" aria-labelledby="faq-heading-2" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						No. Listing and browsing are completely free, and we do not process online payments or take commissions. You pay the seller directly (cash, DuitNow QR, or bank transfer) when you inspect and receive the book.
+					</div>
+				</div>
+			</div>
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-3">
+					<button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-3" aria-expanded="false" aria-controls="faq-3">
+						What do the book conditions mean?
+					</button>
+				</h2>
+				<div id="faq-3" class="accordion-collapse collapse" aria-labelledby="faq-heading-3" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						<ul class="mb-0 ps-3">
+							<li><strong>Like new:</strong> Clean pages, intact spine, minimal or no signs of use.</li>
+							<li><strong>Good:</strong> Light highlighting, pencil notes, or minor corner wear.</li>
+							<li><strong>Fair:</strong> Well-used with noticeable wear or notes, but all pages are complete and readable.</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-4">
+					<button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-4" aria-expanded="false" aria-controls="faq-4">
+						How many photos can I upload for a listing?
+					</button>
+				</h2>
+				<div id="faq-4" class="accordion-collapse collapse" aria-labelledby="faq-heading-4" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						You can upload up to 5 JPG or PNG photos (max 5 MB each). At least one photo is required before publishing. Include the front cover, spine, and any pages with highlighting or wear.
+					</div>
+				</div>
+			</div>
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-5">
+					<button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-5" aria-expanded="false" aria-controls="faq-5">
+						Can I save a listing as a draft or edit it later?
+					</button>
+				</h2>
+				<div id="faq-5" class="accordion-collapse collapse" aria-labelledby="faq-heading-5" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						Yes. Save any listing as a <strong>Draft</strong> to keep it private while you gather photos or details. You can edit your listing or toggle its status between Draft and Published anytime from your Manage Listings page.
+					</div>
+				</div>
+			</div>
+
+			<div class="accordion-item">
+				<h2 class="accordion-header" id="faq-heading-6">
+					<button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#faq-6" aria-expanded="false" aria-controls="faq-6">
+						Where should we meet to exchange a book?
+					</button>
+				</h2>
+				<div id="faq-6" class="accordion-collapse collapse" aria-labelledby="faq-heading-6" data-bs-parent="#faqAccordion">
+					<div class="accordion-body text-muted">
+						Always choose a public, well-lit campus spot during the day—such as the university library, faculty lobby, or student centre. Check the book's edition and condition before completing payment.
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- STILL NEED HELP -->
+	<div class="exchange-notice">
+		<i class="bi bi-question-circle"></i>
+		<div>
+			<strong>Still have questions?</strong>
+			<p class="mb-0">
+			Check our <a href="{% url 'help' %}" class="text-success fw-semibold">Help & Community Guidelines</a> for safety tips and listing rules.
+			</p>
+		</div>
+	</div>
+
+</div>
+
+{% endblock %}

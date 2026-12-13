@@ -1,0 +1,108 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+Help &amp; Community Guidelines | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4 py-lg-5" style="max-width: 820px;">
+
+	<!-- PAGE HEADER -->
+	<div class="mb-4">
+		<span class="section-label">HELP &amp; COMMUNITY GUIDELINES</span>
+		<h1 class="page-heading mt-2">Keeping BukuSemula safe and helpful.</h1>
+		<p class="page-subtitle">
+		A few simple rules to ensure every textbook exchange is honest, respectful, and smooth.
+		</p>
+	</div>
+
+	<!-- SECTION 1: LISTING STANDARDS -->
+	<div class="listing-section mb-4">
+		<div class="section-header">
+			<span class="section-number">1</span>
+			<div>
+				<h5>Listing accurately</h5>
+				<p>Help fellow students know exactly what they are getting.</p>
+			</div>
+		</div>
+
+		<ul class="text-muted mb-0 ps-3">
+			<li class="mb-2"><strong>Use real photos:</strong> Upload clear pictures of your actual copy, including the front cover, spine, and any noticeable wear or highlighting.</li>
+			<li class="mb-2"><strong>Be honest about condition:</strong> Mention missing pages, water damage, or heavy annotations in the description.</li>
+			<li class="mb-2"><strong>Keep listings up to date:</strong> Switch your listing to Draft or remove it once the book is no longer available.</li>
+			<li><strong>No pirated copies:</strong> Do not list unauthorized photocopies, pirated PDFs, or stolen library books.</li>
+		</ul>
+	</div>
+
+	<!-- SECTION 2: SAFE MEETUPS -->
+	<div class="listing-section mb-4">
+		<div class="section-header">
+			<span class="section-number">2</span>
+			<div>
+				<h5>Safe campus meetups</h5>
+				<p>Because exchanges happen in person, always prioritize your safety.</p>
+			</div>
+		</div>
+
+		<ul class="text-muted mb-0 ps-3">
+			<li class="mb-2"><strong>Meet in public places:</strong> Choose busy, well-lit campus locations such as the university library, faculty foyer, or student centre during daylight hours.</li>
+			<li class="mb-2"><strong>Inspect before paying:</strong> Verify the title, edition, language, and page condition before handing over cash or making a transfer.</li>
+			<li class="mb-2"><strong>Avoid advance transfers:</strong> Do not send deposits or full payment before seeing the book in person.</li>
+			<li><strong>Bring a friend if unsure:</strong> If a meetup feels uncomfortable, reschedule to a busier spot or bring a coursemate along.</li>
+		</ul>
+	</div>
+
+	<!-- SECTION 3: RESPECTFUL COMMUNICATION -->
+	<div class="listing-section mb-4">
+		<div class="section-header">
+			<span class="section-number">3</span>
+			<div>
+				<h5>Respectful communication</h5>
+				<p>Treat other students the way you'd want to be treated.</p>
+			</div>
+		</div>
+
+		<ul class="text-muted mb-0 ps-3">
+			<li class="mb-2"><strong>Honour meetup times:</strong> Arrive on time, and message early if your schedule changes.</li>
+			<li class="mb-2"><strong>Negotiate politely:</strong> Fair offers are welcome, but spam, harassment, or abusive language will result in account removal.</li>
+			<li><strong>Keep chats relevant:</strong> Use Messages for coordinating textbook exchanges, not advertising unrelated goods or services.</li>
+		</ul>
+	</div>
+
+	<!-- PLATFORM NOTICE -->
+	<div class="exchange-notice mb-4">
+		<i class="bi bi-shield-check"></i>
+		<div>
+			<strong>You're in charge of the exchange.</strong>
+			<p class="mb-0">
+			BukuSemula connects students—it does not handle payments, rentals, or deliveries. Both parties are responsible for agreeing on terms and verifying items at handover.
+			</p>
+		</div>
+	</div>
+
+	<!-- NEED HELP -->
+	<div class="listing-section">
+		<h5 class="mb-2">Need help or want to report an issue?</h5>
+		<p class="text-muted mb-3">
+		If you spot a misleading listing, encounter inappropriate behaviour, or run into a technical bug, reach out to our team with the listing title and a brief description.
+		</p>
+		<div class="d-flex flex-wrap gap-2">
+			<a href="mailto:a197547@siswa.ukm.edu.my?subject=BukuSemula help&body=Hi,I encountered a problem when using the BukuSemula platform, the exact issue is:" class="btn btn-outline-success">
+				<i class="bi bi-envelope me-2"></i>Email support
+			</a>
+			<a href="{% url 'faq' %}" class="btn btn-light border">
+				Read the FAQ
+			</a>
+		</div>
+	</div>
+
+</div>
+
+{% endblock %}

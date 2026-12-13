@@ -141,6 +141,7 @@ List Management | BukuSemula
 						<th scope="col" class="ps-4">BOOK</th>
 						<th scope="col" class="col-price">ASKING PRICE</th>
 						<th scope="col" class="col-availability">AVAILABILITY</th>
+						<th scope="col" class="col-publicity">PUBLICITY</th>
 						<th scope="col" class="col-updated">Created At</th>
 						<th scope="col" class="col-actions pe-4">ACTIONS</th>
 					</tr>
@@ -152,24 +153,28 @@ List Management | BukuSemula
 						<td class="ps-4">
 							<div class="d-flex align-items-center gap-3">
 								<div class="book-thumb-frame d-flex align-items-center justify-content-center flex-shrink-0">
-									{% if listing.cover_image %}
-									<img src="{{ listing.cover_image.url }}" alt="{{ listing.title }}" class="book-cover-img">
-									{% else %}
-									<!-- Fallback mini-cover matching your design -->
-									<div class="book-cover-fallback">
-										<div class="book-cover-header">
-											{% if listing.edition %}
-											<span class="book-cover-edition">{{ listing.edition|upper }}</span>
-											{% endif %}
-											<span class="book-cover-title">{{ listing.title }}</span>
-											{% if listing.author %}
-											<span class="book-cover-author">{{ listing.author }}</span>
-											{% endif %}
+									<div class="book-thumb-frame d-flex align-items-center justify-content-center flex-shrink-0">
+										{% with cover=listing.images.all|first %}
+										{% if cover and cover.image %}
+										<img src="{{ cover.image.url }}" alt="{{ listing.title }}" class="book-cover-img">
+										{% else %}
+										<!-- Fallback mini-cover matching your design -->
+										<div class="book-cover-fallback">
+											<div class="book-cover-header">
+												{% if listing.edition %}
+												<span class="book-cover-edition">{{ listing.edition|upper }}</span>
+												{% endif %}
+												<span class="book-cover-title">{{ listing.title }}</span>
+												{% if listing.author %}
+												<span class="book-cover-author">{{ listing.author }}</span>
+												{% endif %}
+											</div>
+											<div class="book-cover-art"></div>
+											<div class="book-cover-spine"></div>
 										</div>
-										<div class="book-cover-art"></div>
-										<div class="book-cover-spine"></div>
+										{% endif %}
+										{% endwith %}
 									</div>
-									{% endif %}
 								</div>
 
 								<div>
@@ -223,6 +228,11 @@ List Management | BukuSemula
 									</li>
 								</ul>
 							</div>
+						</td>
+
+						<!-- Publicity Column -->
+						<td class="col-publicity">
+							<span class="publicity-text">{% if listing.is_published %}Published{% else %}Draft{% endif %}</span>
 						</td>
 
 						<!-- Updated Column -->

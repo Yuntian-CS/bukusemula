@@ -452,7 +452,7 @@ class UserDetailView(TemplateView):
         user_books = (
                 Book.objects.filter(
                     user=user_detail.user,
-                    status="PUBLISHED"
+                    is_published=True
                     )
                 .select_related(
                     "user",
@@ -547,7 +547,7 @@ class MyProfileView(LoginRequiredMixin, TemplateView):
         # Retrieve user's published books
         my_books = Book.objects.filter(
                 user=user,
-                status="PUBLISHED"
+                is_published=True
                 )
 
         # Book statistics

@@ -40,6 +40,15 @@ class IndexPageView(TemplateView):
 class ChangeLanguageView(TemplateView):
     template_name = "main/change_language.html"
 
+class FAQView(TemplateView):
+    template_name = "main/faq.html"
+
+class AboutView(TemplateView):
+    template_name = "main/about.html"
+
+class HelpView(TemplateView):
+    template_name = "main/help.html"
+
 @login_required
 def manage_listings(request):
     # Base queryset for the logged-in user
@@ -114,11 +123,18 @@ def update_listing_status(request, pk):
 def edit_listing(request, pk):
     book = get_object_or_404(Book, pk=pk, user=request.user)
     existing_images = book.images.order_by("-is_primary", "uploaded_at")
+    current_status = "PUBLISHED" if book.is_published else "DRAFT"
 
     if request.method == "POST":
         form = BookForm(request.POST, instance=book)
         new_images = request.FILES.getlist("images")
-        delete_image_ids = request.POST.getlist("delete_images")
+
+        # Sanitize IDs to prevent ValueError on malformed input
+        delete_image_ids = [
+                int(img_id)
+                for img_id in request.POST.getlist("delete_images")
+                if img_id.isdigit()
+                ]
 
         remaining_images = existing_images.exclude(pk__in=delete_image_ids)
         total_images_count = remaining_images.count() + len(new_images)
@@ -127,15 +143,14 @@ def edit_listing(request, pk):
         # LISTING STATUS
         # ----------------------------------
         status = request.POST.get("status", "DRAFT").upper()
+        current_status = status if status in ["DRAFT", "PUBLISHED"] else current_status
 
         if status not in ["DRAFT", "PUBLISHED"]:
             form.add_error(None, "Invalid listing status.")
 
-        # Published books require at least one image (existing or new)
         if status == "PUBLISHED" and total_images_count == 0:
             form.add_error(None, "Please upload at least one book image.")
 
-        # Maximum 5 images total
         if total_images_count > 5:
             form.add_error(None, "You can upload a maximum of 5 images.")
 
@@ -167,9 +182,20 @@ def edit_listing(request, pk):
                     updated_book.is_published = status == "PUBLISHED"
                     updated_book.save()
 
-                    # Remove any existing images marked for deletion
+                    # Remove existing images marked for deletion (and their files)
                     if delete_image_ids:
-                        existing_images.filter(pk__in=delete_image_ids).delete()
+                        images_to_delete = updated_book.images.filter(pk__in=delete_image_ids)
+                        for img in images_to_delete:
+                            if img.image:
+                                img.image.delete(save=False)
+                        images_to_delete.delete()
+
+                    # Promote oldest remaining image if primary was deleted
+                    if not updated_book.images.filter(is_primary=True).exists():
+                        first_existing = updated_book.images.order_by("uploaded_at").first()
+                        if first_existing:
+                            first_existing.is_primary = True
+                            first_existing.save(update_fields=["is_primary"])
 
                     has_primary = updated_book.images.filter(is_primary=True).exists()
 
@@ -180,13 +206,6 @@ def edit_listing(request, pk):
                                 image=image,
                                 is_primary=(not has_primary and index == 0),
                                 )
-
-                    # Ensure a primary image exists if the old primary was deleted
-                    if not updated_book.images.filter(is_primary=True).exists():
-                        first_image = updated_book.images.order_by("uploaded_at").first()
-                        if first_image:
-                            first_image.is_primary = True
-                            first_image.save(update_fields=["is_primary"])
 
                 messages.success(request, "Book listing updated successfully!")
                 return redirect("manage-listings")
@@ -201,15 +220,15 @@ def edit_listing(request, pk):
 
     return render(
             request,
-            "main/sell.html",
+            "main/edit-listing.html",
             {
                 "form": form,
                 "book": book,
                 "existing_images": existing_images,
+                "current_status": current_status,
                 "is_edit": True,
                 },
             )
-
 
 @login_required
 @require_POST
