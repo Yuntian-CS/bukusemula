@@ -18,6 +18,11 @@ urlpatterns = [
             views.upload_book_image,
             name="upload_image"
             ),
+        path(
+            "recommendation/",
+            index,
+            name="recommendation"
+            )
         ]
 
 if settings.DEBUG:

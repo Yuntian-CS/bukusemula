@@ -78,7 +78,7 @@
 			<p>Recently listed and popular</p>
 		</div>
 
-		<a href="#" class="view-all-link">
+		<a href="{% url "books:index" %}" class="view-all-link">
 			View all books <i class="bi bi-arrow-right"></i>
 		</a>
 
@@ -128,7 +128,7 @@
 			<p>Books you will probably like</p>
 		</div>
 
-		<a href="#" class="view-all-link">
+		<a href="{% url "books:recommendation" %}" class="view-all-link">
 			View all books <i class="bi bi-arrow-right"></i>
 		</a>
 
@@ -180,7 +180,7 @@
 
 		</div>
 
-		<a href="#" class="btn btn-create-listing">
+		<a href="{% url "sell" %}" class="btn btn-create-listing">
 			<i class="bi bi-plus-circle me-2"></i>
 			Create a listing
 		</a>
@@ -188,57 +188,37 @@
 	</div>
 
 </section>
+{% endblock %}
+{% block extra_js %}
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
 
+		document.querySelectorAll(".book-carousel-wrapper").forEach(
+			function (wrapper) {
 
-<!-- ================= TOP SEARCH ================= -->
-<section class="top-search-section">
+				const carousel = wrapper.querySelector(".book-carousel");
+				const prev = wrapper.querySelector(".prev");
+				const next = wrapper.querySelector(".next");
 
-	<h2>Top search</h2>
+				if (!carousel) return;
 
-	<div class="top-search-list">
+				prev?.addEventListener("click", function () {
+					carousel.scrollBy({
+						left: -540,
+						behavior: "smooth"
+					});
+				});
 
-		<a href="#">Asian Literature</a>
-		<a href="#">Classics</a>
-		<a href="#">Mystery &amp; Thrillers</a>
-		<a href="#">Contemporary Fiction</a>
+				next?.addEventListener("click", function () {
+					carousel.scrollBy({
+						left: 540,
+						behavior: "smooth"
+					});
+				});
 
-	</div>
+			}
+		);
 
-</section>
-
-		</div>
-
-		{% endblock %}
-		{% block extra_js %}
-		<script>
-			document.addEventListener("DOMContentLoaded", function () {
-
-				document.querySelectorAll(".book-carousel-wrapper").forEach(
-					function (wrapper) {
-
-						const carousel = wrapper.querySelector(".book-carousel");
-						const prev = wrapper.querySelector(".prev");
-						const next = wrapper.querySelector(".next");
-
-						if (!carousel) return;
-
-						prev?.addEventListener("click", function () {
-							carousel.scrollBy({
-								left: -540,
-								behavior: "smooth"
-							});
-						});
-
-						next?.addEventListener("click", function () {
-							carousel.scrollBy({
-								left: 540,
-								behavior: "smooth"
-							});
-						});
-
-					}
-				);
-
-			});
-		</script>
-		{% endblock %}
+	});
+</script>
+{% endblock %}
