@@ -1,0 +1,281 @@
+{% extends 'layouts/default/page.html' %}
+{% load static %}
+
+{% block title %}Chat | BukuSemula{% endblock %}
+{% block extra_css %}
+<!-- Custom Chat Styles -->
+<link rel="stylesheet" href="{% static 'css/chats.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid chat-page-wrapper font-inter">
+
+	<!-- Page Header -->
+	<div class="d-flex flex-column gap-2 mb-4">
+		<span class="text-forest fw-semibold text-uppercase page-kicker">YOUR CAMPUS CHATS</span>
+		<h1 class="text-dark-green font-lora fw-normal m-0 page-title">Inquiries</h1>
+	</div>
+
+	<!-- Main Chat Card -->
+	<div class="bg-white overflow-hidden d-flex align-items-stretch chat-card">
+
+		<!-- LEFT COLUMN: Conversations Sidebar -->
+		<aside class="border-end border-sage d-flex flex-column justify-content-between flex-shrink-0 chat-sidebar-left">
+			<div class="d-flex flex-column flex-grow-1 overflow-y-auto">
+
+				<!-- Sidebar Top & Search -->
+				<div class="p-3 p-md-4 d-flex flex-column gap-3">
+					<div class="d-flex justify-content-between align-items-center">
+						<h2 class="text-dark-green fs-6 fw-semibold m-0">Conversations</h2>
+						<span class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
+							{{ conversations|length }} chat{{ conversations|length|pluralize }}
+						</span>
+					</div>
+
+					<!-- Search Input -->
+					<div class="d-flex align-items-center gap-2 px-3 chat-search-box">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#647168" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+							<circle cx="11" cy="11" r="8"></circle>
+							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+						</svg>
+						<input type="text" id="conversation-search" class="form-control border-0 bg-transparent shadow-none p-0 fs-12 text-dark-green" placeholder="Search inquiries">
+					</div>
+				</div>
+
+				<!-- Conversation Thread List -->
+				<div id="conversation-list" class="d-flex flex-column">
+					{% for conv in conversations %}
+					<a href="?user={{ conv.partner.id }}" class="text-decoration-none d-flex align-items-start gap-3 conversation-item {% if active_partner and conv.partner.id == active_partner.id %}active{% endif %}">
+
+						<!-- User Avatar / Initial -->
+						{% if conv.partner.profile.avatar %}
+						<img src="{{ conv.partner.profile.avatar.url }}" alt="{{ conv.partner.username }}" class="rounded-circle flex-shrink-0 avatar-circle">
+						{% else %}
+						<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-13 avatar-circle">
+							{{ conv.partner.first_name|default:conv.partner.username|slice:":1"|upper }}
+						</div>
+						{% endif %}
+
+						<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+							<div class="d-flex justify-content-between align-items-start">
+								<span class="partner-name text-dark-green fw-semibold fs-12 text-truncate">
+									{{ conv.partner.get_full_name|default:conv.partner.username }}
+								</span>
+								<span class="text-muted-sage fs-9 flex-shrink-0 ms-2">
+									{{ conv.last_inquiry.timestamp|date:"H:i" }}
+								</span>
+							</div>
+
+							<span class="fs-11 text-truncate text-muted-sage">
+								{% if conv.last_inquiry.sender == request.user %}You: {% endif %}{{ conv.last_inquiry.content|truncatechars:42 }}
+							</span>
+						</div>
+					</a>
+					{% empty %}
+					<div class="p-4 text-muted-sage fs-12">
+						No campus inquiries yet. Contact a seller from any textbook listing to start chatting.
+					</div>
+					{% endfor %}
+				</div>
+			</div>
+
+			<!-- Sidebar Footer Note -->
+			<div class="p-4 border-top border-sage d-flex flex-column gap-2">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+				</svg>
+				<p class="text-muted-sage fs-11 m-0 lh-base">
+				A student-only space. Keep conversations respectful and personal details private.
+				</p>
+			</div>
+		</aside>
+
+		<!-- MIDDLE COLUMN: Active Inquiry Thread -->
+		<main class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
+			{% if active_partner %}
+
+			<!-- Chat Header -->
+			<div class="px-4 border-bottom border-sage d-flex align-items-center gap-3 flex-shrink-0 chat-thread-header">
+				{% if active_partner.profile.avatar %}
+				<img src="{{ active_partner.profile.avatar.url }}" alt="{{ active_partner.username }}" class="rounded-circle flex-shrink-0 avatar-circle-lg">
+				{% else %}
+				<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-15 avatar-circle-lg">
+					{{ active_partner.first_name|default:active_partner.username|slice:":1"|upper }}
+				</div>
+				{% endif %}
+
+				<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+					<h3 class="text-dark-green fw-semibold fs-15 m-0 text-truncate">
+						{{ active_partner.get_full_name|default:active_partner.username }}
+					</h3>
+					<span class="text-forest fs-11">
+						✓ Verified {{ book.location|default:"UKM" }} student · Usually replies within an hour
+					</span>
+				</div>
+			</div>
+
+			<!-- Optional Book Context Strip -->
+			{% if book %}
+			<div class="px-4 d-flex align-items-center gap-3 flex-shrink-0 chat-book-strip">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+					<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+					<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+				</svg>
+				<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+					<span class="text-dark-green fw-semibold fs-12 text-truncate">{{ book.title }}</span>
+					<span class="text-muted-sage fs-11 text-truncate">
+						RM {{ book.price }} · {{ book.category }} · {{ book.get_condition_display }}
+					</span>
+				</div>
+			</div>
+			{% endif %}
+
+			<!-- Scrollable Inquiries Area -->
+			<div id="chat-inquiries-box" class="px-4 py-3 d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="min-height: 0; overflow-y: auto;">
+				{% for inquiry in inquiries %}
+
+				{% ifchanged inquiry.timestamp.date %}
+				<div class="text-center text-muted-sage fs-10 text-uppercase my-2">
+					{{ inquiry.timestamp|date:"l, j F" }}
+				</div>
+				{% endifchanged %}
+
+				{% if inquiry.sender == request.user %}
+				<!-- Sent Inquiry (Right) -->
+				<div class="d-flex flex-column align-items-end gap-1">
+					<div class="px-3 py-2 fs-13 msg-bubble msg-bubble-sent">
+						{{ inquiry.content|linebreaksbr }}
+					</div>
+					<span class="text-muted-sage fs-10">{{ inquiry.timestamp|date:"H:i" }} · Sent ✓✓</span>
+				</div>
+				{% else %}
+				<!-- Received Inquiry (Left) -->
+				<div class="d-flex flex-column align-items-start gap-1">
+					<div class="px-3 py-2 fs-13 msg-bubble msg-bubble-received">
+						{{ inquiry.content|linebreaksbr }}
+					</div>
+					<span class="text-muted-sage fs-10">{{ inquiry.timestamp|date:"H:i" }}</span>
+				</div>
+				{% endif %}
+
+				{% empty %}
+				<div class="m-auto text-center text-muted-sage fs-13">
+					No inquiries yet. Say hello to {{ active_partner.get_full_name|default:active_partner.username }}!
+				</div>
+				{% endfor %}
+			</div>
+
+			<!-- Inquiry Input Form -->
+			<form method="POST" action="" class="px-4 py-3 border-top border-sage d-flex flex-column gap-2 flex-shrink-0 m-0">
+				{% csrf_token %}
+				<input type="hidden" name="receiver_id" value="{{ active_partner.id }}">
+
+				<div class="d-flex align-items-center gap-2">
+					<input type="text" name="content" maxlength="5000" required autocomplete="off" placeholder="Write an inquiry…" class="form-control px-3 fs-12 chat-input">
+
+					<button type="submit" aria-label="Send inquiry" class="btn border-0 d-flex align-items-center justify-content-center flex-shrink-0 p-0 btn-send">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+							<line x1="22" y1="2" x2="11" y2="13"></line>
+							<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+						</svg>
+					</button>
+				</div>
+
+				<span class="text-muted-sage fs-10">
+					Arrange your exchange directly. Never share passwords or verification codes.
+				</span>
+			</form>
+
+			{% else %}
+			<!-- Empty State when no conversation is selected -->
+			<div class="d-flex flex-column justify-content-center align-items-center text-center flex-grow-1 p-4 gap-2">
+				<h3 class="text-dark-green font-lora fs-5 m-0">Select a conversation</h3>
+				<p class="text-muted-sage fs-13 m-0" style="max-width: 320px;">
+				Choose a student from the left sidebar to read your inquiries or arrange a campus textbook handover.
+				</p>
+			</div>
+			{% endif %}
+		</main>
+
+		<!-- RIGHT COLUMN: Book & Safety Sidebar -->
+		<aside class="p-4 border-start border-sage d-none d-xl-flex flex-column gap-4 flex-shrink-0 chat-sidebar-right">
+			{% if book %}
+			<span class="text-muted-sage fw-semibold text-uppercase sidebar-kicker">YOU’RE INQUIRING ABOUT</span>
+
+			<!-- Book Cover Card -->
+			<div class="d-flex flex-column justify-content-center align-items-center book-preview-stage">
+				<div class="position-relative overflow-hidden d-flex flex-column book-mockup">
+					<div class="d-flex flex-column gap-1 book-mockup-top">
+						<span class="fw-medium text-uppercase book-mockup-edition">{{ book.get_language_display }}</span>
+						<span class="text-white font-lora book-mockup-title">{{ book.title }}</span>
+						<span class="book-mockup-author">{{ book.author }}</span>
+					</div>
+					{% with cover=book.images.first %}
+					{% if cover and cover.image %}
+					<img src="{{ cover.image.url }}" alt="{{ book.title }}" class="w-100 flex-grow-1 object-fit-cover">
+					{% endif %}
+					{% endwith %}
+					<div class="position-absolute top-0 start-0 h-100 book-spine-shadow"></div>
+				</div>
+			</div>
+
+			<!-- Book Details -->
+			<div class="d-flex flex-column align-items-start gap-2">
+				<h4 class="text-dark-green fs-6 fw-semibold m-0 lh-sm">{{ book.title }}</h4>
+				<p class="text-muted-sage fs-12 m-0">{{ book.author }} · {{ book.category }}</p>
+				<div class="text-forest fw-semibold fs-25 my-1">RM {{ book.price }}</div>
+				<span class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
+					{% if book.is_available %}Available{% else %}Unavailable{% endif %} · {{ book.get_condition_display }}
+				</span>
+			</div>
+
+			<!-- View Book Link (update URL name to match your books app) -->
+			<a href="{% url 'books:detail' book.id %}" class="btn d-flex justify-content-center align-items-center gap-2 fw-semibold fs-13 text-decoration-none btn-book-details">
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+					<polyline points="15 3 21 3 21 9"></polyline>
+					<line x1="10" y1="14" x2="21" y2="3"></line>
+				</svg>
+				<span>View book details</span>
+			</a>
+
+			<hr class="border-sage my-0 w-100 opacity-100">
+			{% endif %}
+
+			<!-- Campus Safety Card (Always Visible) -->
+			<div class="d-flex flex-column align-items-start gap-2">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+					<polyline points="9 22 9 12 15 12 15 22"></polyline>
+				</svg>
+				<h5 class="text-forest fw-semibold fs-13 m-0">Keep it on campus</h5>
+				<p class="text-muted-sage fs-12 m-0 lh-base">
+				Meet in a public place and check the book before exchanging. BukuSemula doesn’t process payments or manage purchases.
+				</p>
+			</div>
+		</aside>
+
+	</div>
+</div>
+
+<script>
+	// Scroll chat to newest inquiry on load
+	const inquiryBox = document.getElementById('chat-inquiries-box');
+	if (inquiryBox) {
+		inquiryBox.scrollTop = inquiryBox.scrollHeight;
+	}
+
+	// Filter conversations sidebar by partner name
+	const searchInput = document.getElementById('conversation-search');
+	if (searchInput) {
+		searchInput.addEventListener('input', function () {
+			const term = this.value.toLowerCase();
+			document.querySelectorAll('.conversation-item').forEach(item => {
+				const name = item.querySelector('.partner-name').textContent.toLowerCase();
+				item.classList.toggle('d-none', !name.includes(term));
+				item.classList.toggle('d-flex', name.includes(term));
+			});
+		});
+	}
+</script>
+{% endblock %}

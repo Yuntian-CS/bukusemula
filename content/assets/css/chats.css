@@ -1,0 +1,270 @@
+:root {
+  --bs-forest: #245C45;
+  --bs-forest-hover: #1d4b38;
+  --bs-dark-green: #20352B;
+  --bs-sage-tint: #EAF0E8;
+  --bs-cream: #F7F5ED;
+  --bs-warm-white: #FCFCF8;
+  --bs-book-bg: #EEE9DB;
+  --bs-book-navy: #243F59;
+  --bs-muted-sage: #647168;
+  --bs-border-sage: #E2E6DE;
+}
+
+/* Typography & Colors */
+.font-inter {
+  font-family: 'Inter', sans-serif;
+}
+
+.font-lora {
+  font-family: 'Lora', serif;
+}
+
+.text-forest {
+  color: var(--bs-forest) !important;
+}
+
+.text-dark-green {
+  color: var(--bs-dark-green) !important;
+}
+
+.text-muted-sage {
+  color: var(--bs-muted-sage) !important;
+}
+
+.bg-forest {
+  background-color: var(--bs-forest) !important;
+}
+
+.bg-sage-tint {
+  background-color: var(--bs-sage-tint) !important;
+}
+
+.bg-cream {
+  background-color: var(--bs-cream) !important;
+}
+
+.bg-warm-white {
+  background-color: var(--bs-warm-white) !important;
+}
+
+.border-sage {
+  border-color: var(--bs-border-sage) !important;
+}
+
+/* Font Sizes & Tracking */
+.fs-9 { font-size: 9px; }
+.fs-10 { font-size: 10px; }
+.fs-11 { font-size: 11px; }
+.fs-12 { font-size: 12px; }
+.fs-13 { font-size: 13px; }
+.fs-15 { font-size: 15px; }
+.fs-25 { font-size: 25px; }
+
+.page-kicker {
+  font-size: 11px;
+  letter-spacing: 1.8px;
+}
+
+.page-title {
+  font-size: 40px;
+  line-height: 48px;
+}
+
+.sidebar-kicker {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+}
+
+/* Page & Main Chat Container */
+.chat-page-wrapper {
+  padding: 36px 64px;
+}
+
+@media (max-width: 991.98px) {
+  .chat-page-wrapper {
+    padding: 20px 16px;
+  }
+}
+
+.chat-card {
+  height: 814px;
+  border-radius: 12px;
+  border: 1px solid var(--bs-border-sage);
+}
+
+/* Sidebars */
+.chat-sidebar-left {
+  width: 310px;
+}
+
+.chat-sidebar-right {
+  width: 268px;
+  background-color: var(--bs-warm-white);
+}
+
+/* Search Input */
+.chat-search-box {
+  height: 38px;
+  background-color: var(--bs-cream);
+  border-radius: 7px;
+}
+
+.chat-search-box input::placeholder {
+  color: var(--bs-muted-sage);
+}
+
+/* Conversation List Items */
+.conversation-item {
+  padding: 22px 18px;
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--bs-border-sage);
+  transition: background-color 0.15s ease;
+}
+
+.conversation-item:hover {
+  background-color: #f9fbf8;
+}
+
+.conversation-item.active {
+  background-color: var(--bs-sage-tint);
+  border-left: 3px solid var(--bs-forest);
+  border-bottom-color: transparent;
+}
+
+.avatar-circle {
+  width: 38px;
+  height: 38px;
+  object-fit: cover;
+}
+
+.avatar-circle-lg {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+
+.unread-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--bs-forest);
+}
+
+/* Center Thread Header & Book Strip */
+.chat-thread-header {
+  height: 82px;
+}
+
+.chat-book-strip {
+  height: 65px;
+  background-color: var(--bs-cream);
+}
+
+/* Message Bubbles */
+.msg-bubble {
+  max-width: 470px;
+  line-height: 20.8px;
+  word-wrap: break-word;
+}
+
+.msg-bubble-sent {
+  background-color: var(--bs-forest);
+  color: #ffffff;
+  border-radius: 12px 12px 3px 12px;
+}
+
+.msg-bubble-received {
+  background-color: var(--bs-cream);
+  color: var(--bs-dark-green);
+  border-radius: 12px 12px 12px 3px;
+}
+
+/* Composer Input & Buttons */
+.chat-input {
+  height: 43px;
+  border-radius: 8px;
+  border: 1px solid var(--bs-border-sage);
+  color: var(--bs-dark-green);
+}
+
+.chat-input:focus {
+  border-color: var(--bs-forest);
+  box-shadow: 0 0 0 0.2rem rgba(36, 92, 69, 0.15);
+}
+
+.btn-send {
+  width: 43px;
+  height: 43px;
+  background-color: var(--bs-forest);
+  border-radius: 8px;
+}
+
+.btn-send:hover {
+  background-color: var(--bs-forest-hover);
+}
+
+.btn-book-details {
+  height: 44px;
+  background-color: #ffffff;
+  border: 1px solid var(--bs-border-sage);
+  border-radius: 8px;
+  color: var(--bs-forest);
+  transition: background-color 0.15s ease;
+}
+
+.btn-book-details:hover {
+  background-color: var(--bs-sage-tint);
+  color: var(--bs-forest);
+}
+
+/* Right Sidebar Book Cover Mockup */
+.book-preview-stage {
+  height: 215px;
+  background-color: var(--bs-book-bg);
+  border-radius: 8px;
+}
+
+.book-mockup {
+  width: 116px;
+  height: 166px;
+  background-color: var(--bs-book-navy);
+  box-shadow: 3px 6px 9px rgba(21, 45, 39, 0.15);
+  border-radius: 2px 5px 5px 2px;
+}
+
+.book-mockup-top {
+  height: 76.36px;
+  padding: 10.44px 8.12px 5px 10.44px;
+}
+
+.book-mockup-edition {
+  font-size: 5.34px;
+  letter-spacing: 0.58px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.book-mockup-title {
+  font-size: 12.18px;
+  line-height: 13.15px;
+}
+
+.book-mockup-author {
+  font-size: 6.03px;
+  line-height: 7.84px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.book-spine-shadow {
+  width: 4px;
+  background-color: rgba(0, 0, 0, 0.14);
+}
+
+.chat-card {
+    height: calc(100vh - 190px); /* Adjust 190px to match your navbar + page header height */
+    min-height: 500px;
+}
+
+#chat-inquiries-box {
+    min-height: 0;
+    overflow-y: auto;
+}

@@ -52,7 +52,7 @@ INSTALLED_APPS = [
         "main",
         "accounts",
         "books",
-        "chat",
+        "chats",
         "wishlists",
         "categories",
         ]

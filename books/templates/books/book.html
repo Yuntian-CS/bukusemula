@@ -186,7 +186,7 @@
 								{% if book.user.userdetail.email %}
 
 								<a
-										href="mailto:{{ book.user.userdetail.email }}?subject=Enquiry about {{ book.title|urlencode }}"
+										href="{% url "chats:negotiate"  %}?ownerId={{book.user.id}}&sourceBookId={{ book.id }}"
 										class="btn-book-primary"
 										>
 										<i class="bi bi-chat-dots"></i>

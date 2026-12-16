@@ -7,9 +7,6 @@ Wishlist | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/wishlist.css' %}">
 {% endblock %}
 
@@ -110,7 +107,7 @@ Wishlist | BukuSemula
 
 			<!-- Actions Column -->
 			<div class="col-actions">
-				<a href="{% url 'chat:book' item.book.id %}"
+				<a href="{% url 'chats:negotiate' %}?ownerId={{item.book.user.id}}&sourceBookId={{item.book.id}}"
 				   class="btn-chat {% if not item.book.is_available %}disabled{% endif %}"
 				   {% if not item.book.is_available %}aria-disabled="true" tabindex="-1"{% endif %}>
 					Chat

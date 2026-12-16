@@ -39,7 +39,7 @@ urlpatterns = [
     path("sell/", sell, name="sell"),
 
     path("wishlists/", include('wishlists.urls')),
-    path("chat/", include('chat.urls')),
+    path("chats/", include('chats.urls')),
     path("categories/", include('categories.urls')),
 
 

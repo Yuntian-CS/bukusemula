@@ -20,7 +20,9 @@
 
 		<title>{% block title %}BukuSemula | Secondhand Book Marketplace{% endblock %}</title>
 
-
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
 		<!-- =================================
 			BOOTSTRAP 5 CSS
 			================================== -->
@@ -107,7 +109,7 @@
 
 					<li class="nav-item">
 
-						<a href="/chat/"
+						<a href="/chats/"
 						   class="nav-link-custom">
 
 							{% translate 'Chat' %}
@@ -410,64 +412,64 @@
 
 								<!-- PAGE CONTENT -->
 
-{% block content %}
+								{% block content %}
 
-No content.
+								No content.
 
-{% endblock content %}
+								{% endblock content %}
 
 
 							</main>
 
 
 							<!-- =================================
-							PAGE FOOTER
-							================================== -->
+								PAGE FOOTER
+								================================== -->
 
-							<footer class="bd-footer buku-footer">
+								<footer class="bd-footer buku-footer">
 
-								<div class="footer-brand">
-									<a href="{% url 'index' %}">
-										 BukuSemula
-									</a>
-								</div>
+									<div class="footer-brand">
+										<a href="{% url 'index' %}">
+											BukuSemula
+										</a>
+									</div>
 
-								<div class="footer-links">
+									<div class="footer-links">
 
-									<a href="/faq/">
-										 FAQ
-									</a>
+										<a href="/faq/">
+											FAQ
+										</a>
 
-									<a href="/about/">
-										 About us
-									</a>
+										<a href="/about/">
+											About us
+										</a>
 
-									<a href="/help/">
-										 Help &amp; community guidelines ↗
-									</a>
+										<a href="/help/">
+											Help &amp; community guidelines ↗
+										</a>
 
-								</div>
+									</div>
 
-							</footer>
-
-
-							<!-- =================================
-							JAVASCRIPT
-							================================== -->
-
-							<!-- Bootstrap 5 Bundle includes Popper -->
-
-{% bootstrap_javascript %}
-
-<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
-
-<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+								</footer>
 
 
-<!-- PAGE-SPECIFIC JAVASCRIPT -->
+								<!-- =================================
+									JAVASCRIPT
+									================================== -->
 
-{% block extra_js %}
-{% endblock %}
+									<!-- Bootstrap 5 Bundle includes Popper -->
+
+									{% bootstrap_javascript %}
+
+									<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
+
+									<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+
+
+									<!-- PAGE-SPECIFIC JAVASCRIPT -->
+
+									{% block extra_js %}
+									{% endblock %}
 
 
 	</body>
