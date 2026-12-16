@@ -194,11 +194,11 @@
 								</a>
 
 								<a
-										href="mailto:{{ book.user.userdetail.email }}?subject=Interested in {{ book.title|urlencode }}"
+										href="{% url "wishlists:add_book" book.id %}"
 										class="btn-book-secondary"
 										>
 										<i class="bi bi-envelope"></i>
-										Contact owner
+										Add to Wishlist
 								</a>
 
 								{% else %}
