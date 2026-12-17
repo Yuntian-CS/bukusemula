@@ -251,877 +251,986 @@
 {% block extra_js %}
 <script>
 	(function () {
-		const chatApp = document.getElementById("chat-app");
-		if (!chatApp) return;
+	const chatApp = document.getElementById("chat-app");
+	if (!chatApp) return;
 
-		const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-		const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
+	const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+	const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
+	const POLL_INTERVAL_MS = 5000; // 5 seconds
 
-		const allInquiriesUrl = chatApp.dataset.inquiriesUrl;
-		const mediaUrl = chatApp.dataset.mediaUrl || "/media/";
-		const currentUserId = chatApp.dataset.currentUserId ? Number(chatApp.dataset.currentUserId) : null;
-		const initialReceiverId = chatApp.dataset.receiverId ? Number(chatApp.dataset.receiverId) : null;
+	const allInquiriesUrl = chatApp.dataset.inquiriesUrl;
+	const mediaUrl = chatApp.dataset.mediaUrl || "/media/";
+	const currentUserId = chatApp.dataset.currentUserId ? Number(chatApp.dataset.currentUserId) : null;
+	const initialReceiverId = chatApp.dataset.receiverId ? Number(chatApp.dataset.receiverId) : null;
 
-		const conversationCountEl = document.getElementById("conversation-count");
-		const conversationListEl = document.getElementById("conversation-list");
-		const searchInput = document.getElementById("conversation-search");
-		const threadActiveEl = document.getElementById("chat-thread-active");
-		const emptyStateEl = document.getElementById("chat-empty-state");
-		const headerAvatarEl = document.getElementById("chat-header-avatar");
-		const headerNameEl = document.getElementById("chat-header-name");
-		const bookStripEl = document.getElementById("chat-book-strip");
-		const inquiryBoxEl = document.getElementById("chat-inquiries-box");
-		const errorBannerEl = document.getElementById("chat-error-banner");
-		const inquiryForm = document.getElementById("chat-inquiry-form");
-		const receiverInput = document.getElementById("chat-receiver-id");
-		const contentInput = document.getElementById("chat-content-input");
-		const sendBtn = document.getElementById("chat-send-btn");
+	const conversationCountEl = document.getElementById("conversation-count");
+	const conversationListEl = document.getElementById("conversation-list");
+	const searchInput = document.getElementById("conversation-search");
+	const threadActiveEl = document.getElementById("chat-thread-active");
+	const emptyStateEl = document.getElementById("chat-empty-state");
+	const headerAvatarEl = document.getElementById("chat-header-avatar");
+	const headerNameEl = document.getElementById("chat-header-name");
+	const bookStripEl = document.getElementById("chat-book-strip");
+	const inquiryBoxEl = document.getElementById("chat-inquiries-box");
+	const errorBannerEl = document.getElementById("chat-error-banner");
+	const inquiryForm = document.getElementById("chat-inquiry-form");
+	const receiverInput = document.getElementById("chat-receiver-id");
+	const contentInput = document.getElementById("chat-content-input");
+	const sendBtn = document.getElementById("chat-send-btn");
 
-		// Image upload elements
-		const uploadBtnEl = document.getElementById("chat-upload-btn");
-		const imageInputEl = document.getElementById("chat-image-input");
-		const previewBarEl = document.getElementById("chat-image-preview");
-		const previewImgEl = document.getElementById("chat-preview-img");
-		const previewNameEl = document.getElementById("chat-preview-name");
-		const previewMetaEl = document.getElementById("chat-preview-meta");
-		const previewRemoveBtn = document.getElementById("chat-preview-remove");
+	// Image upload elements
+	const uploadBtnEl = document.getElementById("chat-upload-btn");
+	const imageInputEl = document.getElementById("chat-image-input");
+	const previewBarEl = document.getElementById("chat-image-preview");
+	const previewImgEl = document.getElementById("chat-preview-img");
+	const previewNameEl = document.getElementById("chat-preview-name");
+	const previewMetaEl = document.getElementById("chat-preview-meta");
+	const previewRemoveBtn = document.getElementById("chat-preview-remove");
 
-		// In-memory state
-		let allInquiries = [];
-		let activeReceiverId = initialReceiverId;
-		let editingInquiryId = null;
-		let selectedImageFile = null;
-		let previewObjectUrl = null;
-		const partnersMap = new Map();
+	// In-memory state
+	let allInquiries = [];
+	let activeReceiverId = initialReceiverId;
+	let editingInquiryId = null;
+	let selectedImageFile = null;
+	let previewObjectUrl = null;
+	const partnersMap = new Map();
 
-		// Seed partner metadata from Django-rendered conversation items
-		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
-			const id = Number(item.dataset.partnerId);
-			if (!id) return;
-			partnersMap.set(id, {
-				id,
-				name: item.dataset.partnerName || `User #${id}`,
-				initial: item.dataset.partnerInitial || "?",
-				avatar: item.dataset.partnerAvatar || "",
-			});
+	// Polling state
+	let pollTimerId = null;
+	let isFetchingInquiries = false;
+	let pendingRefreshOptions = null;
+	let lastInquiriesSignature = "";
+
+	// Seed partner metadata from Django-rendered conversation items
+	conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+		const id = Number(item.dataset.partnerId);
+		if (!id) return;
+		partnersMap.set(id, {
+			id,
+			name: item.dataset.partnerName || `User #${id}`,
+			initial: item.dataset.partnerInitial || "?",
+			avatar: item.dataset.partnerAvatar || "",
 		});
+	});
 
-		// Seed receiver metadata if passed in Django context
-		if (initialReceiverId) {
-			partnersMap.set(initialReceiverId, {
-				id: initialReceiverId,
-				name: chatApp.dataset.receiverName || `User #${initialReceiverId}`,
-				initial: chatApp.dataset.receiverInitial || "?",
-				avatar: chatApp.dataset.receiverAvatar || "",
-			});
-		}
-
-		bindSidebarClicks();
-
-		// Keyboard activation for the upload icon label
-		if (uploadBtnEl) {
-			uploadBtnEl.addEventListener("keydown", (e) => {
-				if (e.key === "Enter" || e.key === " ") {
-					e.preventDefault();
-					imageInputEl.click();
-				}
-			});
-		}
-
-		// File picker selection & preview
-		if (imageInputEl) {
-			imageInputEl.addEventListener("change", () => {
-				const file = imageInputEl.files && imageInputEl.files[0];
-				if (!file) return;
-
-				clearError();
-
-				if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-					showError("Only JPG and PNG images are allowed.");
-					imageInputEl.value = "";
-					return;
-				}
-				if (file.size > MAX_IMAGE_BYTES) {
-					showError("Image must be 5 MB or smaller.");
-					imageInputEl.value = "";
-					return;
-				}
-
-				setImagePreview(file);
-			});
-		}
-
-		if (previewRemoveBtn) {
-			previewRemoveBtn.addEventListener("click", () => {
-				clearImagePreview();
-				clearError();
-			});
-		}
-
-		// Search conversations by partner name
-		if (searchInput) {
-			searchInput.addEventListener("input", () => {
-				applySearchFilter();
-			});
-		}
-
-		// POST: Send image and/or text inquiry
-		inquiryForm.addEventListener("submit", async (e) => {
-			e.preventDefault();
-			clearError();
-
-			const content = contentInput.value.trim();
-			const receiverId = Number(receiverInput.value || activeReceiverId);
-
-			if (!currentUserId || !receiverId) return;
-			if (!selectedImageFile && !content) {
-				contentInput.focus();
-				return;
-			}
-
-			sendBtn.disabled = true;
-			try {
-				if (selectedImageFile) {
-					await addImageInquiry(allInquiriesUrl, {
-						senderId: currentUserId,
-						receiverId: receiverId,
-						imageFile: selectedImageFile,
-					});
-					clearImagePreview();
-				}
-
-				// If text was also entered alongside an image, send it as a TEXT inquiry
-				// so the IMAGE inquiry's content stays strictly the image file path
-				if (content) {
-					await addInquiry(allInquiriesUrl, {
-						senderId: currentUserId,
-						receiverId: receiverId,
-						content: content,
-						content_type: "TEXT",
-					});
-					contentInput.value = "";
-				}
-
-				await fetchAndRenderInquiries({ scrollToBottom: true });
-			} catch (err) {
-				console.error("Failed to send inquiry:", err);
-				showError(err.message || "Could not send your inquiry. Please try again.");
-			} finally {
-				sendBtn.disabled = false;
-				contentInput.focus();
-			}
+	// Seed receiver metadata if passed in Django context
+	if (initialReceiverId) {
+		partnersMap.set(initialReceiverId, {
+			id: initialReceiverId,
+			name: chatApp.dataset.receiverName || `User #${initialReceiverId}`,
+			initial: chatApp.dataset.receiverInitial || "?",
+			avatar: chatApp.dataset.receiverAvatar || "",
 		});
+	}
 
-		// Initialize UI immediately if receiver was passed in context, then load via AJAX
-		if (activeReceiverId) {
-			openConversation(activeReceiverId, { scrollToBottom: false, renderMessages: false });
-		}
-		if (currentUserId) {
-			fetchAndRenderInquiries({ scrollToBottom: true });
-		}
+	bindSidebarClicks();
 
-		// ---------- Image preview helpers ----------
-
-		function formatFileSize(bytes) {
-			if (bytes < 1024) return `${bytes} B`;
-			if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-			return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-		}
-
-		function setImagePreview(file) {
-			if (previewObjectUrl) {
-				URL.revokeObjectURL(previewObjectUrl);
-			}
-			selectedImageFile = file;
-			previewObjectUrl = URL.createObjectURL(file);
-
-			previewImgEl.src = previewObjectUrl;
-			previewNameEl.textContent = file.name;
-			previewMetaEl.textContent = `Ready to send · ${formatFileSize(file.size)}`;
-			previewBarEl.classList.remove("d-none");
-			previewBarEl.classList.add("d-flex");
-		}
-
-		function clearImagePreview() {
-			if (previewObjectUrl) {
-				URL.revokeObjectURL(previewObjectUrl);
-				previewObjectUrl = null;
-			}
-			selectedImageFile = null;
-			if (imageInputEl) imageInputEl.value = "";
-			if (previewImgEl) previewImgEl.src = "";
-			if (previewNameEl) previewNameEl.textContent = "";
-			if (previewMetaEl) previewMetaEl.textContent = "";
-			if (previewBarEl) {
-				previewBarEl.classList.remove("d-flex");
-				previewBarEl.classList.add("d-none");
-			}
-		}
-
-		function resolveImageUrl(path) {
-			if (!path) return "";
-			const trimmed = String(path).trim();
-			if (/^(https?:\/\/|\/|data:|blob:)/i.test(trimmed)) return trimmed;
-			const base = mediaUrl.endsWith("/") ? mediaUrl : `${mediaUrl}/`;
-			return `${base}${trimmed.replace(/^\/+/, "")}`;
-		}
-
-		// ---------- CSRF & HTTP helpers ----------
-
-		function getCookie(name) {
-			let cookieValue = null;
-			if (document.cookie && document.cookie !== "") {
-				const cookies = document.cookie.split(";");
-				for (let i = 0; i < cookies.length; i++) {
-					const cookie = cookies[i].trim();
-					if (cookie.substring(0, name.length + 1) === (name + "=")) {
-						cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-						break;
-					}
-				}
-			}
-			return cookieValue;
-		}
-
-		function getCsrfToken() {
-			return (
-				getCookie("csrftoken") ||
-				inquiryForm.querySelector("[name=csrfmiddlewaretoken]")?.value ||
-				""
-			);
-		}
-
-		async function getAllInquiries(url) {
-			const response = await fetch(url, {
-				method: "GET",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-				},
-			});
-			if (!response.ok) throw new Error(`GET failed: ${response.status}`);
-			return response.json();
-		}
-
-		async function addInquiry(url, payload) {
-			const response = await fetch(url, {
-				method: "POST",
-				credentials: "same-origin",
-				headers: {
-					"Content-Type": "application/json",
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: JSON.stringify({ payload }),
-			});
-			if (!response.ok) throw new Error(`POST failed: ${response.status}`);
-			return response.json();
-		}
-
-		async function addImageInquiry(url, { senderId, receiverId, imageFile }) {
-			const formData = new FormData();
-			formData.append("senderId", String(senderId));
-			formData.append("receiverId", String(receiverId));
-			formData.append("content_type", "IMAGE");
-			formData.append("image", imageFile);
-
-			// Do NOT set Content-Type header manually; browser adds multipart boundary
-			const response = await fetch(url, {
-				method: "POST",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: formData,
-			});
-
-			const data = await response.json().catch(() => ({}));
-			if (!response.ok) {
-				throw new Error(data.error || `Image upload failed (${response.status})`);
-			}
-			return data;
-		}
-
-		async function updateInquiry(inquiryId, payload) {
-			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
-			const response = await fetch(url, {
-				method: "PUT",
-				credentials: "same-origin",
-				headers: {
-					"Content-Type": "application/json",
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: JSON.stringify({ payload }),
-			});
-			if (!response.ok) throw new Error(`PUT failed: ${response.status}`);
-			return response.json();
-		}
-
-		async function deleteInquiry(inquiryId) {
-			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
-			const response = await fetch(url, {
-				method: "DELETE",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-			});
-			if (!response.ok) throw new Error(`DELETE failed: ${response.status}`);
-			return response.json();
-		}
-
-		// ---------- Data normalization ----------
-
-		function extractUserId(field) {
-			if (field && typeof field === "object") return Number(field.id);
-			return field !== undefined && field !== null ? Number(field) : null;
-		}
-
-		function normalizeInquiry(raw) {
-			const senderId = extractUserId(raw.senderId ?? raw.sender_id ?? raw.sender);
-			const receiverId = extractUserId(raw.receiverId ?? raw.receiver_id ?? raw.receiver);
-
-			cachePartnerMeta(
-				senderId,
-				raw.senderName ?? raw.sender_name ?? (typeof raw.sender === "object" ? (raw.sender.full_name || raw.sender.username) : null),
-				raw.senderAvatar ?? raw.sender_avatar ?? (typeof raw.sender === "object" ? raw.sender.avatar : null)
-			);
-			cachePartnerMeta(
-				receiverId,
-				raw.receiverName ?? raw.receiver_name ?? (typeof raw.receiver === "object" ? (raw.receiver.full_name || raw.receiver.username) : null),
-				raw.receiverAvatar ?? raw.receiver_avatar ?? (typeof raw.receiver === "object" ? raw.receiver.avatar : null)
-			);
-
-			return {
-				id: raw.id,
-				senderId,
-				receiverId,
-				content: raw.content ?? "",
-				contentType: raw.content_type ?? raw.contentType ?? "TEXT",
-				timestamp: raw.timestamp ?? "",
-			};
-		}
-
-		function cachePartnerMeta(id, name, avatar) {
-			if (!id || id === currentUserId) return;
-			const existing = partnersMap.get(id) || {
-				id,
-				name: `User #${id}`,
-				initial: "?",
-				avatar: "",
-			};
-			if (name) {
-				existing.name = name;
-				existing.initial = name.trim().charAt(0).toUpperCase() || "?";
-			}
-			if (avatar) {
-				existing.avatar = avatar;
-			}
-			partnersMap.set(id, existing);
-		}
-
-		function getPartnerInfo(partnerId) {
-			return partnersMap.get(partnerId) || {
-				id: partnerId,
-				name: `User #${partnerId}`,
-				initial: "U",
-				avatar: "",
-			};
-		}
-
-		function parseDate(iso) {
-			const d = new Date(iso);
-			return Number.isNaN(d.getTime()) ? null : d;
-		}
-
-		function formatTime(iso) {
-			const d = parseDate(iso);
-			if (!d) return "";
-			return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
-		}
-
-		function formatDateHeader(iso) {
-			const d = parseDate(iso);
-			if (!d) return "";
-			return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-		}
-
-		function getDateKey(iso) {
-			const d = parseDate(iso);
-			if (!d) return iso || "unknown";
-			return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-		}
-
-		function truncateText(text, maxLen) {
-			if (!text) return "";
-			return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
-		}
-
-		// ---------- Rendering ----------
-
-		async function fetchAndRenderInquiries({ scrollToBottom = false } = {}) {
-			try {
-				clearError();
-				const data = await getAllInquiries(allInquiriesUrl);
-				const list = Array.isArray(data) ? data : (data.context || []);
-				allInquiries = list
-					.map(normalizeInquiry)
-					.filter((inq) => inq.senderId === currentUserId || inq.receiverId === currentUserId);
-
-				renderSidebar();
-				if (activeReceiverId) {
-					renderActiveThread(activeReceiverId, { scrollToBottom });
-				}
-			} catch (err) {
-				console.error("Failed to load inquiries:", err);
-				showError("Unable to load inquiries right now.");
-			}
-		}
-
-		function buildAvatarElement(partner, sizeClass, fontClass) {
-			if (partner.avatar) {
-				const img = document.createElement("img");
-				img.src = partner.avatar;
-				img.alt = partner.name;
-				img.className = `rounded-circle flex-shrink-0 ${sizeClass}`;
-				return img;
-			}
-			const div = document.createElement("div");
-			div.className = `rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 ${fontClass} ${sizeClass}`;
-			div.textContent = partner.initial || partner.name.charAt(0).toUpperCase() || "?";
-			return div;
-		}
-
-		function appendTextWithLineBreaks(el, text) {
-			const lines = String(text).split(/\r?\n/);
-			lines.forEach((line, idx) => {
-				if (idx > 0) el.appendChild(document.createElement("br"));
-				el.appendChild(document.createTextNode(line));
-			});
-		}
-
-		function buildConversations() {
-			const grouped = new Map();
-			allInquiries.forEach((inq) => {
-				const partnerId = inq.senderId === currentUserId ? inq.receiverId : inq.senderId;
-				if (!partnerId) return;
-				const prev = grouped.get(partnerId);
-				const inqTime = parseDate(inq.timestamp)?.getTime() ?? 0;
-				const prevTime = prev ? (parseDate(prev.lastInquiry.timestamp)?.getTime() ?? 0) : -1;
-				if (!prev || inqTime >= prevTime) {
-					grouped.set(partnerId, {
-						partner: getPartnerInfo(partnerId),
-						lastInquiry: inq,
-						sortTime: inqTime,
-					});
-				}
-			});
-			return Array.from(grouped.values()).sort((a, b) => b.sortTime - a.sortTime);
-		}
-
-		function renderSidebar() {
-			const conversations = buildConversations();
-			conversationCountEl.textContent = `${conversations.length} chat${conversations.length === 1 ? "" : "s"}`;
-			conversationListEl.innerHTML = "";
-
-			if (conversations.length === 0) {
-				const empty = document.createElement("div");
-				empty.className = "p-4 text-muted-sage fs-12";
-				empty.textContent = "No campus inquiries yet. Contact a seller from any textbook listing to start chatting.";
-				conversationListEl.appendChild(empty);
-				return;
-			}
-
-			conversations.forEach(({ partner, lastInquiry }) => {
-				const link = document.createElement("a");
-				link.href = `?user=${partner.id}`;
-				link.dataset.partnerId = String(partner.id);
-				link.className = `text-decoration-none d-flex align-items-start gap-3 conversation-item${activeReceiverId === partner.id ? " active" : ""}`;
-
-				link.appendChild(buildAvatarElement(partner, "avatar-circle", "fs-13"));
-
-				const body = document.createElement("div");
-				body.className = "d-flex flex-column gap-1 flex-grow-1 overflow-hidden";
-
-				const topRow = document.createElement("div");
-				topRow.className = "d-flex justify-content-between align-items-start";
-
-				const nameSpan = document.createElement("span");
-				nameSpan.className = "partner-name text-dark-green fw-semibold fs-12 text-truncate";
-				nameSpan.textContent = partner.name;
-
-				const timeSpan = document.createElement("span");
-				timeSpan.className = "text-muted-sage fs-9 flex-shrink-0 ms-2";
-				timeSpan.textContent = formatTime(lastInquiry.timestamp);
-
-				topRow.appendChild(nameSpan);
-				topRow.appendChild(timeSpan);
-
-				const previewSpan = document.createElement("span");
-				previewSpan.className = "fs-11 text-truncate text-muted-sage";
-				const prefix = lastInquiry.senderId === currentUserId ? "You: " : "";
-				const previewText = lastInquiry.contentType === "IMAGE" ? "📷 Image" : lastInquiry.content;
-				previewSpan.textContent = truncateText(prefix + previewText, 42);
-
-				body.appendChild(topRow);
-				body.appendChild(previewSpan);
-				link.appendChild(body);
-				conversationListEl.appendChild(link);
-			});
-
-			bindSidebarClicks();
-			applySearchFilter();
-		}
-
-		function bindSidebarClicks() {
-			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
-				item.addEventListener("click", (e) => {
-					e.preventDefault();
-					const partnerId = Number(item.dataset.partnerId);
-					if (!partnerId) return;
-					openConversation(partnerId, { scrollToBottom: true });
-					const nextUrl = new URL(window.location.href);
-					nextUrl.searchParams.set("user", partnerId);
-					window.history.replaceState(null, "", nextUrl);
-				});
-			});
-		}
-
-		function applySearchFilter() {
-			if (!searchInput) return;
-			const term = searchInput.value.toLowerCase();
-			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
-				const nameEl = item.querySelector(".partner-name");
-				const matches = !nameEl || nameEl.textContent.toLowerCase().includes(term);
-				item.classList.toggle("d-none", !matches);
-				item.classList.toggle("d-flex", matches);
-			});
-		}
-
-		function openConversation(partnerId, { scrollToBottom = true, renderMessages = true } = {}) {
-			if (activeReceiverId !== partnerId) {
-				clearImagePreview();
-			}
-			activeReceiverId = partnerId;
-			editingInquiryId = null;
-			receiverInput.value = String(partnerId);
-
-			const partner = getPartnerInfo(partnerId);
-			headerAvatarEl.innerHTML = "";
-			headerAvatarEl.appendChild(buildAvatarElement(partner, "avatar-circle-lg", "fs-15"));
-			headerNameEl.textContent = partner.name;
-
-			if (bookStripEl) {
-				const showBook = initialReceiverId === partnerId;
-				bookStripEl.classList.toggle("d-flex", showBook);
-				bookStripEl.classList.toggle("d-none", !showBook);
-			}
-
-			emptyStateEl.classList.remove("d-flex");
-			emptyStateEl.classList.add("d-none");
-			threadActiveEl.classList.remove("d-none");
-			threadActiveEl.classList.add("d-flex");
-
-			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
-				item.classList.toggle("active", Number(item.dataset.partnerId) === partnerId);
-			});
-
-			if (renderMessages) {
-				renderActiveThread(partnerId, { scrollToBottom });
-			}
-		}
-
-		function renderActiveThread(partnerId, { scrollToBottom = false } = {}) {
-			const partner = getPartnerInfo(partnerId);
-			const thread = allInquiries
-				.filter(
-					(inq) =>
-					(inq.senderId === currentUserId && inq.receiverId === partnerId) ||
-					(inq.senderId === partnerId && inq.receiverId === currentUserId)
-				)
-				.sort((a, b) => (parseDate(a.timestamp)?.getTime() ?? 0) - (parseDate(b.timestamp)?.getTime() ?? 0));
-
-			inquiryBoxEl.innerHTML = "";
-
-			if (thread.length === 0) {
-				const empty = document.createElement("div");
-				empty.className = "m-auto text-center text-muted-sage fs-13";
-				empty.textContent = `No inquiries yet. Say hello to ${partner.name}!`;
-				inquiryBoxEl.appendChild(empty);
-				return;
-			}
-
-			let lastDateKey = null;
-
-			thread.forEach((inq) => {
-				const dateKey = getDateKey(inq.timestamp);
-				if (dateKey !== lastDateKey) {
-					lastDateKey = dateKey;
-					const dateLabel = formatDateHeader(inq.timestamp);
-					if (dateLabel) {
-						const divider = document.createElement("div");
-						divider.className = "text-center text-muted-sage fs-10 text-uppercase my-2";
-						divider.textContent = dateLabel;
-						inquiryBoxEl.appendChild(divider);
-					}
-				}
-
-				const isSent = inq.senderId === currentUserId;
-				const isImage = inq.contentType === "IMAGE";
-				const wrapper = document.createElement("div");
-				wrapper.className = "d-flex flex-column align-items-start gap-1";
-
-				const bubble = document.createElement("div");
-				bubble.className = isImage
-					? `msg-bubble chat-image-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`
-					: `px-3 py-2 fs-13 msg-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`;
-
-				if (isImage) {
-					const imageUrl = resolveImageUrl(inq.content);
-					const imgLink = document.createElement("a");
-					imgLink.href = imageUrl;
-					imgLink.target = "_blank";
-					imgLink.rel = "noopener noreferrer";
-
-					const img = document.createElement("img");
-					img.src = imageUrl;
-					img.alt = "Inquiry image";
-					img.className = "chat-msg-image";
-					img.loading = "lazy";
-					img.addEventListener("load", () => {
-						if (scrollToBottom) {
-							inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
-						}
-					});
-					img.addEventListener("error", () => {
-						imgLink.replaceWith(document.createTextNode("Image unavailable"));
-					});
-
-					imgLink.appendChild(img);
-					bubble.appendChild(imgLink);
-				} else if (isSent && editingInquiryId === inq.id) {
-					bubble.appendChild(buildInlineEditForm(inq));
-				} else {
-					if (inq.contentType && inq.contentType !== "TEXT") {
-						const typeBadge = document.createElement("span");
-						typeBadge.className = "badge bg-sage-tint text-forest fs-9 me-2";
-						typeBadge.textContent = inq.contentType;
-						bubble.appendChild(typeBadge);
-					}
-					appendTextWithLineBreaks(bubble, inq.content);
-				}
-
-				wrapper.appendChild(bubble);
-
-				// Meta row (timestamp + Edit/Delete controls)
-				const meta = document.createElement("div");
-				meta.className = "d-flex align-items-center gap-2";
-
-				const metaText = document.createElement("span");
-				metaText.className = "text-muted-sage fs-10";
-				metaText.textContent = isSent
-					? `${formatTime(inq.timestamp)} · Sent ✓✓`
-					: formatTime(inq.timestamp);
-				meta.appendChild(metaText);
-
-				if (isSent && editingInquiryId !== inq.id) {
-					// Only allow inline text editing on non-IMAGE inquiries
-					if (!isImage) {
-						const editBtn = document.createElement("button");
-						editBtn.type = "button";
-						editBtn.className = "btn btn-link p-0 text-muted-sage fs-10 text-decoration-none";
-						editBtn.textContent = "Edit";
-						editBtn.addEventListener("click", () => {
-							editingInquiryId = inq.id;
-							renderActiveThread(partnerId, { scrollToBottom: false });
-						});
-						meta.appendChild(editBtn);
-					}
-
-					const deleteBtn = document.createElement("button");
-					deleteBtn.type = "button";
-					deleteBtn.className = "btn btn-link p-0 text-danger fs-10 text-decoration-none";
-					deleteBtn.textContent = "Delete";
-					deleteBtn.addEventListener("click", async () => {
-						if (!window.confirm("Delete this inquiry?")) return;
-						try {
-							clearError();
-							await deleteInquiry(inq.id);
-							await fetchAndRenderInquiries({ scrollToBottom: false });
-						} catch (err) {
-							console.error("Failed to delete inquiry:", err);
-							showError("Could not delete this inquiry.");
-						}
-					});
-					meta.appendChild(deleteBtn);
-				}
-
-				wrapper.appendChild(meta);
-				inquiryBoxEl.appendChild(wrapper);
-			});
-
-			if (scrollToBottom) {
-				inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
-			}
-		}
-
-		function buildInlineEditForm(inq) {
-			const form = document.createElement("form");
-			form.className = "d-flex align-items-center gap-2";
-
-			const input = document.createElement("input");
-			input.type = "text";
-			input.className = "form-control form-control-sm fs-12";
-			input.maxLength = 5000;
-			input.required = true;
-			input.value = inq.content;
-
-			const saveBtn = document.createElement("button");
-			saveBtn.type = "submit";
-			saveBtn.className = "btn btn-sm btn-success fs-10";
-			saveBtn.textContent = "Save";
-
-			const cancelBtn = document.createElement("button");
-			cancelBtn.type = "button";
-			cancelBtn.className = "btn btn-sm btn-outline-secondary fs-10";
-			cancelBtn.textContent = "Cancel";
-			cancelBtn.addEventListener("click", () => {
-				editingInquiryId = null;
-				renderActiveThread(activeReceiverId, { scrollToBottom: false });
-			});
-
-			form.addEventListener("submit", async (e) => {
+	// Keyboard activation for the upload icon label
+	if (uploadBtnEl) {
+		uploadBtnEl.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
 				e.preventDefault();
-				const updatedContent = input.value.trim();
-				if (!updatedContent) return;
-				saveBtn.disabled = true;
-				try {
-					clearError();
-					await updateInquiry(inq.id, { content: updatedContent });
-					editingInquiryId = null;
-					await fetchAndRenderInquiries({ scrollToBottom: false });
-				} catch (err) {
-					console.error("Failed to update inquiry:", err);
-					showError("Could not update this inquiry.");
-					saveBtn.disabled = false;
-				}
-			});
+				imageInputEl.click();
+			}
+		});
+	}
 
-			form.appendChild(input);
-			form.appendChild(saveBtn);
-			form.appendChild(cancelBtn);
-
-			setTimeout(() => input.focus(), 0);
-			return form;
-		}
-
-		function showError(msg) {
-			errorBannerEl.textContent = msg;
-			errorBannerEl.classList.remove("d-none");
-		}
-
-		function clearError() {
-			errorBannerEl.textContent = "";
-			errorBannerEl.classList.add("d-none");
-		}
-		// Shared validation + preview for both file picker and drag-and-drop
-		function handleSelectedImageFile(file, { fromDrop = false } = {}) {
+	// File picker selection & preview
+	if (imageInputEl) {
+		imageInputEl.addEventListener("change", () => {
+			const file = imageInputEl.files && imageInputEl.files[0];
 			if (!file) return;
+
 			clearError();
 
 			if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
 				showError("Only JPG and PNG images are allowed.");
-				if (imageInputEl) imageInputEl.value = "";
+				imageInputEl.value = "";
 				return;
 			}
 			if (file.size > MAX_IMAGE_BYTES) {
 				showError("Image must be 5 MB or smaller.");
-				if (imageInputEl) imageInputEl.value = "";
+				imageInputEl.value = "";
 				return;
 			}
 
-			// Clear stale file-input value on drop so picking the same file later still triggers "change"
-			if (fromDrop && imageInputEl) {
-				imageInputEl.value = "";
+			setImagePreview(file);
+		});
+	}
+
+	if (previewRemoveBtn) {
+		previewRemoveBtn.addEventListener("click", () => {
+			clearImagePreview();
+			clearError();
+		});
+	}
+
+	// Search conversations by partner name
+	if (searchInput) {
+		searchInput.addEventListener("input", () => {
+			applySearchFilter();
+		});
+	}
+
+	// POST: Send image and/or text inquiry
+	inquiryForm.addEventListener("submit", async (e) => {
+		e.preventDefault();
+		clearError();
+
+		const content = contentInput.value.trim();
+		const receiverId = Number(receiverInput.value || activeReceiverId);
+
+		if (!currentUserId || !receiverId) return;
+		if (!selectedImageFile && !content) {
+			contentInput.focus();
+			return;
+		}
+
+		sendBtn.disabled = true;
+		try {
+			if (selectedImageFile) {
+				await addImageInquiry(allInquiriesUrl, {
+					senderId: currentUserId,
+					receiverId: receiverId,
+					imageFile: selectedImageFile,
+				});
+				clearImagePreview();
 			}
 
-			setImagePreview(file);
+			// If text was also entered alongside an image, send it as a TEXT inquiry
+			// so the IMAGE inquiry's content stays strictly the image file path
+			if (content) {
+				await addInquiry(allInquiriesUrl, {
+					senderId: currentUserId,
+					receiverId: receiverId,
+					content: content,
+					content_type: "TEXT",
+				});
+				contentInput.value = "";
+			}
+
+			await fetchAndRenderInquiries({ scrollToBottom: true });
+		} catch (err) {
+			console.error("Failed to send inquiry:", err);
+			showError(err.message || "Could not send your inquiry. Please try again.");
+		} finally {
+			sendBtn.disabled = false;
+			contentInput.focus();
 		}
+	});
 
-		// File picker selection & preview
-		if (imageInputEl) {
-			imageInputEl.addEventListener("change", () => {
-				const file = imageInputEl.files && imageInputEl.files[0];
-				handleSelectedImageFile(file);
-			});
+	// Pause polling when tab is hidden, resume immediately when visible
+	document.addEventListener("visibilitychange", () => {
+		if (document.hidden) {
+			stopPolling();
+		} else if (currentUserId) {
+			fetchAndRenderInquiries({ silent: true }).finally(scheduleNextPoll);
 		}
+	});
 
-		// Drag-and-drop onto active chat pane
-		let dragDepth = 0;
-
-		function hasDraggedFiles(event) {
-			const types = event.dataTransfer ? Array.from(event.dataTransfer.types || []) : [];
-			return types.includes("Files");
+	window.addEventListener("pagehide", stopPolling);
+	window.addEventListener("pageshow", (e) => {
+		if (e.persisted && currentUserId && !document.hidden) {
+			fetchAndRenderInquiries({ silent: true }).finally(scheduleNextPoll);
 		}
+	});
 
-		function resetDragOverlay() {
-			dragDepth = 0;
-			threadActiveEl.classList.remove("is-dragover");
+	// Initialize UI immediately if receiver was passed in context, then load via AJAX & start polling
+	if (activeReceiverId) {
+		openConversation(activeReceiverId, { scrollToBottom: false, renderMessages: false });
+	}
+	if (currentUserId) {
+		fetchAndRenderInquiries({ scrollToBottom: true }).finally(scheduleNextPoll);
+	}
+
+	// ---------- Polling helpers ----------
+
+	function stopPolling() {
+		if (pollTimerId !== null) {
+			clearTimeout(pollTimerId);
+			pollTimerId = null;
 		}
+	}
 
-		// Prevent browser from opening dropped files if user misses the chat pane
-		window.addEventListener("dragover", (e) => {
-			if (hasDraggedFiles(e)) e.preventDefault();
+	function scheduleNextPoll() {
+		stopPolling();
+		if (!currentUserId || document.hidden) return;
+		pollTimerId = window.setTimeout(async () => {
+			pollTimerId = null;
+			await fetchAndRenderInquiries({ silent: true });
+			scheduleNextPoll();
+		}, POLL_INTERVAL_MS);
+	}
+
+	function isNearBottom(el, threshold = 80) {
+		return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
+	}
+
+	function buildInquiriesSignature(list) {
+		return JSON.stringify(
+			list
+				.map((inq) => {
+					const sender = getPartnerInfo(inq.senderId);
+					const receiver = getPartnerInfo(inq.receiverId);
+					return [
+						inq.id,
+						inq.senderId,
+						inq.receiverId,
+						inq.content,
+						inq.contentType,
+						inq.timestamp,
+						sender.name,
+						sender.avatar,
+						receiver.name,
+						receiver.avatar,
+					];
+				})
+				.sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+		);
+	}
+
+	// ---------- Image preview helpers ----------
+
+	function formatFileSize(bytes) {
+		if (bytes < 1024) return `${bytes} B`;
+		if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+		return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+	}
+
+	function setImagePreview(file) {
+		if (previewObjectUrl) {
+			URL.revokeObjectURL(previewObjectUrl);
+		}
+		selectedImageFile = file;
+		previewObjectUrl = URL.createObjectURL(file);
+
+		previewImgEl.src = previewObjectUrl;
+		previewNameEl.textContent = file.name;
+		previewMetaEl.textContent = `Ready to send · ${formatFileSize(file.size)}`;
+		previewBarEl.classList.remove("d-none");
+		previewBarEl.classList.add("d-flex");
+	}
+
+	function clearImagePreview() {
+		if (previewObjectUrl) {
+			URL.revokeObjectURL(previewObjectUrl);
+			previewObjectUrl = null;
+		}
+		selectedImageFile = null;
+		if (imageInputEl) imageInputEl.value = "";
+		if (previewImgEl) previewImgEl.src = "";
+		if (previewNameEl) previewNameEl.textContent = "";
+		if (previewMetaEl) previewMetaEl.textContent = "";
+		if (previewBarEl) {
+			previewBarEl.classList.remove("d-flex");
+			previewBarEl.classList.add("d-none");
+		}
+	}
+
+	function resolveImageUrl(path) {
+		if (!path) return "";
+		const trimmed = String(path).trim();
+		if (/^(https?:\/\/|\/|data:|blob:)/i.test(trimmed)) return trimmed;
+		const base = mediaUrl.endsWith("/") ? mediaUrl : `${mediaUrl}/`;
+		return `${base}${trimmed.replace(/^\/+/, "")}`;
+	}
+
+	// ---------- CSRF & HTTP helpers ----------
+
+	function getCookie(name) {
+		let cookieValue = null;
+		if (document.cookie && document.cookie !== "") {
+			const cookies = document.cookie.split(";");
+			for (let i = 0; i < cookies.length; i++) {
+				const cookie = cookies[i].trim();
+				if (cookie.substring(0, name.length + 1) === (name + "=")) {
+					cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+					break;
+				}
+			}
+		}
+		return cookieValue;
+	}
+
+	function getCsrfToken() {
+		return (
+			getCookie("csrftoken") ||
+			inquiryForm.querySelector("[name=csrfmiddlewaretoken]")?.value ||
+			""
+		);
+	}
+
+	async function getAllInquiries(url) {
+		const response = await fetch(url, {
+			method: "GET",
+			credentials: "same-origin",
+			headers: {
+				"X-Requested-With": "XMLHttpRequest",
+			},
 		});
-		window.addEventListener("drop", (e) => {
-			if (hasDraggedFiles(e)) e.preventDefault();
+		if (!response.ok) throw new Error(`GET failed: ${response.status}`);
+		return response.json();
+	}
+
+	async function addInquiry(url, payload) {
+		const response = await fetch(url, {
+			method: "POST",
+			credentials: "same-origin",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Requested-With": "XMLHttpRequest",
+				"X-CSRFToken": getCsrfToken(),
+			},
+			body: JSON.stringify({ payload }),
+		});
+		if (!response.ok) throw new Error(`POST failed: ${response.status}`);
+		return response.json();
+	}
+
+	async function addImageInquiry(url, { senderId, receiverId, imageFile }) {
+		const formData = new FormData();
+		formData.append("senderId", String(senderId));
+		formData.append("receiverId", String(receiverId));
+		formData.append("content_type", "IMAGE");
+		formData.append("image", imageFile);
+
+		// Do NOT set Content-Type header manually; browser adds multipart boundary
+		const response = await fetch(url, {
+			method: "POST",
+			credentials: "same-origin",
+			headers: {
+				"X-Requested-With": "XMLHttpRequest",
+				"X-CSRFToken": getCsrfToken(),
+			},
+			body: formData,
+		});
+
+		const data = await response.json().catch(() => ({}));
+		if (!response.ok) {
+			throw new Error(data.error || `Image upload failed (${response.status})`);
+		}
+		return data;
+	}
+
+	async function updateInquiry(inquiryId, payload) {
+		const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+		const response = await fetch(url, {
+			method: "PUT",
+			credentials: "same-origin",
+			headers: {
+				"Content-Type": "application/json",
+				"X-Requested-With": "XMLHttpRequest",
+				"X-CSRFToken": getCsrfToken(),
+			},
+			body: JSON.stringify({ payload }),
+		});
+		if (!response.ok) throw new Error(`PUT failed: ${response.status}`);
+		return response.json();
+	}
+
+	async function deleteInquiry(inquiryId) {
+		const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+		const response = await fetch(url, {
+			method: "DELETE",
+			credentials: "same-origin",
+			headers: {
+				"X-Requested-With": "XMLHttpRequest",
+				"X-CSRFToken": getCsrfToken(),
+			},
+		});
+		if (!response.ok) throw new Error(`DELETE failed: ${response.status}`);
+		return response.json();
+	}
+
+	// ---------- Data normalization ----------
+
+	function extractUserId(field) {
+		if (field && typeof field === "object") return Number(field.id);
+		return field !== undefined && field !== null ? Number(field) : null;
+	}
+
+	function normalizeInquiry(raw) {
+		const senderId = extractUserId(raw.senderId ?? raw.sender_id ?? raw.sender);
+		const receiverId = extractUserId(raw.receiverId ?? raw.receiver_id ?? raw.receiver);
+
+		cachePartnerMeta(
+			senderId,
+			raw.senderName ?? raw.sender_name ?? (typeof raw.sender === "object" ? (raw.sender.full_name || raw.sender.username) : null),
+			raw.senderAvatar ?? raw.sender_avatar ?? (typeof raw.sender === "object" ? raw.sender.avatar : null)
+		);
+		cachePartnerMeta(
+			receiverId,
+			raw.receiverName ?? raw.receiver_name ?? (typeof raw.receiver === "object" ? (raw.receiver.full_name || raw.receiver.username) : null),
+			raw.receiverAvatar ?? raw.receiver_avatar ?? (typeof raw.receiver === "object" ? raw.receiver.avatar : null)
+		);
+
+		return {
+			id: raw.id,
+			senderId,
+			receiverId,
+			content: raw.content ?? "",
+			contentType: raw.content_type ?? raw.contentType ?? "TEXT",
+			timestamp: raw.timestamp ?? "",
+		};
+	}
+
+	function cachePartnerMeta(id, name, avatar) {
+		if (!id || id === currentUserId) return;
+		const existing = partnersMap.get(id) || {
+			id,
+			name: `User #${id}`,
+			initial: "?",
+			avatar: "",
+		};
+		if (name) {
+			existing.name = name;
+			existing.initial = name.trim().charAt(0).toUpperCase() || "?";
+		}
+		if (avatar) {
+			existing.avatar = avatar;
+		}
+		partnersMap.set(id, existing);
+	}
+
+	function getPartnerInfo(partnerId) {
+		return partnersMap.get(partnerId) || {
+			id: partnerId,
+			name: `User #${partnerId}`,
+			initial: "U",
+			avatar: "",
+		};
+	}
+
+	function parseDate(iso) {
+		const d = new Date(iso);
+		return Number.isNaN(d.getTime()) ? null : d;
+	}
+
+	function formatTime(iso) {
+		const d = parseDate(iso);
+		if (!d) return "";
+		return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+	}
+
+	function formatDateHeader(iso) {
+		const d = parseDate(iso);
+		if (!d) return "";
+		return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+	}
+
+	function getDateKey(iso) {
+		const d = parseDate(iso);
+		if (!d) return iso || "unknown";
+		return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+	}
+
+	function truncateText(text, maxLen) {
+		if (!text) return "";
+		return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
+	}
+
+	// ---------- Rendering ----------
+
+	async function fetchAndRenderInquiries({ scrollToBottom = false, silent = false } = {}) {
+		if (!currentUserId) return;
+
+		if (isFetchingInquiries) {
+			if (!silent) {
+				pendingRefreshOptions = {
+					scrollToBottom: Boolean(pendingRefreshOptions?.scrollToBottom || scrollToBottom),
+					silent: false,
+				};
+			}
+			return;
+		}
+
+		isFetchingInquiries = true;
+		try {
+			if (!silent) {
+				clearError();
+			}
+			const data = await getAllInquiries(allInquiriesUrl);
+			const list = Array.isArray(data) ? data : (data.context || []);
+			const normalized = list
+				.map(normalizeInquiry)
+				.filter((inq) => inq.senderId === currentUserId || inq.receiverId === currentUserId);
+
+			const nextSignature = buildInquiriesSignature(normalized);
+			const hasChanged = nextSignature !== lastInquiriesSignature;
+
+			if (silent && !hasChanged) {
+				return;
+			}
+
+			// Measure scroll position before the DOM is re-rendered
+			const wasNearBottom = activeReceiverId ? isNearBottom(inquiryBoxEl) : false;
+
+			allInquiries = normalized;
+			lastInquiriesSignature = nextSignature;
+
+			renderSidebar();
+			if (activeReceiverId && !(silent && editingInquiryId !== null)) {
+				renderActiveThread(activeReceiverId, {
+					scrollToBottom: scrollToBottom || (silent && wasNearBottom),
+				});
+			}
+		} catch (err) {
+			console.error("Failed to load inquiries:", err);
+			if (!silent) {
+				showError("Unable to load inquiries right now.");
+			}
+		} finally {
+			isFetchingInquiries = false;
+			if (pendingRefreshOptions) {
+				const nextOpts = pendingRefreshOptions;
+				pendingRefreshOptions = null;
+				fetchAndRenderInquiries(nextOpts);
+			}
+		}
+	}
+
+	function buildAvatarElement(partner, sizeClass, fontClass) {
+		if (partner.avatar) {
+			const img = document.createElement("img");
+			img.src = partner.avatar;
+			img.alt = partner.name;
+			img.className = `rounded-circle flex-shrink-0 ${sizeClass}`;
+			return img;
+		}
+		const div = document.createElement("div");
+		div.className = `rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 ${fontClass} ${sizeClass}`;
+		div.textContent = partner.initial || partner.name.charAt(0).toUpperCase() || "?";
+		return div;
+	}
+
+	function appendTextWithLineBreaks(el, text) {
+		const lines = String(text).split(/\r?\n/);
+		lines.forEach((line, idx) => {
+			if (idx > 0) el.appendChild(document.createElement("br"));
+			el.appendChild(document.createTextNode(line));
+		});
+	}
+
+	function buildConversations() {
+		const grouped = new Map();
+		allInquiries.forEach((inq) => {
+			const partnerId = inq.senderId === currentUserId ? inq.receiverId : inq.senderId;
+			if (!partnerId) return;
+			const prev = grouped.get(partnerId);
+			const inqTime = parseDate(inq.timestamp)?.getTime() ?? 0;
+			const prevTime = prev ? (parseDate(prev.lastInquiry.timestamp)?.getTime() ?? 0) : -1;
+			if (!prev || inqTime >= prevTime) {
+				grouped.set(partnerId, {
+					partner: getPartnerInfo(partnerId),
+					lastInquiry: inq,
+					sortTime: inqTime,
+				});
+			}
+		});
+		return Array.from(grouped.values()).sort((a, b) => b.sortTime - a.sortTime);
+	}
+
+	function renderSidebar() {
+		const conversations = buildConversations();
+		conversationCountEl.textContent = `${conversations.length} chat${conversations.length === 1 ? "" : "s"}`;
+		conversationListEl.innerHTML = "";
+
+		if (conversations.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "p-4 text-muted-sage fs-12";
+			empty.textContent = "No campus inquiries yet. Contact a seller from any textbook listing to start chatting.";
+			conversationListEl.appendChild(empty);
+			return;
+		}
+
+		conversations.forEach(({ partner, lastInquiry }) => {
+			const link = document.createElement("a");
+			link.href = `?user=${partner.id}`;
+			link.dataset.partnerId = String(partner.id);
+			link.className = `text-decoration-none d-flex align-items-start gap-3 conversation-item${activeReceiverId === partner.id ? " active" : ""}`;
+
+			link.appendChild(buildAvatarElement(partner, "avatar-circle", "fs-13"));
+
+			const body = document.createElement("div");
+			body.className = "d-flex flex-column gap-1 flex-grow-1 overflow-hidden";
+
+			const topRow = document.createElement("div");
+			topRow.className = "d-flex justify-content-between align-items-start";
+
+			const nameSpan = document.createElement("span");
+			nameSpan.className = "partner-name text-dark-green fw-semibold fs-12 text-truncate";
+			nameSpan.textContent = partner.name;
+
+			const timeSpan = document.createElement("span");
+			timeSpan.className = "text-muted-sage fs-9 flex-shrink-0 ms-2";
+			timeSpan.textContent = formatTime(lastInquiry.timestamp);
+
+			topRow.appendChild(nameSpan);
+			topRow.appendChild(timeSpan);
+
+			const previewSpan = document.createElement("span");
+			previewSpan.className = "fs-11 text-truncate text-muted-sage";
+			const prefix = lastInquiry.senderId === currentUserId ? "You: " : "";
+			const previewText = lastInquiry.contentType === "IMAGE" ? "📷 Image" : lastInquiry.content;
+			previewSpan.textContent = truncateText(prefix + previewText, 42);
+
+			body.appendChild(topRow);
+			body.appendChild(previewSpan);
+			link.appendChild(body);
+			conversationListEl.appendChild(link);
+		});
+
+		bindSidebarClicks();
+		applySearchFilter();
+	}
+
+	function bindSidebarClicks() {
+		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+			item.addEventListener("click", (e) => {
+				e.preventDefault();
+				const partnerId = Number(item.dataset.partnerId);
+				if (!partnerId) return;
+				openConversation(partnerId, { scrollToBottom: true });
+				const nextUrl = new URL(window.location.href);
+				nextUrl.searchParams.set("user", partnerId);
+				window.history.replaceState(null, "", nextUrl);
+			});
+		});
+	}
+
+	function applySearchFilter() {
+		if (!searchInput) return;
+		const term = searchInput.value.toLowerCase();
+		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+			const nameEl = item.querySelector(".partner-name");
+			const matches = !nameEl || nameEl.textContent.toLowerCase().includes(term);
+			item.classList.toggle("d-none", !matches);
+			item.classList.toggle("d-flex", matches);
+		});
+	}
+
+	function openConversation(partnerId, { scrollToBottom = true, renderMessages = true } = {}) {
+		if (activeReceiverId !== partnerId) {
+			clearImagePreview();
+		}
+		activeReceiverId = partnerId;
+		editingInquiryId = null;
+		receiverInput.value = String(partnerId);
+
+		const partner = getPartnerInfo(partnerId);
+		headerAvatarEl.innerHTML = "";
+		headerAvatarEl.appendChild(buildAvatarElement(partner, "avatar-circle-lg", "fs-15"));
+		headerNameEl.textContent = partner.name;
+
+		if (bookStripEl) {
+			const showBook = initialReceiverId === partnerId;
+			bookStripEl.classList.toggle("d-flex", showBook);
+			bookStripEl.classList.toggle("d-none", !showBook);
+		}
+
+		emptyStateEl.classList.remove("d-flex");
+		emptyStateEl.classList.add("d-none");
+		threadActiveEl.classList.remove("d-none");
+		threadActiveEl.classList.add("d-flex");
+
+		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+			item.classList.toggle("active", Number(item.dataset.partnerId) === partnerId);
+		});
+
+		if (renderMessages) {
+			renderActiveThread(partnerId, { scrollToBottom });
+		}
+	}
+
+	function renderActiveThread(partnerId, { scrollToBottom = false } = {}) {
+		const partner = getPartnerInfo(partnerId);
+		const thread = allInquiries
+			.filter(
+				(inq) =>
+				(inq.senderId === currentUserId && inq.receiverId === partnerId) ||
+				(inq.senderId === partnerId && inq.receiverId === currentUserId)
+			)
+			.sort((a, b) => (parseDate(a.timestamp)?.getTime() ?? 0) - (parseDate(b.timestamp)?.getTime() ?? 0));
+
+		inquiryBoxEl.innerHTML = "";
+
+		if (thread.length === 0) {
+			const empty = document.createElement("div");
+			empty.className = "m-auto text-center text-muted-sage fs-13";
+			empty.textContent = `No inquiries yet. Say hello to ${partner.name}!`;
+			inquiryBoxEl.appendChild(empty);
+			return;
+		}
+
+		let lastDateKey = null;
+
+		thread.forEach((inq) => {
+			const dateKey = getDateKey(inq.timestamp);
+			if (dateKey !== lastDateKey) {
+				lastDateKey = dateKey;
+				const dateLabel = formatDateHeader(inq.timestamp);
+				if (dateLabel) {
+					const divider = document.createElement("div");
+					divider.className = "text-center text-muted-sage fs-10 text-uppercase my-2";
+					divider.textContent = dateLabel;
+					inquiryBoxEl.appendChild(divider);
+				}
+			}
+
+			const isSent = inq.senderId === currentUserId;
+			const isImage = inq.contentType === "IMAGE";
+			const wrapper = document.createElement("div");
+			wrapper.className = "d-flex flex-column align-items-start gap-1";
+
+			const bubble = document.createElement("div");
+			bubble.className = isImage
+				? `msg-bubble chat-image-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`
+				: `px-3 py-2 fs-13 msg-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`;
+
+			if (isImage) {
+				const imageUrl = resolveImageUrl(inq.content);
+				const imgLink = document.createElement("a");
+				imgLink.href = imageUrl;
+				imgLink.target = "_blank";
+				imgLink.rel = "noopener noreferrer";
+
+				const img = document.createElement("img");
+				img.src = imageUrl;
+				img.alt = "Inquiry image";
+				img.className = "chat-msg-image";
+				img.loading = "lazy";
+				img.addEventListener("load", () => {
+					if (scrollToBottom) {
+						inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
+					}
+				});
+				img.addEventListener("error", () => {
+					imgLink.replaceWith(document.createTextNode("Image unavailable"));
+				});
+
+				imgLink.appendChild(img);
+				bubble.appendChild(imgLink);
+			} else if (isSent && editingInquiryId === inq.id) {
+				bubble.appendChild(buildInlineEditForm(inq));
+			} else {
+				if (inq.contentType && inq.contentType !== "TEXT") {
+					const typeBadge = document.createElement("span");
+					typeBadge.className = "badge bg-sage-tint text-forest fs-9 me-2";
+					typeBadge.textContent = inq.contentType;
+					bubble.appendChild(typeBadge);
+				}
+				appendTextWithLineBreaks(bubble, inq.content);
+			}
+
+			wrapper.appendChild(bubble);
+
+			// Meta row (timestamp + Edit/Delete controls)
+			const meta = document.createElement("div");
+			meta.className = "d-flex align-items-center gap-2";
+
+			const metaText = document.createElement("span");
+			metaText.className = "text-muted-sage fs-10";
+			metaText.textContent = isSent
+				? `${formatTime(inq.timestamp)} · Sent ✓✓`
+				: formatTime(inq.timestamp);
+			meta.appendChild(metaText);
+
+			if (isSent && editingInquiryId !== inq.id) {
+				// Only allow inline text editing on non-IMAGE inquiries
+				if (!isImage) {
+					const editBtn = document.createElement("button");
+					editBtn.type = "button";
+					editBtn.className = "btn btn-link p-0 text-muted-sage fs-10 text-decoration-none";
+					editBtn.textContent = "Edit";
+					editBtn.addEventListener("click", () => {
+						editingInquiryId = inq.id;
+						renderActiveThread(partnerId, { scrollToBottom: false });
+					});
+					meta.appendChild(editBtn);
+				}
+
+				const deleteBtn = document.createElement("button");
+				deleteBtn.type = "button";
+				deleteBtn.className = "btn btn-link p-0 text-danger fs-10 text-decoration-none";
+				deleteBtn.textContent = "Delete";
+				deleteBtn.addEventListener("click", async () => {
+					if (!window.confirm("Delete this inquiry?")) return;
+					try {
+						clearError();
+						await deleteInquiry(inq.id);
+						await fetchAndRenderInquiries({ scrollToBottom: false });
+					} catch (err) {
+						console.error("Failed to delete inquiry:", err);
+						showError("Could not delete this inquiry.");
+					}
+				});
+				meta.appendChild(deleteBtn);
+			}
+
+			wrapper.appendChild(meta);
+			inquiryBoxEl.appendChild(wrapper);
+		});
+
+		if (scrollToBottom) {
+			inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
+		}
+	}
+
+	function buildInlineEditForm(inq) {
+		const form = document.createElement("form");
+		form.className = "d-flex align-items-center gap-2";
+
+		const input = document.createElement("input");
+		input.type = "text";
+		input.className = "form-control form-control-sm fs-12";
+		input.maxLength = 5000;
+		input.required = true;
+		input.value = inq.content;
+
+		const saveBtn = document.createElement("button");
+		saveBtn.type = "submit";
+		saveBtn.className = "btn btn-sm btn-success fs-10";
+		saveBtn.textContent = "Save";
+
+		const cancelBtn = document.createElement("button");
+		cancelBtn.type = "button";
+		cancelBtn.className = "btn btn-sm btn-outline-secondary fs-10";
+		cancelBtn.textContent = "Cancel";
+		cancelBtn.addEventListener("click", () => {
+			editingInquiryId = null;
+			renderActiveThread(activeReceiverId, { scrollToBottom: false });
+		});
+
+		form.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			const updatedContent = input.value.trim();
+			if (!updatedContent) return;
+			saveBtn.disabled = true;
+			try {
+				clearError();
+				await updateInquiry(inq.id, { content: updatedContent });
+				editingInquiryId = null;
+				await fetchAndRenderInquiries({ scrollToBottom: false });
+			} catch (err) {
+				console.error("Failed to update inquiry:", err);
+				showError("Could not update this inquiry.");
+				saveBtn.disabled = false;
+			}
+		});
+
+		form.appendChild(input);
+		form.appendChild(saveBtn);
+		form.appendChild(cancelBtn);
+
+		setTimeout(() => input.focus(), 0);
+		return form;
+	}
+
+	function showError(msg) {
+		errorBannerEl.textContent = msg;
+		errorBannerEl.classList.remove("d-none");
+	}
+
+	function clearError() {
+		errorBannerEl.textContent = "";
+		errorBannerEl.classList.add("d-none");
+	}
+
+	// Shared validation + preview for both file picker and drag-and-drop
+	function handleSelectedImageFile(file, { fromDrop = false } = {}) {
+		if (!file) return;
+		clearError();
+
+		if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+			showError("Only JPG and PNG images are allowed.");
+			if (imageInputEl) imageInputEl.value = "";
+			return;
+		}
+		if (file.size > MAX_IMAGE_BYTES) {
+			showError("Image must be 5 MB or smaller.");
+			if (imageInputEl) imageInputEl.value = "";
+			return;
+		}
+
+		// Clear stale file-input value on drop so picking the same file later still triggers "change"
+		if (fromDrop && imageInputEl) {
+			imageInputEl.value = "";
+		}
+
+		setImagePreview(file);
+	}
+
+	// File picker selection & preview
+	if (imageInputEl) {
+		imageInputEl.addEventListener("change", () => {
+			const file = imageInputEl.files && imageInputEl.files[0];
+			handleSelectedImageFile(file);
+		});
+	}
+
+	// Drag-and-drop onto active chat pane
+	let dragDepth = 0;
+
+	function hasDraggedFiles(event) {
+		const types = event.dataTransfer ? Array.from(event.dataTransfer.types || []) : [];
+		return types.includes("Files");
+	}
+
+	function resetDragOverlay() {
+		dragDepth = 0;
+		threadActiveEl.classList.remove("is-dragover");
+	}
+
+	// Prevent browser from opening dropped files if user misses the chat pane
+	window.addEventListener("dragover", (e) => {
+		if (hasDraggedFiles(e)) e.preventDefault();
+	});
+	window.addEventListener("drop", (e) => {
+		if (hasDraggedFiles(e)) e.preventDefault();
+		resetDragOverlay();
+	});
+	window.addEventListener("dragend", resetDragOverlay);
+	window.addEventListener("blur", resetDragOverlay);
+
+	if (threadActiveEl) {
+		threadActiveEl.addEventListener("dragenter", (e) => {
+			if (!activeReceiverId || !hasDraggedFiles(e)) return;
+			e.preventDefault();
+			dragDepth += 1;
+			threadActiveEl.classList.add("is-dragover");
+		});
+
+		threadActiveEl.addEventListener("dragover", (e) => {
+			if (!activeReceiverId || !hasDraggedFiles(e)) return;
+			e.preventDefault();
+			e.dataTransfer.dropEffect = "copy";
+		});
+
+		threadActiveEl.addEventListener("dragleave", (e) => {
+			if (!hasDraggedFiles(e)) return;
+			dragDepth = Math.max(0, dragDepth - 1);
+			if (dragDepth === 0) {
+				threadActiveEl.classList.remove("is-dragover");
+			}
+		});
+
+		threadActiveEl.addEventListener("drop", (e) => {
+			if (!activeReceiverId || !hasDraggedFiles(e)) return;
+			e.preventDefault();
+			e.stopPropagation();
 			resetDragOverlay();
+
+			const files = Array.from(e.dataTransfer.files || []);
+			if (files.length === 0) return;
+
+			if (files.length > 1) {
+				showError("Please drop one image at a time.");
+				return;
+			}
+
+			handleSelectedImageFile(files[0], { fromDrop: true });
 		});
-		window.addEventListener("dragend", resetDragOverlay);
-		window.addEventListener("blur", resetDragOverlay);
-
-		if (threadActiveEl) {
-			threadActiveEl.addEventListener("dragenter", (e) => {
-				if (!activeReceiverId || !hasDraggedFiles(e)) return;
-				e.preventDefault();
-				dragDepth += 1;
-				threadActiveEl.classList.add("is-dragover");
-			});
-
-			threadActiveEl.addEventListener("dragover", (e) => {
-				if (!activeReceiverId || !hasDraggedFiles(e)) return;
-				e.preventDefault();
-				e.dataTransfer.dropEffect = "copy";
-			});
-
-			threadActiveEl.addEventListener("dragleave", (e) => {
-				if (!hasDraggedFiles(e)) return;
-				dragDepth = Math.max(0, dragDepth - 1);
-				if (dragDepth === 0) {
-					threadActiveEl.classList.remove("is-dragover");
-				}
-			});
-
-			threadActiveEl.addEventListener("drop", (e) => {
-				if (!activeReceiverId || !hasDraggedFiles(e)) return;
-				e.preventDefault();
-				e.stopPropagation();
-				resetDragOverlay();
-
-				const files = Array.from(e.dataTransfer.files || []);
-				if (files.length === 0) return;
-
-				if (files.length > 1) {
-					showError("Please drop one image at a time.");
-					return;
-				}
-
-				handleSelectedImageFile(files[0], { fromDrop: true });
-			});
-		}
-	})();
+	}
+})();
 </script>
 {% endblock %}
