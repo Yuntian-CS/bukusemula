@@ -1,0 +1,153 @@
+{% extends 'layouts/default/page.html' %}
+{% load static %}
+
+{% block title %}Chat | BukuSemula{% endblock %}
+{% block extra_css %}
+<!-- Custom Chat Styles -->
+<link rel="stylesheet" href="{% static 'css/chats.css' %}">
+<script src="{% static 'js/main.js'  %}"></script>
+<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section>
+	<h1>Inquiries</h1>
+
+	<hr><br><br>
+
+	<div class="row">
+		<div class="col">
+			<div class="header">
+				<h2>GET</h2>
+			</div>
+			<button class="btn btn-primary" id="getInquiries">Read</button>
+			<ul id="inquiryList" class="mt-3"></ul>
+		</div>
+
+		<div class="col">
+			<div class="header">
+				<h2>POST</h2>
+			</div>
+			<form id="addInquiryForm">
+				<div class="mb-3">
+					<label for="inquirySenderPost">Sender (User ID)</label>
+					<input type="number" class="form-control" id="inquirySenderPost" placeholder="Sender User ID" min="1" value="{{user.id}}" active=False readonly required>
+				</div>
+				<div class="mb-3">
+					<label for="inquiryReceiverPost">Receiver (User ID)</label>
+					<input type="number" class="form-control" id="inquiryReceiverPost" placeholder="Receiver User ID" min="1" required>
+				</div>
+				<div class="mb-3">
+					<label for="inquiryContentPost">Content</label>
+					<textarea class="form-control" id="inquiryContentPost" placeholder="Enter inquiry content" maxlength="5000" rows="3" required></textarea>
+				</div>
+				<div class="mb-3">
+					<label for="inquiryContentTypePost">Content Type</label>
+					<select class="form-select form-control" id="inquiryContentTypePost" required>
+						<option value="TEXT" selected>Text</option>
+						<option value="IMAGE">Image</option>
+						<option value="AUDIO">Audio</option>
+						<option value="VIDEO">Video</option>
+						<option value="BOOK">Book</option>
+					</select>
+				</div>
+				<button type="submit" class="btn btn-success">Create</button>
+			</form>
+		</div>
+	</div>
+
+	<br>
+
+	<div class="row">
+		<div class="col">
+			<div class="header">
+				<h2>PUT</h2>
+			</div>
+			<form id="updateInquiryForm">
+				<div class="mb-3">
+					<label for="inquiryIdPut">ID</label>
+					<input type="number" class="form-control" id="inquiryIdPut" placeholder="Inquiry ID" min="1" required>
+				</div>
+				<div class="mb-3">
+					<label for="inquiryContentPut">Content</label>
+					<textarea class="form-control" id="inquiryContentPut" placeholder="Updated inquiry content (optional)" maxlength="5000" rows="3" required></textarea>
+				</div>
+				<button type="submit" class="btn btn-warning">Update</button>
+			</form>
+		</div>
+
+		<div class="col">
+			<div class="header">
+				<h2>DELETE</h2>
+			</div>
+			<form id="deleteInquiryForm">
+				<div class="mb-3">
+					<label for="inquiryIdDelete">ID</label>
+					<input type="number" class="form-control" id="inquiryIdDelete" placeholder="Inquiry ID" min="1" required>
+				</div>
+				<button type="submit" class="btn btn-danger">Delete</button>
+			</form>
+		</div>
+	</div>
+</section>
+{% endblock content %}
+
+{% block extra_js %}
+<script>
+	// Fetch API CRUD for Inquiry
+	(function() {
+		console.log("ready!");
+
+		const allInquiriesUrl = "{% url 'chats:inquiries' %}";
+
+		// GET all inquiries
+		const readButton = document.getElementById("getInquiries");
+		readButton.addEventListener("click", () => {
+			getAllInquiries(allInquiriesUrl);
+		});
+
+		// POST
+		const addInquiryForm = document.getElementById("addInquiryForm");
+		addInquiryForm.addEventListener("submit", (e) => {
+			e.preventDefault();
+
+			const formData = {
+				senderId: Number(addInquiryForm.elements["inquirySenderPost"].value),
+				receiverId: Number(addInquiryForm.elements["inquiryReceiverPost"].value),
+				content: addInquiryForm.elements["inquiryContentPost"].value,
+				content_type: addInquiryForm.elements["inquiryContentTypePost"].value,
+			};
+
+			addInquiry(allInquiriesUrl, formData);
+			addInquiryForm.reset();
+		});
+		
+		// PUT
+		const updateInquiryForm = document.getElementById("updateInquiryForm");
+		updateInquiryForm.addEventListener("submit", (e) => {
+			e.preventDefault();
+
+			const content = updateInquiryForm.elements["inquiryContentPut"].value;
+			const inquiryId = updateInquiryForm.elements["inquiryIdPut"].value;
+			
+			const singleInquiryUrl = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+			const formData = {
+				"content": content,
+			};
+			updateInquiry(singleInquiryUrl, formData);
+			updateInquiryForm.reset();
+		});
+
+		// DELETE
+		const deleteInquiryForm = document.getElementById("deleteInquiryForm");
+		deleteInquiryForm.addEventListener("submit", (e) => {
+			e.preventDefault();
+
+			const inquiryId = deleteInquiryForm.elements["inquiryIdDelete"].value;
+			const singleInquiryUrl = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+			deleteInquiry(singleInquiryUrl);
+			deleteInquiryForm.reset();
+		});
+	})();
+</script>
+{% endblock %}

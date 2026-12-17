@@ -21,6 +21,19 @@ class Inquiry(models.Model):
     content = models.CharField(
             max_length=5000
             )
+
+    CONTENT_TYPE=[
+            ("TEXT", "Text"),
+            ("IMAGE", "Image"),
+            ("AUDIO", "Audio"),
+            ("VIDEO", "Video"),
+            ("BOOK", "Book"),
+            ]
+    content_type = models.CharField(
+            max_length=200,
+            choices=CONTENT_TYPE,
+            default="TEXT"
+            )
     timestamp = models.DateTimeField(auto_now_add=True)
 
 class Notification(models.Model):

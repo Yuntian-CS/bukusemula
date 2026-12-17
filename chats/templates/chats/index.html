@@ -5,277 +5,1123 @@
 {% block extra_css %}
 <!-- Custom Chat Styles -->
 <link rel="stylesheet" href="{% static 'css/chats.css' %}">
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid chat-page-wrapper font-inter">
-
-	<!-- Page Header -->
-	<div class="d-flex flex-column gap-2 mb-4">
-		<span class="text-forest fw-semibold text-uppercase page-kicker">YOUR CAMPUS CHATS</span>
-		<h1 class="text-dark-green font-lora fw-normal m-0 page-title">Inquiries</h1>
-	</div>
-
-	<!-- Main Chat Card -->
-	<div class="bg-white overflow-hidden d-flex align-items-stretch chat-card">
+{% with target_receiver=receiver|default:active_partner %}
+<!-- Main Chat Card -->
+<div
+		id="chat-app"
+		class="bg-white overflow-hidden d-flex align-items-stretch chat-card"
+		data-inquiries-url="{% url 'chats:inquiries' %}"
+		data-media-url="{{ MEDIA_URL|default:'/media/' }}"
+		data-current-user-id="{{ user.id|default:'' }}"
+		data-current-user-name="{{ user.get_full_name|default:user.username|default:'' }}"
+		{% if receiver %}
+		data-receiver-id="{{ receiver.id }}"
+		data-receiver-name="{{ receiver.get_full_name|default:receiver.username }}"
+		data-receiver-initial="{{ receiver.first_name|default:receiver.username|slice:':1'|upper }}"
+		data-receiver-avatar="{% if receiver.profile.avatar %}{{ receiver.profile.avatar.url }}{% endif %}"
+		{% endif %}
+		>
 
 		<!-- LEFT COLUMN: Conversations Sidebar -->
-		<aside class="border-end border-sage d-flex flex-column justify-content-between flex-shrink-0 chat-sidebar-left">
-			<div class="d-flex flex-column flex-grow-1 overflow-y-auto">
+	<aside class="border-end border-sage d-flex flex-column justify-content-between flex-shrink-0 chat-sidebar-left">
+		<div class="d-flex flex-column flex-grow-1 overflow-y-auto">
 
-				<!-- Sidebar Top & Search -->
-				<div class="p-3 p-md-4 d-flex flex-column gap-3">
-					<div class="d-flex justify-content-between align-items-center">
-						<h2 class="text-dark-green fs-6 fw-semibold m-0">Conversations</h2>
-						<span class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
-							{{ conversations|length }} chat{{ conversations|length|pluralize }}
-						</span>
-					</div>
-
-					<!-- Search Input -->
-					<div class="d-flex align-items-center gap-2 px-3 chat-search-box">
-						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#647168" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
-							<circle cx="11" cy="11" r="8"></circle>
-							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-						</svg>
-						<input type="text" id="conversation-search" class="form-control border-0 bg-transparent shadow-none p-0 fs-12 text-dark-green" placeholder="Search inquiries">
-					</div>
+			<!-- Sidebar Top & Search -->
+			<div class="p-3 p-md-4 d-flex flex-column gap-3">
+				<div class="d-flex justify-content-between align-items-center">
+					<h2 class="text-dark-green fs-6 fw-semibold m-0">Conversations</h2>
+					<span id="conversation-count" class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
+						{{ conversations|length }} chat{{ conversations|length|pluralize }}
+					</span>
 				</div>
 
-				<!-- Conversation Thread List -->
-				<div id="conversation-list" class="d-flex flex-column">
-					{% for conv in conversations %}
-					<a href="?user={{ conv.partner.id }}" class="text-decoration-none d-flex align-items-start gap-3 conversation-item {% if active_partner and conv.partner.id == active_partner.id %}active{% endif %}">
+				<!-- Search Input -->
+				<div class="d-flex align-items-center gap-2 px-3 chat-search-box">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#647168" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+						<circle cx="11" cy="11" r="8"></circle>
+						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+					</svg>
+					<input type="text" id="conversation-search" class="form-control border-0 bg-transparent shadow-none p-0 fs-12 text-dark-green" placeholder="Search inquiries">
+				</div>
+			</div>
 
-						<!-- User Avatar / Initial -->
+			<!-- Conversation Thread List (seeded by Django if provided, refreshed via AJAX) -->
+			<div id="conversation-list" class="d-flex flex-column">
+				{% for conv in conversations %}
+				<a
+						href="?user={{ conv.partner.id }}"
+						class="text-decoration-none d-flex align-items-start gap-3 conversation-item {% if receiver and conv.partner.id == receiver.id %}active{% endif %}"
+						data-partner-id="{{ conv.partner.id }}"
+						data-partner-name="{{ conv.partner.get_full_name|default:conv.partner.username }}"
+						data-partner-initial="{{ conv.partner.first_name|default:conv.partner.username|slice:':1'|upper }}"
+						data-partner-avatar="{% if conv.partner.profile.avatar %}{{ conv.partner.profile.avatar.url }}{% endif %}"
+						>
 						{% if conv.partner.profile.avatar %}
 						<img src="{{ conv.partner.profile.avatar.url }}" alt="{{ conv.partner.username }}" class="rounded-circle flex-shrink-0 avatar-circle">
 						{% else %}
 						<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-13 avatar-circle">
 							{{ conv.partner.first_name|default:conv.partner.username|slice:":1"|upper }}
 						</div>
-						{% endif %}
+					{% endif %}
 
-						<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
-							<div class="d-flex justify-content-between align-items-start">
-								<span class="partner-name text-dark-green fw-semibold fs-12 text-truncate">
-									{{ conv.partner.get_full_name|default:conv.partner.username }}
-								</span>
-								<span class="text-muted-sage fs-9 flex-shrink-0 ms-2">
-									{{ conv.last_inquiry.timestamp|date:"H:i" }}
-								</span>
-							</div>
-
-							<span class="fs-11 text-truncate text-muted-sage">
-								{% if conv.last_inquiry.sender == request.user %}You: {% endif %}{{ conv.last_inquiry.content|truncatechars:42 }}
+					<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+						<div class="d-flex justify-content-between align-items-start">
+							<span class="partner-name text-dark-green fw-semibold fs-12 text-truncate">
+								{{ conv.partner.get_full_name|default:conv.partner.username }}
+							</span>
+							<span class="text-muted-sage fs-9 flex-shrink-0 ms-2">
+								{{ conv.last_inquiry.timestamp|date:"H:i" }}
 							</span>
 						</div>
-					</a>
-					{% empty %}
-					<div class="p-4 text-muted-sage fs-12">
-						No campus inquiries yet. Contact a seller from any textbook listing to start chatting.
+
+						<span class="fs-11 text-truncate text-muted-sage">
+							{% if conv.last_inquiry.sender == user %}You: {% endif %}{% if conv.last_inquiry.content_type == "IMAGE" %}📷 Image{% else %}{{ conv.last_inquiry.content|truncatechars:42 }}{% endif %}
+						</span>
 					</div>
-					{% endfor %}
-				</div>
-			</div>
-
-			<!-- Sidebar Footer Note -->
-			<div class="p-4 border-top border-sage d-flex flex-column gap-2">
-				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-				</svg>
-				<p class="text-muted-sage fs-11 m-0 lh-base">
-				A student-only space. Keep conversations respectful and personal details private.
-				</p>
-			</div>
-		</aside>
-
-		<!-- MIDDLE COLUMN: Active Inquiry Thread -->
-		<main class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
-			{% if active_partner %}
-
-			<!-- Chat Header -->
-			<div class="px-4 border-bottom border-sage d-flex align-items-center gap-3 flex-shrink-0 chat-thread-header">
-				{% if active_partner.profile.avatar %}
-				<img src="{{ active_partner.profile.avatar.url }}" alt="{{ active_partner.username }}" class="rounded-circle flex-shrink-0 avatar-circle-lg">
-				{% else %}
-				<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-15 avatar-circle-lg">
-					{{ active_partner.first_name|default:active_partner.username|slice:":1"|upper }}
-				</div>
-				{% endif %}
-
-				<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
-					<h3 class="text-dark-green fw-semibold fs-15 m-0 text-truncate">
-						{{ active_partner.get_full_name|default:active_partner.username }}
-					</h3>
-					<span class="text-forest fs-11">
-						✓ Verified {{ book.location|default:"UKM" }} student · Usually replies within an hour
-					</span>
-				</div>
-			</div>
-
-			<!-- Optional Book Context Strip -->
-			{% if book %}
-			<div class="px-4 d-flex align-items-center gap-3 flex-shrink-0 chat-book-strip">
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
-					<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-					<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-				</svg>
-				<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
-					<span class="text-dark-green fw-semibold fs-12 text-truncate">{{ book.title }}</span>
-					<span class="text-muted-sage fs-11 text-truncate">
-						RM {{ book.price }} · {{ book.category }} · {{ book.get_condition_display }}
-					</span>
-				</div>
-			</div>
-			{% endif %}
-
-			<!-- Scrollable Inquiries Area -->
-			<div id="chat-inquiries-box" class="px-4 py-3 d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="min-height: 0; overflow-y: auto;">
-				{% for inquiry in inquiries %}
-
-				{% ifchanged inquiry.timestamp.date %}
-				<div class="text-center text-muted-sage fs-10 text-uppercase my-2">
-					{{ inquiry.timestamp|date:"l, j F" }}
-				</div>
-				{% endifchanged %}
-
-				{% if inquiry.sender == request.user %}
-				<!-- Sent Inquiry (Right) -->
-				<div class="d-flex flex-column align-items-end gap-1">
-					<div class="px-3 py-2 fs-13 msg-bubble msg-bubble-sent">
-						{{ inquiry.content|linebreaksbr }}
-					</div>
-					<span class="text-muted-sage fs-10">{{ inquiry.timestamp|date:"H:i" }} · Sent ✓✓</span>
-				</div>
-				{% else %}
-				<!-- Received Inquiry (Left) -->
-				<div class="d-flex flex-column align-items-start gap-1">
-					<div class="px-3 py-2 fs-13 msg-bubble msg-bubble-received">
-						{{ inquiry.content|linebreaksbr }}
-					</div>
-					<span class="text-muted-sage fs-10">{{ inquiry.timestamp|date:"H:i" }}</span>
-				</div>
-				{% endif %}
-
+				</a>
 				{% empty %}
-				<div class="m-auto text-center text-muted-sage fs-13">
-					No inquiries yet. Say hello to {{ active_partner.get_full_name|default:active_partner.username }}!
+				<div class="p-4 text-muted-sage fs-12">
+					No campus inquiries yet. Contact a seller from any textbook listing to start chatting.
 				</div>
 				{% endfor %}
 			</div>
+		</div>
 
-			<!-- Inquiry Input Form -->
-			<form method="POST" action="" class="px-4 py-3 border-top border-sage d-flex flex-column gap-2 flex-shrink-0 m-0">
-				{% csrf_token %}
-				<input type="hidden" name="receiver_id" value="{{ active_partner.id }}">
+		<!-- Sidebar Footer Note -->
+		<div class="p-4 border-top border-sage d-flex flex-column gap-2">
+			<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+			</svg>
+			<p class="text-muted-sage fs-11 m-0 lh-base">
+			A student-only space. Keep conversations respectful and personal details private.
+			</p>
+		</div>
+	</aside>
 
-				<div class="d-flex align-items-center gap-2">
-					<input type="text" name="content" maxlength="5000" required autocomplete="off" placeholder="Write an inquiry…" class="form-control px-3 fs-12 chat-input">
+	<!-- RIGHT COLUMN: Active Inquiry Thread -->
+	<main class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
 
-					<button type="submit" aria-label="Send inquiry" class="btn border-0 d-flex align-items-center justify-content-center flex-shrink-0 p-0 btn-send">
+	<!-- Active Thread Window -->
+	<div id="chat-thread-active" class="{% if receiver %}d-flex{% else %}d-none{% endif %} flex-column flex-grow-1 overflow-hidden position-relative" style="min-height: 0;">
+
+		<!-- Drag-and-Drop Overlay -->
+		<div id="chat-drop-overlay" class="chat-drop-overlay" aria-hidden="true">
+			<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+				<polyline points="17 8 12 3 7 8"></polyline>
+				<line x1="12" y1="3" x2="12" y2="15"></line>
+			</svg>
+			<span class="fw-semibold fs-14">Drop image to attach</span>
+			<span class="text-muted-sage fs-11">JPG or PNG · Up to 5 MB</span>
+		</div>
+
+		<!-- Chat Header -->
+		<div class="px-4 border-bottom border-sage d-flex align-items-center gap-3 flex-shrink-0 chat-thread-header">
+			<div id="chat-header-avatar" class="flex-shrink-0">
+				{% if receiver %}
+				{% if receiver.profile.avatar %}
+				<img src="{{ receiver.profile.avatar.url }}" alt="{{ receiver.username }}" class="rounded-circle flex-shrink-0 avatar-circle-lg">
+				{% else %}
+				<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-15 avatar-circle-lg">
+					{{ receiver.first_name|default:receiver.username|slice:":1"|upper }}
+				</div>
+				{% endif %}
+				{% endif %}
+			</div>
+
+			<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+				<h3 id="chat-header-name" class="text-dark-green fw-semibold fs-15 m-0 text-truncate">
+					{% if receiver %}{{ receiver.get_full_name|default:receiver.username }}{% endif %}
+				</h3>
+				<span class="text-forest fs-11">
+					✓ Verified {% if book %}{{ book.location|default:"UKM" }}{% else %}UKM{% endif %} student · Usually replies within an hour
+				</span>
+			</div>
+		</div>
+
+		<!-- Optional Book Context Strip (only shown for the initial receiver's book) -->
+		{% if book %}
+		<div id="chat-book-strip" class="px-4 d-flex align-items-center gap-3 flex-shrink-0 chat-book-strip">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0">
+				<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+				<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+			</svg>
+			<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
+				<span class="text-dark-green fw-semibold fs-12 text-truncate">{{ book.title }}</span>
+				<span class="text-muted-sage fs-11 text-truncate">
+					RM {{ book.price }} · {{ book.category }} · {{ book.get_condition_display }}
+				</span>
+			</div>
+		</div>
+		{% endif %}
+
+		<!-- Scrollable Inquiries Area (populated via AJAX) -->
+		<div id="chat-inquiries-box" class="px-4 py-3 d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="min-height: 0; overflow-y: auto;">
+			{% if receiver %}
+			<div class="m-auto text-center text-muted-sage fs-13">
+				Loading inquiries with {{ receiver.get_full_name|default:receiver.username }}…
+			</div>
+			{% endif %}
+		</div>
+
+		<!-- Inline Error Banner -->
+		<div id="chat-error-banner" class="d-none px-4 py-1 text-danger fs-11 border-top border-sage"></div>
+
+		<!-- Inquiry Input Form (AJAX POST) -->
+		<form id="chat-inquiry-form" method="POST" action="{% url 'chats:inquiries' %}" enctype="multipart/form-data" class="px-4 py-3 border-top border-sage d-flex flex-column gap-2 flex-shrink-0 m-0">
+			{% csrf_token %}
+			<input type="hidden" id="chat-receiver-id" name="receiverId" value="{% if receiver %}{{ receiver.id }}{% endif %}">
+
+			<!-- Image Preview Bar (shown once an image is selected) -->
+			<div id="chat-image-preview" class="d-none align-items-center gap-3 chat-image-preview">
+				<div class="chat-preview-thumb-wrap">
+					<img id="chat-preview-img" src="" alt="Selected image preview" class="chat-preview-thumb">
+					<button type="button" id="chat-preview-remove" class="chat-preview-remove" aria-label="Remove image">&times;</button>
+				</div>
+				<div class="d-flex flex-column overflow-hidden">
+					<span id="chat-preview-name" class="text-dark-green fw-semibold fs-12 text-truncate"></span>
+					<span id="chat-preview-meta" class="text-muted-sage fs-10"></span>
+				</div>
+			</div>
+
+			<div class="d-flex align-items-center gap-2">
+				<!-- Image Upload Icon + Hover "Upload image" Option -->
+				<div class="chat-upload-wrapper">
+					<div class="chat-upload-menu">
+						<label for="chat-image-input" class="chat-upload-option">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+								<polyline points="17 8 12 3 7 8"></polyline>
+								<line x1="12" y1="3" x2="12" y2="15"></line>
+							</svg>
+							<span>Upload image</span>
+						</label>
+					</div>
+
+					<label for="chat-image-input" id="chat-upload-btn" class="chat-upload-btn" tabindex="0" aria-label="Upload image">
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+							<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+							<circle cx="8.5" cy="8.5" r="1.5"></circle>
+							<polyline points="21 15 16 10 5 21"></polyline>
+						</svg>
+					</label>
+
+					<input
+							type="file"
+							id="chat-image-input"
+							name="image"
+							accept="image/jpeg,image/png"
+							hidden
+							>
+				</div>
+
+					<input type="text" id="chat-content-input" name="content" maxlength="5000" autocomplete="off" placeholder="Write an inquiry…" class="form-control px-3 fs-12 chat-input">
+
+					<button type="submit" id="chat-send-btn" aria-label="Send inquiry" class="btn border-0 d-flex align-items-center justify-content-center flex-shrink-0 p-0 btn-send">
 						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 							<line x1="22" y1="2" x2="11" y2="13"></line>
 							<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
 						</svg>
 					</button>
-				</div>
-
-				<span class="text-muted-sage fs-10">
-					Arrange your exchange directly. Never share passwords or verification codes.
-				</span>
-			</form>
-
-			{% else %}
-			<!-- Empty State when no conversation is selected -->
-			<div class="d-flex flex-column justify-content-center align-items-center text-center flex-grow-1 p-4 gap-2">
-				<h3 class="text-dark-green font-lora fs-5 m-0">Select a conversation</h3>
-				<p class="text-muted-sage fs-13 m-0" style="max-width: 320px;">
-				Choose a student from the left sidebar to read your inquiries or arrange a campus textbook handover.
-				</p>
-			</div>
-			{% endif %}
-		</main>
-
-		<!-- RIGHT COLUMN: Book & Safety Sidebar -->
-		<aside class="p-4 border-start border-sage d-none d-xl-flex flex-column gap-4 flex-shrink-0 chat-sidebar-right">
-			{% if book %}
-			<span class="text-muted-sage fw-semibold text-uppercase sidebar-kicker">YOU’RE INQUIRING ABOUT</span>
-
-			<!-- Book Cover Card -->
-			<div class="d-flex flex-column justify-content-center align-items-center book-preview-stage">
-				<div class="position-relative overflow-hidden d-flex flex-column book-mockup">
-					<div class="d-flex flex-column gap-1 book-mockup-top">
-						<span class="fw-medium text-uppercase book-mockup-edition">{{ book.get_language_display }}</span>
-						<span class="text-white font-lora book-mockup-title">{{ book.title }}</span>
-						<span class="book-mockup-author">{{ book.author }}</span>
-					</div>
-					{% with cover=book.images.first %}
-					{% if cover and cover.image %}
-					<img src="{{ cover.image.url }}" alt="{{ book.title }}" class="w-100 flex-grow-1 object-fit-cover">
-					{% endif %}
-					{% endwith %}
-					<div class="position-absolute top-0 start-0 h-100 book-spine-shadow"></div>
-				</div>
 			</div>
 
-			<!-- Book Details -->
-			<div class="d-flex flex-column align-items-start gap-2">
-				<h4 class="text-dark-green fs-6 fw-semibold m-0 lh-sm">{{ book.title }}</h4>
-				<p class="text-muted-sage fs-12 m-0">{{ book.author }} · {{ book.category }}</p>
-				<div class="text-forest fw-semibold fs-25 my-1">RM {{ book.price }}</div>
-				<span class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
-					{% if book.is_available %}Available{% else %}Unavailable{% endif %} · {{ book.get_condition_display }}
-				</span>
-			</div>
-
-			<!-- View Book Link (update URL name to match your books app) -->
-			<a href="{% url 'books:detail' book.id %}" class="btn d-flex justify-content-center align-items-center gap-2 fw-semibold fs-13 text-decoration-none btn-book-details">
-				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-					<polyline points="15 3 21 3 21 9"></polyline>
-					<line x1="10" y1="14" x2="21" y2="3"></line>
-				</svg>
-				<span>View book details</span>
-			</a>
-
-			<hr class="border-sage my-0 w-100 opacity-100">
-			{% endif %}
-
-			<!-- Campus Safety Card (Always Visible) -->
-			<div class="d-flex flex-column align-items-start gap-2">
-				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#245C45" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-					<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-					<polyline points="9 22 9 12 15 12 15 22"></polyline>
-				</svg>
-				<h5 class="text-forest fw-semibold fs-13 m-0">Keep it on campus</h5>
-				<p class="text-muted-sage fs-12 m-0 lh-base">
-				Meet in a public place and check the book before exchanging. BukuSemula doesn’t process payments or manage purchases.
-				</p>
-			</div>
-		</aside>
-
+			<span class="text-muted-sage fs-10">
+				Arrange your exchange directly. JPG or PNG up to 5 MB. Never share passwords or verification codes.
+			</span>
+		</form>
 	</div>
+
+	<!-- Empty State when no conversation/receiver is selected -->
+	<div id="chat-empty-state" class="{% if receiver %}d-none{% else %}d-flex{% endif %} flex-column justify-content-center align-items-center text-center flex-grow-1 p-4 gap-2">
+		<h3 class="text-dark-green font-lora fs-5 m-0">Select a conversation</h3>
+		<p class="text-muted-sage fs-13 m-0" style="max-width: 320px;">
+		Choose a student from the left sidebar to read your inquiries or arrange a campus textbook handover.
+		</p>
+	</div>
+
+	</main>
 </div>
+{% endwith %}
+{% endblock %}
 
+{% block extra_js %}
 <script>
-	// Scroll chat to newest inquiry on load
-	const inquiryBox = document.getElementById('chat-inquiries-box');
-	if (inquiryBox) {
-		inquiryBox.scrollTop = inquiryBox.scrollHeight;
-	}
+	(function () {
+		const chatApp = document.getElementById("chat-app");
+		if (!chatApp) return;
 
-	// Filter conversations sidebar by partner name
-	const searchInput = document.getElementById('conversation-search');
-	if (searchInput) {
-		searchInput.addEventListener('input', function () {
-			const term = this.value.toLowerCase();
-			document.querySelectorAll('.conversation-item').forEach(item => {
-				const name = item.querySelector('.partner-name').textContent.toLowerCase();
-				item.classList.toggle('d-none', !name.includes(term));
-				item.classList.toggle('d-flex', name.includes(term));
+		const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+		const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
+
+		const allInquiriesUrl = chatApp.dataset.inquiriesUrl;
+		const mediaUrl = chatApp.dataset.mediaUrl || "/media/";
+		const currentUserId = chatApp.dataset.currentUserId ? Number(chatApp.dataset.currentUserId) : null;
+		const initialReceiverId = chatApp.dataset.receiverId ? Number(chatApp.dataset.receiverId) : null;
+
+		const conversationCountEl = document.getElementById("conversation-count");
+		const conversationListEl = document.getElementById("conversation-list");
+		const searchInput = document.getElementById("conversation-search");
+		const threadActiveEl = document.getElementById("chat-thread-active");
+		const emptyStateEl = document.getElementById("chat-empty-state");
+		const headerAvatarEl = document.getElementById("chat-header-avatar");
+		const headerNameEl = document.getElementById("chat-header-name");
+		const bookStripEl = document.getElementById("chat-book-strip");
+		const inquiryBoxEl = document.getElementById("chat-inquiries-box");
+		const errorBannerEl = document.getElementById("chat-error-banner");
+		const inquiryForm = document.getElementById("chat-inquiry-form");
+		const receiverInput = document.getElementById("chat-receiver-id");
+		const contentInput = document.getElementById("chat-content-input");
+		const sendBtn = document.getElementById("chat-send-btn");
+
+		// Image upload elements
+		const uploadBtnEl = document.getElementById("chat-upload-btn");
+		const imageInputEl = document.getElementById("chat-image-input");
+		const previewBarEl = document.getElementById("chat-image-preview");
+		const previewImgEl = document.getElementById("chat-preview-img");
+		const previewNameEl = document.getElementById("chat-preview-name");
+		const previewMetaEl = document.getElementById("chat-preview-meta");
+		const previewRemoveBtn = document.getElementById("chat-preview-remove");
+
+		// In-memory state
+		let allInquiries = [];
+		let activeReceiverId = initialReceiverId;
+		let editingInquiryId = null;
+		let selectedImageFile = null;
+		let previewObjectUrl = null;
+		const partnersMap = new Map();
+
+		// Seed partner metadata from Django-rendered conversation items
+		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+			const id = Number(item.dataset.partnerId);
+			if (!id) return;
+			partnersMap.set(id, {
+				id,
+				name: item.dataset.partnerName || `User #${id}`,
+				initial: item.dataset.partnerInitial || "?",
+				avatar: item.dataset.partnerAvatar || "",
 			});
 		});
-	}
+
+		// Seed receiver metadata if passed in Django context
+		if (initialReceiverId) {
+			partnersMap.set(initialReceiverId, {
+				id: initialReceiverId,
+				name: chatApp.dataset.receiverName || `User #${initialReceiverId}`,
+				initial: chatApp.dataset.receiverInitial || "?",
+				avatar: chatApp.dataset.receiverAvatar || "",
+			});
+		}
+
+		bindSidebarClicks();
+
+		// Keyboard activation for the upload icon label
+		if (uploadBtnEl) {
+			uploadBtnEl.addEventListener("keydown", (e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					imageInputEl.click();
+				}
+			});
+		}
+
+		// File picker selection & preview
+		if (imageInputEl) {
+			imageInputEl.addEventListener("change", () => {
+				const file = imageInputEl.files && imageInputEl.files[0];
+				if (!file) return;
+
+				clearError();
+
+				if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+					showError("Only JPG and PNG images are allowed.");
+					imageInputEl.value = "";
+					return;
+				}
+				if (file.size > MAX_IMAGE_BYTES) {
+					showError("Image must be 5 MB or smaller.");
+					imageInputEl.value = "";
+					return;
+				}
+
+				setImagePreview(file);
+			});
+		}
+
+		if (previewRemoveBtn) {
+			previewRemoveBtn.addEventListener("click", () => {
+				clearImagePreview();
+				clearError();
+			});
+		}
+
+		// Search conversations by partner name
+		if (searchInput) {
+			searchInput.addEventListener("input", () => {
+				applySearchFilter();
+			});
+		}
+
+		// POST: Send image and/or text inquiry
+		inquiryForm.addEventListener("submit", async (e) => {
+			e.preventDefault();
+			clearError();
+
+			const content = contentInput.value.trim();
+			const receiverId = Number(receiverInput.value || activeReceiverId);
+
+			if (!currentUserId || !receiverId) return;
+			if (!selectedImageFile && !content) {
+				contentInput.focus();
+				return;
+			}
+
+			sendBtn.disabled = true;
+			try {
+				if (selectedImageFile) {
+					await addImageInquiry(allInquiriesUrl, {
+						senderId: currentUserId,
+						receiverId: receiverId,
+						imageFile: selectedImageFile,
+					});
+					clearImagePreview();
+				}
+
+				// If text was also entered alongside an image, send it as a TEXT inquiry
+				// so the IMAGE inquiry's content stays strictly the image file path
+				if (content) {
+					await addInquiry(allInquiriesUrl, {
+						senderId: currentUserId,
+						receiverId: receiverId,
+						content: content,
+						content_type: "TEXT",
+					});
+					contentInput.value = "";
+				}
+
+				await fetchAndRenderInquiries({ scrollToBottom: true });
+			} catch (err) {
+				console.error("Failed to send inquiry:", err);
+				showError(err.message || "Could not send your inquiry. Please try again.");
+			} finally {
+				sendBtn.disabled = false;
+				contentInput.focus();
+			}
+		});
+
+		// Initialize UI immediately if receiver was passed in context, then load via AJAX
+		if (activeReceiverId) {
+			openConversation(activeReceiverId, { scrollToBottom: false, renderMessages: false });
+		}
+		if (currentUserId) {
+			fetchAndRenderInquiries({ scrollToBottom: true });
+		}
+
+		// ---------- Image preview helpers ----------
+
+		function formatFileSize(bytes) {
+			if (bytes < 1024) return `${bytes} B`;
+			if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+			return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+		}
+
+		function setImagePreview(file) {
+			if (previewObjectUrl) {
+				URL.revokeObjectURL(previewObjectUrl);
+			}
+			selectedImageFile = file;
+			previewObjectUrl = URL.createObjectURL(file);
+
+			previewImgEl.src = previewObjectUrl;
+			previewNameEl.textContent = file.name;
+			previewMetaEl.textContent = `Ready to send · ${formatFileSize(file.size)}`;
+			previewBarEl.classList.remove("d-none");
+			previewBarEl.classList.add("d-flex");
+		}
+
+		function clearImagePreview() {
+			if (previewObjectUrl) {
+				URL.revokeObjectURL(previewObjectUrl);
+				previewObjectUrl = null;
+			}
+			selectedImageFile = null;
+			if (imageInputEl) imageInputEl.value = "";
+			if (previewImgEl) previewImgEl.src = "";
+			if (previewNameEl) previewNameEl.textContent = "";
+			if (previewMetaEl) previewMetaEl.textContent = "";
+			if (previewBarEl) {
+				previewBarEl.classList.remove("d-flex");
+				previewBarEl.classList.add("d-none");
+			}
+		}
+
+		function resolveImageUrl(path) {
+			if (!path) return "";
+			const trimmed = String(path).trim();
+			if (/^(https?:\/\/|\/|data:|blob:)/i.test(trimmed)) return trimmed;
+			const base = mediaUrl.endsWith("/") ? mediaUrl : `${mediaUrl}/`;
+			return `${base}${trimmed.replace(/^\/+/, "")}`;
+		}
+
+		// ---------- CSRF & HTTP helpers ----------
+
+		function getCookie(name) {
+			let cookieValue = null;
+			if (document.cookie && document.cookie !== "") {
+				const cookies = document.cookie.split(";");
+				for (let i = 0; i < cookies.length; i++) {
+					const cookie = cookies[i].trim();
+					if (cookie.substring(0, name.length + 1) === (name + "=")) {
+						cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+						break;
+					}
+				}
+			}
+			return cookieValue;
+		}
+
+		function getCsrfToken() {
+			return (
+				getCookie("csrftoken") ||
+				inquiryForm.querySelector("[name=csrfmiddlewaretoken]")?.value ||
+				""
+			);
+		}
+
+		async function getAllInquiries(url) {
+			const response = await fetch(url, {
+				method: "GET",
+				credentials: "same-origin",
+				headers: {
+					"X-Requested-With": "XMLHttpRequest",
+				},
+			});
+			if (!response.ok) throw new Error(`GET failed: ${response.status}`);
+			return response.json();
+		}
+
+		async function addInquiry(url, payload) {
+			const response = await fetch(url, {
+				method: "POST",
+				credentials: "same-origin",
+				headers: {
+					"Content-Type": "application/json",
+					"X-Requested-With": "XMLHttpRequest",
+					"X-CSRFToken": getCsrfToken(),
+				},
+				body: JSON.stringify({ payload }),
+			});
+			if (!response.ok) throw new Error(`POST failed: ${response.status}`);
+			return response.json();
+		}
+
+		async function addImageInquiry(url, { senderId, receiverId, imageFile }) {
+			const formData = new FormData();
+			formData.append("senderId", String(senderId));
+			formData.append("receiverId", String(receiverId));
+			formData.append("content_type", "IMAGE");
+			formData.append("image", imageFile);
+
+			// Do NOT set Content-Type header manually; browser adds multipart boundary
+			const response = await fetch(url, {
+				method: "POST",
+				credentials: "same-origin",
+				headers: {
+					"X-Requested-With": "XMLHttpRequest",
+					"X-CSRFToken": getCsrfToken(),
+				},
+				body: formData,
+			});
+
+			const data = await response.json().catch(() => ({}));
+			if (!response.ok) {
+				throw new Error(data.error || `Image upload failed (${response.status})`);
+			}
+			return data;
+		}
+
+		async function updateInquiry(inquiryId, payload) {
+			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+			const response = await fetch(url, {
+				method: "PUT",
+				credentials: "same-origin",
+				headers: {
+					"Content-Type": "application/json",
+					"X-Requested-With": "XMLHttpRequest",
+					"X-CSRFToken": getCsrfToken(),
+				},
+				body: JSON.stringify({ payload }),
+			});
+			if (!response.ok) throw new Error(`PUT failed: ${response.status}`);
+			return response.json();
+		}
+
+		async function deleteInquiry(inquiryId) {
+			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
+			const response = await fetch(url, {
+				method: "DELETE",
+				credentials: "same-origin",
+				headers: {
+					"X-Requested-With": "XMLHttpRequest",
+					"X-CSRFToken": getCsrfToken(),
+				},
+			});
+			if (!response.ok) throw new Error(`DELETE failed: ${response.status}`);
+			return response.json();
+		}
+
+		// ---------- Data normalization ----------
+
+		function extractUserId(field) {
+			if (field && typeof field === "object") return Number(field.id);
+			return field !== undefined && field !== null ? Number(field) : null;
+		}
+
+		function normalizeInquiry(raw) {
+			const senderId = extractUserId(raw.senderId ?? raw.sender_id ?? raw.sender);
+			const receiverId = extractUserId(raw.receiverId ?? raw.receiver_id ?? raw.receiver);
+
+			cachePartnerMeta(
+				senderId,
+				raw.senderName ?? raw.sender_name ?? (typeof raw.sender === "object" ? (raw.sender.full_name || raw.sender.username) : null),
+				raw.senderAvatar ?? raw.sender_avatar ?? (typeof raw.sender === "object" ? raw.sender.avatar : null)
+			);
+			cachePartnerMeta(
+				receiverId,
+				raw.receiverName ?? raw.receiver_name ?? (typeof raw.receiver === "object" ? (raw.receiver.full_name || raw.receiver.username) : null),
+				raw.receiverAvatar ?? raw.receiver_avatar ?? (typeof raw.receiver === "object" ? raw.receiver.avatar : null)
+			);
+
+			return {
+				id: raw.id,
+				senderId,
+				receiverId,
+				content: raw.content ?? "",
+				contentType: raw.content_type ?? raw.contentType ?? "TEXT",
+				timestamp: raw.timestamp ?? "",
+			};
+		}
+
+		function cachePartnerMeta(id, name, avatar) {
+			if (!id || id === currentUserId) return;
+			const existing = partnersMap.get(id) || {
+				id,
+				name: `User #${id}`,
+				initial: "?",
+				avatar: "",
+			};
+			if (name) {
+				existing.name = name;
+				existing.initial = name.trim().charAt(0).toUpperCase() || "?";
+			}
+			if (avatar) {
+				existing.avatar = avatar;
+			}
+			partnersMap.set(id, existing);
+		}
+
+		function getPartnerInfo(partnerId) {
+			return partnersMap.get(partnerId) || {
+				id: partnerId,
+				name: `User #${partnerId}`,
+				initial: "U",
+				avatar: "",
+			};
+		}
+
+		function parseDate(iso) {
+			const d = new Date(iso);
+			return Number.isNaN(d.getTime()) ? null : d;
+		}
+
+		function formatTime(iso) {
+			const d = parseDate(iso);
+			if (!d) return "";
+			return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+		}
+
+		function formatDateHeader(iso) {
+			const d = parseDate(iso);
+			if (!d) return "";
+			return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+		}
+
+		function getDateKey(iso) {
+			const d = parseDate(iso);
+			if (!d) return iso || "unknown";
+			return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+		}
+
+		function truncateText(text, maxLen) {
+			if (!text) return "";
+			return text.length > maxLen ? `${text.slice(0, maxLen - 1)}…` : text;
+		}
+
+		// ---------- Rendering ----------
+
+		async function fetchAndRenderInquiries({ scrollToBottom = false } = {}) {
+			try {
+				clearError();
+				const data = await getAllInquiries(allInquiriesUrl);
+				const list = Array.isArray(data) ? data : (data.context || []);
+				allInquiries = list
+					.map(normalizeInquiry)
+					.filter((inq) => inq.senderId === currentUserId || inq.receiverId === currentUserId);
+
+				renderSidebar();
+				if (activeReceiverId) {
+					renderActiveThread(activeReceiverId, { scrollToBottom });
+				}
+			} catch (err) {
+				console.error("Failed to load inquiries:", err);
+				showError("Unable to load inquiries right now.");
+			}
+		}
+
+		function buildAvatarElement(partner, sizeClass, fontClass) {
+			if (partner.avatar) {
+				const img = document.createElement("img");
+				img.src = partner.avatar;
+				img.alt = partner.name;
+				img.className = `rounded-circle flex-shrink-0 ${sizeClass}`;
+				return img;
+			}
+			const div = document.createElement("div");
+			div.className = `rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 ${fontClass} ${sizeClass}`;
+			div.textContent = partner.initial || partner.name.charAt(0).toUpperCase() || "?";
+			return div;
+		}
+
+		function appendTextWithLineBreaks(el, text) {
+			const lines = String(text).split(/\r?\n/);
+			lines.forEach((line, idx) => {
+				if (idx > 0) el.appendChild(document.createElement("br"));
+				el.appendChild(document.createTextNode(line));
+			});
+		}
+
+		function buildConversations() {
+			const grouped = new Map();
+			allInquiries.forEach((inq) => {
+				const partnerId = inq.senderId === currentUserId ? inq.receiverId : inq.senderId;
+				if (!partnerId) return;
+				const prev = grouped.get(partnerId);
+				const inqTime = parseDate(inq.timestamp)?.getTime() ?? 0;
+				const prevTime = prev ? (parseDate(prev.lastInquiry.timestamp)?.getTime() ?? 0) : -1;
+				if (!prev || inqTime >= prevTime) {
+					grouped.set(partnerId, {
+						partner: getPartnerInfo(partnerId),
+						lastInquiry: inq,
+						sortTime: inqTime,
+					});
+				}
+			});
+			return Array.from(grouped.values()).sort((a, b) => b.sortTime - a.sortTime);
+		}
+
+		function renderSidebar() {
+			const conversations = buildConversations();
+			conversationCountEl.textContent = `${conversations.length} chat${conversations.length === 1 ? "" : "s"}`;
+			conversationListEl.innerHTML = "";
+
+			if (conversations.length === 0) {
+				const empty = document.createElement("div");
+				empty.className = "p-4 text-muted-sage fs-12";
+				empty.textContent = "No campus inquiries yet. Contact a seller from any textbook listing to start chatting.";
+				conversationListEl.appendChild(empty);
+				return;
+			}
+
+			conversations.forEach(({ partner, lastInquiry }) => {
+				const link = document.createElement("a");
+				link.href = `?user=${partner.id}`;
+				link.dataset.partnerId = String(partner.id);
+				link.className = `text-decoration-none d-flex align-items-start gap-3 conversation-item${activeReceiverId === partner.id ? " active" : ""}`;
+
+				link.appendChild(buildAvatarElement(partner, "avatar-circle", "fs-13"));
+
+				const body = document.createElement("div");
+				body.className = "d-flex flex-column gap-1 flex-grow-1 overflow-hidden";
+
+				const topRow = document.createElement("div");
+				topRow.className = "d-flex justify-content-between align-items-start";
+
+				const nameSpan = document.createElement("span");
+				nameSpan.className = "partner-name text-dark-green fw-semibold fs-12 text-truncate";
+				nameSpan.textContent = partner.name;
+
+				const timeSpan = document.createElement("span");
+				timeSpan.className = "text-muted-sage fs-9 flex-shrink-0 ms-2";
+				timeSpan.textContent = formatTime(lastInquiry.timestamp);
+
+				topRow.appendChild(nameSpan);
+				topRow.appendChild(timeSpan);
+
+				const previewSpan = document.createElement("span");
+				previewSpan.className = "fs-11 text-truncate text-muted-sage";
+				const prefix = lastInquiry.senderId === currentUserId ? "You: " : "";
+				const previewText = lastInquiry.contentType === "IMAGE" ? "📷 Image" : lastInquiry.content;
+				previewSpan.textContent = truncateText(prefix + previewText, 42);
+
+				body.appendChild(topRow);
+				body.appendChild(previewSpan);
+				link.appendChild(body);
+				conversationListEl.appendChild(link);
+			});
+
+			bindSidebarClicks();
+			applySearchFilter();
+		}
+
+		function bindSidebarClicks() {
+			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+				item.addEventListener("click", (e) => {
+					e.preventDefault();
+					const partnerId = Number(item.dataset.partnerId);
+					if (!partnerId) return;
+					openConversation(partnerId, { scrollToBottom: true });
+					const nextUrl = new URL(window.location.href);
+					nextUrl.searchParams.set("user", partnerId);
+					window.history.replaceState(null, "", nextUrl);
+				});
+			});
+		}
+
+		function applySearchFilter() {
+			if (!searchInput) return;
+			const term = searchInput.value.toLowerCase();
+			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+				const nameEl = item.querySelector(".partner-name");
+				const matches = !nameEl || nameEl.textContent.toLowerCase().includes(term);
+				item.classList.toggle("d-none", !matches);
+				item.classList.toggle("d-flex", matches);
+			});
+		}
+
+		function openConversation(partnerId, { scrollToBottom = true, renderMessages = true } = {}) {
+			if (activeReceiverId !== partnerId) {
+				clearImagePreview();
+			}
+			activeReceiverId = partnerId;
+			editingInquiryId = null;
+			receiverInput.value = String(partnerId);
+
+			const partner = getPartnerInfo(partnerId);
+			headerAvatarEl.innerHTML = "";
+			headerAvatarEl.appendChild(buildAvatarElement(partner, "avatar-circle-lg", "fs-15"));
+			headerNameEl.textContent = partner.name;
+
+			if (bookStripEl) {
+				const showBook = initialReceiverId === partnerId;
+				bookStripEl.classList.toggle("d-flex", showBook);
+				bookStripEl.classList.toggle("d-none", !showBook);
+			}
+
+			emptyStateEl.classList.remove("d-flex");
+			emptyStateEl.classList.add("d-none");
+			threadActiveEl.classList.remove("d-none");
+			threadActiveEl.classList.add("d-flex");
+
+			conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
+				item.classList.toggle("active", Number(item.dataset.partnerId) === partnerId);
+			});
+
+			if (renderMessages) {
+				renderActiveThread(partnerId, { scrollToBottom });
+			}
+		}
+
+		function renderActiveThread(partnerId, { scrollToBottom = false } = {}) {
+			const partner = getPartnerInfo(partnerId);
+			const thread = allInquiries
+				.filter(
+					(inq) =>
+					(inq.senderId === currentUserId && inq.receiverId === partnerId) ||
+					(inq.senderId === partnerId && inq.receiverId === currentUserId)
+				)
+				.sort((a, b) => (parseDate(a.timestamp)?.getTime() ?? 0) - (parseDate(b.timestamp)?.getTime() ?? 0));
+
+			inquiryBoxEl.innerHTML = "";
+
+			if (thread.length === 0) {
+				const empty = document.createElement("div");
+				empty.className = "m-auto text-center text-muted-sage fs-13";
+				empty.textContent = `No inquiries yet. Say hello to ${partner.name}!`;
+				inquiryBoxEl.appendChild(empty);
+				return;
+			}
+
+			let lastDateKey = null;
+
+			thread.forEach((inq) => {
+				const dateKey = getDateKey(inq.timestamp);
+				if (dateKey !== lastDateKey) {
+					lastDateKey = dateKey;
+					const dateLabel = formatDateHeader(inq.timestamp);
+					if (dateLabel) {
+						const divider = document.createElement("div");
+						divider.className = "text-center text-muted-sage fs-10 text-uppercase my-2";
+						divider.textContent = dateLabel;
+						inquiryBoxEl.appendChild(divider);
+					}
+				}
+
+				const isSent = inq.senderId === currentUserId;
+				const isImage = inq.contentType === "IMAGE";
+				const wrapper = document.createElement("div");
+				wrapper.className = "d-flex flex-column align-items-start gap-1";
+
+				const bubble = document.createElement("div");
+				bubble.className = isImage
+					? `msg-bubble chat-image-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`
+					: `px-3 py-2 fs-13 msg-bubble ${isSent ? "msg-bubble-sent" : "msg-bubble-received"}`;
+
+				if (isImage) {
+					const imageUrl = resolveImageUrl(inq.content);
+					const imgLink = document.createElement("a");
+					imgLink.href = imageUrl;
+					imgLink.target = "_blank";
+					imgLink.rel = "noopener noreferrer";
+
+					const img = document.createElement("img");
+					img.src = imageUrl;
+					img.alt = "Inquiry image";
+					img.className = "chat-msg-image";
+					img.loading = "lazy";
+					img.addEventListener("load", () => {
+						if (scrollToBottom) {
+							inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
+						}
+					});
+					img.addEventListener("error", () => {
+						imgLink.replaceWith(document.createTextNode("Image unavailable"));
+					});
+
+					imgLink.appendChild(img);
+					bubble.appendChild(imgLink);
+				} else if (isSent && editingInquiryId === inq.id) {
+					bubble.appendChild(buildInlineEditForm(inq));
+				} else {
+					if (inq.contentType && inq.contentType !== "TEXT") {
+						const typeBadge = document.createElement("span");
+						typeBadge.className = "badge bg-sage-tint text-forest fs-9 me-2";
+						typeBadge.textContent = inq.contentType;
+						bubble.appendChild(typeBadge);
+					}
+					appendTextWithLineBreaks(bubble, inq.content);
+				}
+
+				wrapper.appendChild(bubble);
+
+				// Meta row (timestamp + Edit/Delete controls)
+				const meta = document.createElement("div");
+				meta.className = "d-flex align-items-center gap-2";
+
+				const metaText = document.createElement("span");
+				metaText.className = "text-muted-sage fs-10";
+				metaText.textContent = isSent
+					? `${formatTime(inq.timestamp)} · Sent ✓✓`
+					: formatTime(inq.timestamp);
+				meta.appendChild(metaText);
+
+				if (isSent && editingInquiryId !== inq.id) {
+					// Only allow inline text editing on non-IMAGE inquiries
+					if (!isImage) {
+						const editBtn = document.createElement("button");
+						editBtn.type = "button";
+						editBtn.className = "btn btn-link p-0 text-muted-sage fs-10 text-decoration-none";
+						editBtn.textContent = "Edit";
+						editBtn.addEventListener("click", () => {
+							editingInquiryId = inq.id;
+							renderActiveThread(partnerId, { scrollToBottom: false });
+						});
+						meta.appendChild(editBtn);
+					}
+
+					const deleteBtn = document.createElement("button");
+					deleteBtn.type = "button";
+					deleteBtn.className = "btn btn-link p-0 text-danger fs-10 text-decoration-none";
+					deleteBtn.textContent = "Delete";
+					deleteBtn.addEventListener("click", async () => {
+						if (!window.confirm("Delete this inquiry?")) return;
+						try {
+							clearError();
+							await deleteInquiry(inq.id);
+							await fetchAndRenderInquiries({ scrollToBottom: false });
+						} catch (err) {
+							console.error("Failed to delete inquiry:", err);
+							showError("Could not delete this inquiry.");
+						}
+					});
+					meta.appendChild(deleteBtn);
+				}
+
+				wrapper.appendChild(meta);
+				inquiryBoxEl.appendChild(wrapper);
+			});
+
+			if (scrollToBottom) {
+				inquiryBoxEl.scrollTop = inquiryBoxEl.scrollHeight;
+			}
+		}
+
+		function buildInlineEditForm(inq) {
+			const form = document.createElement("form");
+			form.className = "d-flex align-items-center gap-2";
+
+			const input = document.createElement("input");
+			input.type = "text";
+			input.className = "form-control form-control-sm fs-12";
+			input.maxLength = 5000;
+			input.required = true;
+			input.value = inq.content;
+
+			const saveBtn = document.createElement("button");
+			saveBtn.type = "submit";
+			saveBtn.className = "btn btn-sm btn-success fs-10";
+			saveBtn.textContent = "Save";
+
+			const cancelBtn = document.createElement("button");
+			cancelBtn.type = "button";
+			cancelBtn.className = "btn btn-sm btn-outline-secondary fs-10";
+			cancelBtn.textContent = "Cancel";
+			cancelBtn.addEventListener("click", () => {
+				editingInquiryId = null;
+				renderActiveThread(activeReceiverId, { scrollToBottom: false });
+			});
+
+			form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+				const updatedContent = input.value.trim();
+				if (!updatedContent) return;
+				saveBtn.disabled = true;
+				try {
+					clearError();
+					await updateInquiry(inq.id, { content: updatedContent });
+					editingInquiryId = null;
+					await fetchAndRenderInquiries({ scrollToBottom: false });
+				} catch (err) {
+					console.error("Failed to update inquiry:", err);
+					showError("Could not update this inquiry.");
+					saveBtn.disabled = false;
+				}
+			});
+
+			form.appendChild(input);
+			form.appendChild(saveBtn);
+			form.appendChild(cancelBtn);
+
+			setTimeout(() => input.focus(), 0);
+			return form;
+		}
+
+		function showError(msg) {
+			errorBannerEl.textContent = msg;
+			errorBannerEl.classList.remove("d-none");
+		}
+
+		function clearError() {
+			errorBannerEl.textContent = "";
+			errorBannerEl.classList.add("d-none");
+		}
+		// Shared validation + preview for both file picker and drag-and-drop
+		function handleSelectedImageFile(file, { fromDrop = false } = {}) {
+			if (!file) return;
+			clearError();
+
+			if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+				showError("Only JPG and PNG images are allowed.");
+				if (imageInputEl) imageInputEl.value = "";
+				return;
+			}
+			if (file.size > MAX_IMAGE_BYTES) {
+				showError("Image must be 5 MB or smaller.");
+				if (imageInputEl) imageInputEl.value = "";
+				return;
+			}
+
+			// Clear stale file-input value on drop so picking the same file later still triggers "change"
+			if (fromDrop && imageInputEl) {
+				imageInputEl.value = "";
+			}
+
+			setImagePreview(file);
+		}
+
+		// File picker selection & preview
+		if (imageInputEl) {
+			imageInputEl.addEventListener("change", () => {
+				const file = imageInputEl.files && imageInputEl.files[0];
+				handleSelectedImageFile(file);
+			});
+		}
+
+		// Drag-and-drop onto active chat pane
+		let dragDepth = 0;
+
+		function hasDraggedFiles(event) {
+			const types = event.dataTransfer ? Array.from(event.dataTransfer.types || []) : [];
+			return types.includes("Files");
+		}
+
+		function resetDragOverlay() {
+			dragDepth = 0;
+			threadActiveEl.classList.remove("is-dragover");
+		}
+
+		// Prevent browser from opening dropped files if user misses the chat pane
+		window.addEventListener("dragover", (e) => {
+			if (hasDraggedFiles(e)) e.preventDefault();
+		});
+		window.addEventListener("drop", (e) => {
+			if (hasDraggedFiles(e)) e.preventDefault();
+			resetDragOverlay();
+		});
+		window.addEventListener("dragend", resetDragOverlay);
+		window.addEventListener("blur", resetDragOverlay);
+
+		if (threadActiveEl) {
+			threadActiveEl.addEventListener("dragenter", (e) => {
+				if (!activeReceiverId || !hasDraggedFiles(e)) return;
+				e.preventDefault();
+				dragDepth += 1;
+				threadActiveEl.classList.add("is-dragover");
+			});
+
+			threadActiveEl.addEventListener("dragover", (e) => {
+				if (!activeReceiverId || !hasDraggedFiles(e)) return;
+				e.preventDefault();
+				e.dataTransfer.dropEffect = "copy";
+			});
+
+			threadActiveEl.addEventListener("dragleave", (e) => {
+				if (!hasDraggedFiles(e)) return;
+				dragDepth = Math.max(0, dragDepth - 1);
+				if (dragDepth === 0) {
+					threadActiveEl.classList.remove("is-dragover");
+				}
+			});
+
+			threadActiveEl.addEventListener("drop", (e) => {
+				if (!activeReceiverId || !hasDraggedFiles(e)) return;
+				e.preventDefault();
+				e.stopPropagation();
+				resetDragOverlay();
+
+				const files = Array.from(e.dataTransfer.files || []);
+				if (files.length === 0) return;
+
+				if (files.length > 1) {
+					showError("Please drop one image at a time.");
+					return;
+				}
+
+				handleSelectedImageFile(files[0], { fromDrop: true });
+			});
+		}
+	})();
 </script>
 {% endblock %}
