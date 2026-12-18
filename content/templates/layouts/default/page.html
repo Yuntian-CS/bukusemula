@@ -176,6 +176,11 @@
 									</a>
 
 								</li>
+								<li>
+									<button id="enable-notifications" class="btn btn-outline-secondary btn-sm">
+										<i class="bi bi-bell"></i> Enable Notifications
+									</button>
+								</li>
 
 
 								<li>
@@ -468,6 +473,112 @@
 
 									<!-- PAGE-SPECIFIC JAVASCRIPT -->
 
+
+									<script>
+										document.addEventListener("DOMContentLoaded", function () {
+
+											console.log("Notification script loaded");
+
+											// Check browser support
+											if (!("Notification" in window)) {
+												console.error("Browser does not support notifications");
+												return;
+											}
+
+											console.log("Notification permission:", Notification.permission);
+
+
+											// Enable notification button
+											const enableButton = document.getElementById(
+												"enable-notifications"
+											);
+
+											if (enableButton) {
+
+												enableButton.addEventListener("click", async function () {
+
+													const permission = await Notification.requestPermission();
+
+													console.log("Permission result:", permission);
+
+													if (permission === "granted") {
+														alert("Notifications enabled successfully!");
+													}
+
+												});
+
+											}
+
+
+											// WebSocket connection
+											const protocol = window.location.protocol === "https:"
+												? "wss://"
+												: "ws://";
+
+											const socket = new WebSocket(
+												protocol + window.location.host + "/ws/notifications/"
+											);
+
+
+											socket.onopen = function () {
+
+												console.log("Notification WebSocket connected");
+
+											};
+
+
+											socket.onmessage = function (event) {
+
+												console.log("RAW NOTIFICATION:", event.data);
+
+												const data = JSON.parse(event.data);
+
+												if (data.type === "notification") {
+
+													console.log("Notification event detected");
+
+													console.log("Current permission:", Notification.permission);
+
+													if (Notification.permission === "granted") {
+
+														const browserNotification = new Notification(
+															"BukuSemula",
+															{
+																body: data.notification.content,
+																icon: "/static/images/logo.png"
+															}
+														);
+
+														console.log("Browser notification created");
+
+													} else {
+
+														console.warn(
+															"Browser notification permission is not granted"
+														);
+
+													}
+
+												}
+
+											};
+
+
+											socket.onerror = function (error) {
+
+												console.error("Notification WebSocket error:", error);
+
+											};
+
+
+											socket.onclose = function (event) {
+
+												console.log("Notification WebSocket closed:", event.code);
+
+											};
+
+										});
+									</script>
 									{% block extra_js %}
 									{% endblock %}
 

@@ -1,3 +1,5 @@
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Q
@@ -19,6 +21,50 @@ ALLOWED_IMAGE_EXTENSIONS = {
 }
 VALID_CONTENT_TYPES = {key for key, _ in Inquiry.CONTENT_TYPE}
 
+def broadcast_inquiry(inquiry, event_type="chat.message"):
+
+    user_ids = sorted([
+        inquiry.sender_id,
+        inquiry.receiver_id
+    ])
+
+    room_group_name = f"chat_{user_ids[0]}_{user_ids[1]}"
+
+    channel_layer = get_channel_layer()
+
+    async_to_sync(channel_layer.group_send)(
+        room_group_name,
+        {
+            "type": event_type,
+            "message": _serialize_inquiry(inquiry)
+        }
+    )
+
+def create_notification(inquiry):
+
+    # Notify the receiver, not the sender
+    notification = Notification.objects.create(
+        user=inquiry.receiver,
+        content=f"New message from {inquiry.sender.username}"
+    )
+
+    # Send real-time notification through Channels
+    channel_layer = get_channel_layer()
+
+    async_to_sync(channel_layer.group_send)(
+        f"notification_{inquiry.receiver_id}",
+        {
+            "type": "send_notification",
+            "notification": {
+                "id": notification.id,
+                "content": notification.content,
+                "timestamp": notification.timestamp.isoformat(),
+            }
+        }
+    )
+
+    return notification
+
 # Create your views here.
 @login_required
 def index(request):
@@ -39,23 +85,23 @@ def index(request):
 
     # Determine active conversation (?user=<id> or default to most recent)
     partner_id = request.GET.get("user")
-    active_partner = None
+    receiver = None
     if partner_id:
-        active_partner = get_object_or_404(User, pk=partner_id)
+        receiver = get_object_or_404(User, pk=partner_id)
     elif conversations:
-        active_partner = conversations[0]["partner"]
+        receiver = conversations[0]["partner"]
 
     # Fetch thread inquiries in chronological order
     thread_inquiries = []
-    if active_partner:
+    if receiver:
         thread_inquiries = Inquiry.objects.filter(
-                Q(sender=request.user, receiver=active_partner)
-                | Q(sender=active_partner, receiver=request.user)
+                Q(sender=request.user, receiver=receiver)
+                | Q(sender=receiver, receiver=request.user)
                 ).order_by("timestamp")
 
     return render(request, "chats/index.html", {
         "conversations": conversations,
-        "active_partner": active_partner,
+        "receiver": receiver,
         "inquiries": thread_inquiries,
         })
 
@@ -73,6 +119,10 @@ def negotiate(request):
                 content=f"Hello, I'm willing to buy book {book.title}, is it still available?",
                 )
         inquiry.save()
+        
+        # Notify book owner
+        create_notification(inquiry)
+
         messages.success(request, "Successfully established connection.")
     #except IntegrityError:
     #    messages.error(request, "No ownerId or bookId attached.")
@@ -168,12 +218,20 @@ def inquiries(request):
             image_url = default_storage.url(saved_path)
 
             inquiry = Inquiry.objects.create(
-                sender=request.user,
-                receiver=receiver,
-                content=image_url,
-                content_type="IMAGE",
-            )
-            return JsonResponse(_serialize_inquiry(inquiry, status="Inquiry added!"), status=201)
+                    sender=request.user,
+                    receiver=receiver,
+                    content=image_url,
+                    content_type="IMAGE",
+                    )
+            #create notification
+            reate_notification(inquiry)
+            # Broadcast image message to both participants
+            broadcast_inquiry(inquiry)
+
+            return JsonResponse(
+                    _serialize_inquiry(inquiry, status="Inquiry added!"),
+                    status=201
+                    )
 
         # Text / JSON branch
         try:
@@ -200,11 +258,15 @@ def inquiries(request):
             return JsonResponse({"error": "Invalid content_type."}, status=400)
 
         inquiry = Inquiry.objects.create(
-            sender=request.user,  # Always trust the authenticated user, not client senderId
-            receiver=receiver,
-            content=content,
-            content_type=content_type,
-        )
+                sender=request.user,  # Always trust the authenticated user, not client senderId
+                receiver=receiver,
+                content=content,
+                content_type=content_type,
+                )
+
+        # Generate notification for receiver
+        create_notification(inquiry)
+        
         return JsonResponse(_serialize_inquiry(inquiry, status="Inquiry added!"), status=201)
 
     return JsonResponse({"error": "Invalid request method."}, status=405)
@@ -216,7 +278,11 @@ def inquiry(request, inquiryId):
     is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
     if is_ajax:
-        inquiry = get_object_or_404(Inquiry, id=inquiryId)
+        inquiry = get_object_or_404(
+                Inquiry,
+                id=inquiryId,
+                sender=request.user
+                )
         if inquiry.content_type != "TEXT":
             message.error("Only text messages can be edited.")
             return HttpResponseBadRequest('Invalid request')
@@ -225,11 +291,19 @@ def inquiry(request, inquiryId):
             updated_values = data.get('payload')
             inquiry.content = updated_values['content']
             inquiry.save()
-
+            broadcast_inquiry(inquiry, event_type="chat.update")
             return JsonResponse({'status': 'Inquiry updated!'})
 
         if request.method == 'DELETE':
+            deleted_id = inquiry.id
+
             inquiry.delete()
+
+            broadcast_inquiry_delete(
+                    deleted_id,
+                    request.user,
+                    receiver_id
+                    )
             return JsonResponse({'status': 'Inquiry deleted!'})
         return JsonResponse({'status': 'Invalid request'}, status=400)
     else:
