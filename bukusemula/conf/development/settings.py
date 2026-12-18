@@ -39,6 +39,8 @@ SITE_ID = 1
 #Application definition
 
 INSTALLED_APPS = [
+        #channels
+        "daphne",
         'django.contrib.admin',
         'django.contrib.auth',
         'django.contrib.contenttypes',
@@ -46,7 +48,7 @@ INSTALLED_APPS = [
         'django.contrib.messages',
         'django.contrib.staticfiles',
         "django.contrib.sites",
-        # Vendor apps
+        # css
         "bootstrap5",
         # Application apps
         "main",
@@ -177,4 +179,26 @@ STATICFILES_DIRS = [
 LOCALE_PATHS = [CONTENT_DIR / "locale"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# Daphne
+ASGI_APPLICATION = "bukusemula.asgi.application"
+
+# Channels
+ASGI_APPLICATION = "bukusemula.asgi.application"
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [
+                {
+                    "address": "redis://127.0.0.1:6379/0",
+                    "socket_timeout": None,
+                }
+            ],
+            "capacity": 1500,
+            "expiry": 10,
+        },
+    },
+}
 

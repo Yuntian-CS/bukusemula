@@ -240,3 +240,10 @@ def testAjax(request):
     return render(request, "chats/test.html", {
         "user": request.user,
         })
+
+
+def channel(request):
+    return render(request, "chats/channel.html")
+
+def room(request, room_name):
+    return render(request, "chats/room.html", {"room_name": room_name })
