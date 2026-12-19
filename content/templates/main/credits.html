@@ -1,0 +1,28 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+Credits | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="flex">
+	<ul>
+		<li>
+			Account system forked from <a href="https://github.com/egorsmkv/simple-django-login-and-register-dynamic-lang">egorsmkv</a>
+		</li>
+		<li>
+			<img src="{% static 'favicon.ico' %}" height="40">
+			<a href="https://www.flaticon.com/free-icons/study" title="study icons">Study icons created by riajulislam - Flaticon</a>
+		</li>
+		<li>
+			Chatgpt and Gemini are used to generate most of the CSS style and Javascripts.
+		</li>
+	</ul>
+</div>
+{% endblock %}

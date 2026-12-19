@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from main.views import manage_listings, update_listing_status, edit_listing, delete_listing, ChangeLanguageView, FAQView, AboutView, HelpView, IndexPageView, sell
+from main.views import manage_listings, update_listing_status, edit_listing, delete_listing, ChangeLanguageView, FAQView, AboutView, HelpView, CreditsView, IndexPageView, sell
 # myproject/urls.py (your main root urls.py)
 from django.urls import path, include
 from django.http import HttpResponse
@@ -17,6 +17,7 @@ urlpatterns = [
     path("faq/", FAQView.as_view(),name="faq"),
     path("about/", AboutView.as_view(),name="about"),
     path("help/", HelpView.as_view(),name="help"),
+    path("credits/", CreditsView.as_view(),name="credits"),
 
     path("accounts/", include("accounts.urls")),
     path("manage-listings/", manage_listings, name="manage-listings"),    

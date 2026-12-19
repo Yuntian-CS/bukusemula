@@ -49,6 +49,9 @@ class AboutView(TemplateView):
 class HelpView(TemplateView):
     template_name = "main/help.html"
 
+class CreditsView(TemplateView):
+    template_name = "main/credits.html"
+
 @login_required
 def manage_listings(request):
     # Base queryset for the logged-in user
