@@ -73,6 +73,7 @@ def index(request):
             ).select_related("sender", "receiver").order_by("-timestamp")
 
     seen_ids = set()
+    seen_ids.add(request.user.id)
     conversations = []
     for inquiry in user_inquiries:
         partner = inquiry.receiver if inquiry.sender == request.user else inquiry.sender

@@ -10,9 +10,37 @@
 
         {% csrf_token %}
         {% bootstrap_form form %}
-
-        <button class="btn btn-success">{% translate 'Create' %}</button>
+	<!--user agreement -->
+	<div> 
+	<input type="checkbox" id="radio-btn" name="agreement" value="HTML" required>
+	I have read and agreed to the 
+	<a class="" data-bs-toggle="collapse" href="#viewDetail" role="button" aria-expanded="false" aria-controls="collapseExample">
+		User agreement
+	</a>	
+	</div>
+	<div>
+		<span class="collapse" id="viewDetail">  
+			<hr>
+			<p>
+			Visitors to this website will be expected to follow the rules listed below. Those who do not may be temporarily or permanently banned.
+			<ul>
+				<li>
+					Product listings and comments that are intended to humiliate or intimidate other visitors to the website or members of the public at large will not be tolerated.
+				</li>
+				<li>
+					The listings of products other than books, services, and other websites is prohibited. What constitutes an violation will be determined by the moderators.
+				</li>
+				<li>
+					Listings and comments that are illegal in the Malaysia are prohibited. Since Malaysia law prohibits children under 16 years old from participating in social media without parental consent, the accounts of users who are discovered to be under 16 will be deleted.
+				</li>
+			</ul>
+			These rules may change without advanced notice.
+			</p>
+			<hr>
+		</span>
+		<div>
+			<button class="btn btn-success">{% translate 'Create' %}</button>
 
     </form>
 
-{% endblock content %}
+    {% endblock content %}

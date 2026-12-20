@@ -1,4 +1,5 @@
 import uuid
+import os, random
 
 from django.contrib.auth.models import User
 from django.db import models
@@ -9,6 +10,9 @@ forty_bit_int = 1099511627775
 
 def generate_uuid_int():
     return uuid.uuid4().int % forty_bit_int + 1
+
+def get_random_profile_icon():
+    return os.path.join("accounts", random.choice(os.listdir("/var/www/bukusemula.shop/content/media/accounts/")))
 
 class Activation(models.Model):
 
@@ -79,9 +83,9 @@ class UserDetail(models.Model):
     )
 
     picture = models.CharField(
-        max_length=20,
+        max_length=255,
         blank=True,
-        null=True
+        default = get_random_profile_icon,
     )
 
     def __str__(self):

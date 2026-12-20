@@ -5,7 +5,6 @@
 {% block extra_css %}
 <!-- Custom Chat Styles -->
 <link rel="stylesheet" href="{% static 'css/chats.css' %}">
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.0/jquery.min.js"></script>
 {% endblock %}
 
 {% block content %}
@@ -15,7 +14,6 @@
 		id="chat-app"
 		class="bg-white overflow-hidden d-flex align-items-stretch chat-card"
 
-		data-inquiries-url="{% url 'chats:inquiries' %}"
 		data-media-url="{{ MEDIA_URL|default:'/media/' }}"
 		data-websocket-url="/ws/chat/"
 
@@ -26,7 +24,7 @@
 		data-receiver-id="{{ receiver.id }}"
 		data-receiver-name="{{ receiver.get_full_name|default:receiver.username }}"
 		data-receiver-initial="{{ receiver.first_name|default:receiver.username|slice:':1'|upper }}"
-		data-receiver-avatar="{% if receiver.profile.avatar %}{{ receiver.profile.avatar.url }}{% endif %}"
+		data-receiver-picture="{% if receiver.picture %}{{ receiver.picture }}{% endif %}"
 		{% endif %}
 		>
 		<!-- LEFT COLUMN: Conversations Sidebar -->
@@ -52,7 +50,7 @@
 				</div>
 			</div>
 
-			<!-- Conversation Thread List (seeded by Django if provided, refreshed via AJAX) -->
+			<!-- Conversation Thread List (seeded by Django, updated via WebSocket) -->
 			<div id="conversation-list" class="d-flex flex-column">
 				{% for conv in conversations %}
 				<a
@@ -61,12 +59,12 @@
 						data-partner-id="{{ conv.partner.id }}"
 						data-partner-name="{{ conv.partner.get_full_name|default:conv.partner.username }}"
 						data-partner-initial="{{ conv.partner.first_name|default:conv.partner.username|slice:':1'|upper }}"
-						data-partner-avatar="{% if conv.partner.profile.avatar %}{{ conv.partner.profile.avatar.url }}{% endif %}"
+						data-partner-picture="{% if conv.partner.userdetail.picture %}{{ conv.partner.userdetail.picture }}{% endif %}"
 						>
-						{% if conv.partner.profile.avatar %}
-						<img src="{{ conv.partner.profile.avatar.url }}" alt="{{ conv.partner.username }}" class="rounded-circle flex-shrink-0 avatar-circle">
+						{% if conv.partner.userdetail.picture %}
+						<img src="/media/{{ conv.partner.userdetail.picture }}" alt="{{ conv.partner.username }}" class="rounded-circle flex-shrink-0 picture-circle">
 						{% else %}
-						<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-13 avatar-circle">
+						<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-13 picture-circle">
 							{{ conv.partner.first_name|default:conv.partner.username|slice:":1"|upper }}
 						</div>
 					{% endif %}
@@ -124,12 +122,12 @@
 
 			<!-- Chat Header -->
 			<div class="px-4 border-bottom border-sage d-flex align-items-center gap-3 flex-shrink-0 chat-thread-header">
-				<div id="chat-header-avatar" class="flex-shrink-0">
+				<div id="chat-header-picture" class="flex-shrink-0">
 					{% if receiver %}
-					{% if receiver.profile.avatar %}
-					<img src="{{ receiver.profile.avatar.url }}" alt="{{ receiver.username }}" class="rounded-circle flex-shrink-0 avatar-circle-lg">
+					{% if receiver.userdetail.picture %}
+					<img src="/media/{{ receiver.userdetail.picture }}" alt="{{ receiver.username }}" class="rounded-circle flex-shrink-0 picture-circle-lg">
 					{% else %}
-					<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-15 avatar-circle-lg">
+					<div class="rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 fs-15 picture-circle-lg">
 						{{ receiver.first_name|default:receiver.username|slice:":1"|upper }}
 					</div>
 					{% endif %}
@@ -162,7 +160,7 @@
 			</div>
 			{% endif %}
 
-			<!-- Scrollable Inquiries Area (populated via AJAX) -->
+			<!-- Scrollable Inquiries Area (populated via WebSocket) -->
 			<div id="chat-inquiries-box" class="px-4 py-3 d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="min-height: 0; overflow-y: auto;">
 				{% if receiver %}
 				<div class="m-auto text-center text-muted-sage fs-13">
@@ -174,9 +172,8 @@
 			<!-- Inline Error Banner -->
 			<div id="chat-error-banner" class="d-none px-4 py-1 text-danger fs-11 border-top border-sage"></div>
 
-			<!-- Inquiry Input Form (AJAX POST) -->
-			<form id="chat-inquiry-form" method="POST" action="{% url 'chats:inquiries' %}" enctype="multipart/form-data" class="px-4 py-3 border-top border-sage d-flex flex-column gap-2 flex-shrink-0 m-0">
-				{% csrf_token %}
+			<!-- Inquiry Input Form (WebSocket) -->
+			<form id="chat-inquiry-form" class="px-4 py-3 border-top border-sage d-flex flex-column gap-2 flex-shrink-0 m-0">
 				<input type="hidden" id="chat-receiver-id" name="receiverId" value="{% if receiver %}{{ receiver.id }}{% endif %}">
 
 				<!-- Image Preview Bar (shown once an image is selected) -->
@@ -261,7 +258,6 @@
 		const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 		const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
 
-		const allInquiriesUrl = chatApp.dataset.inquiriesUrl;
 		const mediaUrl = chatApp.dataset.mediaUrl || "/media/";
 
 		const websocketBaseUrl = chatApp.dataset.websocketUrl;
@@ -279,14 +275,16 @@
 		let socketReceiverId = null;
 		let reconnectTimerId = null;
 		let reconnectAttempts = 0;
-		let manuallyClosingSocket = false;
+		let historyReady = false;
+		let pendingRequests = new Map();
+		let requestSequence = 0;
 
 		const conversationCountEl = document.getElementById("conversation-count");
 		const conversationListEl = document.getElementById("conversation-list");
 		const searchInput = document.getElementById("conversation-search");
 		const threadActiveEl = document.getElementById("chat-thread-active");
 		const emptyStateEl = document.getElementById("chat-empty-state");
-		const headerAvatarEl = document.getElementById("chat-header-avatar");
+		const headerAvatarEl = document.getElementById("chat-header-picture");
 		const headerNameEl = document.getElementById("chat-header-name");
 		const bookStripEl = document.getElementById("chat-book-strip");
 		const inquiryBoxEl = document.getElementById("chat-inquiries-box");
@@ -313,11 +311,6 @@
 		let previewObjectUrl = null;
 		const partnersMap = new Map();
 
-		// Polling state
-		let isFetchingInquiries = false;
-		let pendingRefreshOptions = null;
-		let lastInquiriesSignature = "";
-
 		// Seed partner metadata from Django-rendered conversation items
 		conversationListEl.querySelectorAll(".conversation-item").forEach((item) => {
 			const id = Number(item.dataset.partnerId);
@@ -326,7 +319,7 @@
 				id,
 				name: item.dataset.partnerName || `User #${id}`,
 				initial: item.dataset.partnerInitial || "?",
-				avatar: item.dataset.partnerAvatar || "",
+				picture: item.dataset.partnerPicture || "",
 			});
 		});
 
@@ -336,7 +329,7 @@
 				id: initialReceiverId,
 				name: chatApp.dataset.receiverName || `User #${initialReceiverId}`,
 				initial: chatApp.dataset.receiverInitial || "?",
-				avatar: chatApp.dataset.receiverAvatar || "",
+				picture: chatApp.dataset.receiverPicture || partnersMap.get(initialReceiverId)?.picture || "",
 			});
 		}
 
@@ -366,209 +359,76 @@
 			});
 		}
 
-		// ======================================
-		// SEND MESSAGE
-		// ======================================
 
-		inquiryForm.addEventListener("submit", async (e) => {
-
-			e.preventDefault();
-
+		// All chat commands travel over the WebSocket.
+		inquiryForm.addEventListener("submit", async (event) => {
+			event.preventDefault();
 			clearError();
-
 			const content = contentInput.value.trim();
-
-			const receiverId = Number(
-				receiverInput.value || activeReceiverId
-			);
-
-			if (!currentUserId || !receiverId) return;
-
-			if (!selectedImageFile && !content) {
-
-				contentInput.focus();
-				return;
-
-			}
-
+			const receiverId = activeReceiverId;
+			const file = selectedImageFile;
+			if (!receiverId || (!file && !content)) return;
 			sendBtn.disabled = true;
-
 			try {
-
-				// ==================================
-				// 1. SEND IMAGE USING AJAX
-				// ==================================
-
-				if (selectedImageFile) {
-
-					await addImageInquiry(allInquiriesUrl, {
-
-						senderId: currentUserId,
-						receiverId: receiverId,
-						imageFile: selectedImageFile
-
-					});
-
-					clearImagePreview();
-
+				if (file) {
+					const data = await readImageData(file);
+					await sendCommand({
+						type: "chat_image", filename: file.name,
+						mimeType: file.type, image: data
+					}, receiverId);
+					if (selectedImageFile === file) clearImagePreview();
 				}
-
-
-				// ==================================
-				// 2. SEND TEXT USING WEBSOCKET
-				// ==================================
-
 				if (content) {
-
-					if (
-						!chatSocket ||
-						chatSocket.readyState !== WebSocket.OPEN ||
-						socketReceiverId !== receiverId
-					) {
-
-						throw new Error(
-							"Chat connection is not ready. Please try again."
-						);
-
+					await sendCommand({ type: "chat_message", message: content }, receiverId);
+					if (activeReceiverId === receiverId && contentInput.value.trim() === content) {
+						contentInput.value = "";
 					}
-
-					chatSocket.send(JSON.stringify({
-
-						type: "chat_message",
-
-						message: content
-
-					}));
-
-					contentInput.value = "";
-
 				}
-
-			}
-
-			catch (err) {
-
-				console.error("Failed to send message:", err);
-
-				showError(
-					err.message || "Could not send your message. Please try again."
-				);
-
-			}
-
-			finally {
-
+			} catch (error) {
+				showError(error.message || "Could not send message.");
+			} finally {
 				sendBtn.disabled = false;
-
 				contentInput.focus();
-
 			}
-
 		});
 
-		// ======================================
-		// WEBSOCKET PAGE LIFECYCLE
-		// ======================================
-
-		// When tab becomes visible, refresh message history
-		document.addEventListener("visibilitychange", function () {
-
-			if (!document.hidden) {
-
-				if (
-					activeReceiverId &&
-					(!chatSocket ||
-						chatSocket.readyState === WebSocket.CLOSED)
-				) {
-
-					connectChatSocket(activeReceiverId);
-
-				}
-
-				fetchAndRenderInquiries({
-					silent: true
-				});
-
-			}
-
-		});
-
-
-		// Close socket when leaving page
-		window.addEventListener("pagehide", function () {
-
-			closeChatSocket();
-
-		});
-
-
-		// Reconnect when returning through browser back-forward cache
-		window.addEventListener("pageshow", function (e) {
-
-			if (e.persisted && activeReceiverId) {
-
-				connectChatSocket(activeReceiverId);
-
-				fetchAndRenderInquiries({
-					silent: true
-				});
-
-			}
-
-		});
-
-
-		// ======================================
-		// INITIALIZE CHAT
-		// ======================================
-
-		if (activeReceiverId) {
-
-			openConversation(activeReceiverId, {
-
-				scrollToBottom: false,
-
-				renderMessages: false
-
+		function readImageData(file) {
+			return new Promise((resolve, reject) => {
+				const reader = new FileReader();
+				reader.onload = () => resolve(String(reader.result).split(",")[1]);
+				reader.onerror = () => reject(new Error("Unable to read image."));
+				reader.readAsDataURL(file);
 			});
-
 		}
 
-		if (currentUserId) {
+		// Subscribe to the inbox route if no conversation is selected.
+		function desiredSocketReceiver() {
+			return activeReceiverId || null;
+		}
 
-			fetchAndRenderInquiries({
+		document.addEventListener("visibilitychange", () => {
+			if (!document.hidden) {
+				const receiverId = desiredSocketReceiver();
+				connectChatSocket(receiverId);
+			}
+		});
+		window.addEventListener("pagehide", closeChatSocket);
+		window.addEventListener("pageshow", (event) => {
+			if (event.persisted) {
+				const receiverId = desiredSocketReceiver();
+				connectChatSocket(receiverId);
+			}
+		});
 
-				scrollToBottom: true
-
-			});
-
+		if (activeReceiverId) {
+			openConversation(activeReceiverId, { renderMessages: false });
+		} else {
+			const receiverId = desiredSocketReceiver();
+			connectChatSocket(receiverId);
 		}
 
 		function isNearBottom(el, threshold = 80) {
 			return el.scrollHeight - el.scrollTop - el.clientHeight <= threshold;
-		}
-
-		function buildInquiriesSignature(list) {
-			return JSON.stringify(
-				list
-				.map((inq) => {
-					const sender = getPartnerInfo(inq.senderId);
-					const receiver = getPartnerInfo(inq.receiverId);
-					return [
-						inq.id,
-						inq.senderId,
-						inq.receiverId,
-						inq.content,
-						inq.contentType,
-						inq.timestamp,
-						sender.name,
-						sender.avatar,
-						receiver.name,
-						receiver.avatar,
-					];
-				})
-				.sort((a, b) => String(a[0]).localeCompare(String(b[0])))
-			);
 		}
 
 		// ---------- Image preview helpers ----------
@@ -617,305 +477,174 @@
 			return `${base}${trimmed.replace(/^\/+/, "")}`;
 		}
 
-		// ---------- CSRF & HTTP helpers ----------
 
-		function getCookie(name) {
-			let cookieValue = null;
-			if (document.cookie && document.cookie !== "") {
-				const cookies = document.cookie.split(";");
-				for (let i = 0; i < cookies.length; i++) {
-					const cookie = cookies[i].trim();
-					if (cookie.substring(0, name.length + 1) === (name + "=")) {
-						cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-						break;
-					}
-				}
+		// WebSocket protocol: history snapshot, persisted message events,
+		// persisted edit/delete events, and request-correlated acknowledgments.
+		function sendCommand(payload, receiverId = activeReceiverId) {
+			if (!chatSocket || chatSocket.readyState !== WebSocket.OPEN ||
+				socketReceiverId !== receiverId || !historyReady) {
+				return Promise.reject(new Error("Chat is connecting. Please try again."));
 			}
-			return cookieValue;
+			const requestId = Date.now() + "-" + (++requestSequence);
+			return new Promise((resolve, reject) => {
+				const timer = setTimeout(() => {
+					pendingRequests.delete(requestId);
+					reject(new Error("No confirmation received. Check the conversation before retrying."));
+				}, 20000);
+				pendingRequests.set(requestId, { resolve, reject, timer });
+				try {
+					chatSocket.send(JSON.stringify({ ...payload, requestId }));
+				} catch (error) {
+					clearTimeout(timer);
+					pendingRequests.delete(requestId);
+					reject(error);
+				}
+			});
 		}
 
-		function getCsrfToken() {
-			return (
-				getCookie("csrftoken") ||
-				inquiryForm.querySelector("[name=csrfmiddlewaretoken]")?.value ||
-				""
-			);
+		function settleRequest(requestId, error) {
+			const pending = pendingRequests.get(requestId);
+			if (!pending) return;
+			clearTimeout(pending.timer);
+			pendingRequests.delete(requestId);
+			if (error) pending.reject(new Error(error));
+			else pending.resolve();
 		}
 
-		// ======================================
-		// WEBSOCKET CONNECTION
-		// ======================================
+		function rejectPendingRequests() {
+			for (const id of pendingRequests.keys()) {
+				settleRequest(id, "Connection closed before confirmation. Check the conversation before retrying.");
+			}
+		}
 
 		function connectChatSocket(receiverId) {
-
-			if (!receiverId || !currentUserId) return;
-
-			// Avoid creating duplicate connections
-			if (
-				chatSocket &&
-				socketReceiverId === receiverId &&
-				(
-					chatSocket.readyState === WebSocket.OPEN ||
-					chatSocket.readyState === WebSocket.CONNECTING
-				)
-			) {
-				return;
-			}
+			if (!currentUserId) return;
+			if (chatSocket && socketReceiverId === receiverId &&
+				[WebSocket.OPEN, WebSocket.CONNECTING].includes(chatSocket.readyState)) return;
 
 			closeChatSocket();
-
 			socketReceiverId = receiverId;
-			manuallyClosingSocket = false;
-
-			const protocol = window.location.protocol === "https:"
-				? "wss://"
-				: "ws://";
-
-			const notificationSocket = new WebSocket(
-				protocol + window.location.host + "/ws/notifications/"
+			historyReady = false;
+			const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+			const socket = new WebSocket(
+				protocol + "//" + location.host + websocketBaseUrl + (receiverId === null ? "" : receiverId + "/")
 			);
-			const socketUrl =
-				`${protocol}//${window.location.host}` +
-				`${websocketBaseUrl}${receiverId}/`;
-
-			const socket = new WebSocket(socketUrl);
-
 			chatSocket = socket;
 
-			socket.onopen = function () {
-
-				console.log("WebSocket connected:", receiverId);
-
-				reconnectAttempts = 0;
-
-				// Synchronise messages after connection
-				fetchAndRenderInquiries({
-					silent: true
-				});
-
-			};
-
-
-			socket.onmessage = function (event) {
-
-				const data = JSON.parse(event.data);
-
-				// Handle incoming messages
-				if (data.type === "chat_message") {
-
-					const inquiry = normalizeInquiry(data.message);
-
-					// Avoid duplicate messages
-					const alreadyExists = allInquiries.some(
-						item => item.id === inquiry.id
-					);
-
-					if (!alreadyExists) {
-
-						allInquiries.push(inquiry);
-
-						// Update conversation sidebar
-						renderSidebar();
-
-						// Update active conversation
-						const isCurrentConversation =
-							(
-								inquiry.senderId === currentUserId &&
-								inquiry.receiverId === activeReceiverId
-							) ||
-							(
-								inquiry.senderId === activeReceiverId &&
-								inquiry.receiverId === currentUserId
-							);
-
-						if (isCurrentConversation) {
-
-							renderActiveThread(activeReceiverId, {
-								scrollToBottom: true
-							});
-
-						}
-
-					}
-
-				}
-
-				// Handle server errors
-				else if (data.type === "error") {
-
-					showError(data.message);
-
-				}
-
-			};
-
-
-			socket.onerror = function (error) {
-
-				console.error("WebSocket error:", error);
-
-			};
-
-
-			socket.onclose = function () {
-
-				console.log("WebSocket disconnected");
-
-				// Ignore events from an old connection
+			socket.onopen = () => {
 				if (chatSocket !== socket) return;
+				reconnectAttempts = 0;
+				socket.send(JSON.stringify({ type: "get_history" }));
+			};
 
-				chatSocket = null;
-
-				if (
-					!manuallyClosingSocket &&
-					activeReceiverId === receiverId &&
-					!document.hidden
-				) {
-
-					scheduleSocketReconnect(receiverId);
-
+			socket.onmessage = (event) => {
+				if (chatSocket !== socket) return;
+				try {
+					const data = JSON.parse(event.data);
+					switch (data.type) {
+						case "chat_history": {
+							if (!Array.isArray(data.messages)) throw new Error("Invalid chat history.");
+							const unique = new Map();
+							for (const raw of data.messages) {
+								const item = normalizeInquiry(raw);
+								if (isOwnInquiry(item)) unique.set(item.id, item);
+							}
+							allInquiries = Array.from(unique.values());
+							historyReady = true;
+							redrawChat(true, true);
+							break;
+						}
+						case "chat_message":
+						case "chat_updated": {
+							const item = normalizeInquiry(data.message);
+							if (!isOwnInquiry(item)) return;
+							const index = allInquiries.findIndex(old => old.id === item.id);
+							if (index < 0) allInquiries.push(item);
+							else allInquiries[index] = item;
+							if (data.type === "chat_updated" && editingInquiryId === item.id &&
+								data.requestId && pendingRequests.has(data.requestId)) editingInquiryId = null;
+							redrawChat(data.type === "chat_message" &&
+								item.senderId === currentUserId && isActiveInquiry(item));
+							settleRequest(data.requestId);
+							break;
+						}
+						case "chat_deleted": {
+							const id = String(data.id);
+							allInquiries = allInquiries.filter(item => item.id !== id);
+							if (editingInquiryId === id) editingInquiryId = null;
+							redrawChat();
+							settleRequest(data.requestId);
+							break;
+						}
+						case "ack":
+							settleRequest(data.requestId);
+							break;
+						case "error":
+							settleRequest(data.requestId, data.message || "Chat request failed.");
+							showError(data.message || "Chat request failed.");
+							break;
+					}
+				} catch (error) {
+					console.error("Invalid WebSocket event", error);
+					showError("Unable to process a chat update.");
 				}
-
+			};
+			socket.onerror = () => {
+				if (chatSocket === socket) showError("Chat connection error.");
+			};
+			socket.onclose = () => {
+				if (chatSocket !== socket) return;
+				chatSocket = null;
+				historyReady = false;
+				rejectPendingRequests();
+				scheduleSocketReconnect(receiverId);
 			};
 		}
 
-
-		// Close existing WebSocket
 		function closeChatSocket() {
-
-			manuallyClosingSocket = true;
-
-			if (reconnectTimerId !== null) {
-
-				clearTimeout(reconnectTimerId);
-				reconnectTimerId = null;
-
-			}
-
+			clearTimeout(reconnectTimerId);
+			reconnectTimerId = null;
+			historyReady = false;
+			rejectPendingRequests();
 			if (chatSocket) {
-
-				const oldSocket = chatSocket;
-
+				const old = chatSocket;
 				chatSocket = null;
-
-				oldSocket.close();
-
+				old.close();
 			}
-
 		}
 
-
-		// Reconnect after unexpected disconnection
 		function scheduleSocketReconnect(receiverId) {
-
-			if (reconnectTimerId !== null) return;
-
-			if (document.hidden) return;
-
-			const delay = Math.min(
-				1000 * Math.pow(2, reconnectAttempts),
-				30000
-			);
-
-			reconnectAttempts++;
-
-			reconnectTimerId = window.setTimeout(function () {
-
+			if (reconnectTimerId !== null || document.hidden) return;
+			const delay = Math.min(1000 * 2 ** reconnectAttempts++, 30000);
+			reconnectTimerId = setTimeout(() => {
 				reconnectTimerId = null;
-
-				if (
-					activeReceiverId === receiverId &&
-					!document.hidden
-				) {
-
-					connectChatSocket(receiverId);
-
-				}
-
+				if (!document.hidden && desiredSocketReceiver() === receiverId) connectChatSocket(receiverId);
 			}, delay);
-
 		}
 
-		async function getAllInquiries(url) {
-			const response = await fetch(url, {
-				method: "GET",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-				},
-			});
-			if (!response.ok) throw new Error(`GET failed: ${response.status}`);
-			return response.json();
+		function isOwnInquiry(item) {
+			return item.id && (item.senderId === currentUserId || item.receiverId === currentUserId);
 		}
 
-		async function addInquiry(url, payload) {
-			const response = await fetch(url, {
-				method: "POST",
-				credentials: "same-origin",
-				headers: {
-					"Content-Type": "application/json",
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: JSON.stringify({ payload }),
-			});
-			if (!response.ok) throw new Error(`POST failed: ${response.status}`);
-			return response.json();
+		function isActiveInquiry(item) {
+			return (item.senderId === currentUserId && item.receiverId === activeReceiverId) ||
+				(item.receiverId === currentUserId && item.senderId === activeReceiverId);
 		}
 
-		async function addImageInquiry(url, { senderId, receiverId, imageFile }) {
-			const formData = new FormData();
-			formData.append("senderId", String(senderId));
-			formData.append("receiverId", String(receiverId));
-			formData.append("content_type", "IMAGE");
-			formData.append("image", imageFile);
-
-			// Do NOT set Content-Type header manually; browser adds multipart boundary
-			const response = await fetch(url, {
-				method: "POST",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: formData,
-			});
-
-			const data = await response.json().catch(() => ({}));
-			if (!response.ok) {
-				throw new Error(data.error || `Image upload failed (${response.status})`);
+		function redrawChat(scrollToBottom = false, history = false) {
+			const nearBottom = isNearBottom(inquiryBoxEl);
+			renderSidebar();
+			if (!activeReceiverId) return;
+			updateChatHeader(activeReceiverId);
+			if (editingInquiryId === null || history) {
+				renderActiveThread(activeReceiverId, { scrollToBottom: scrollToBottom || nearBottom });
 			}
-			return data;
 		}
 
-		async function updateInquiry(inquiryId, payload) {
-			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
-			const response = await fetch(url, {
-				method: "PUT",
-				credentials: "same-origin",
-				headers: {
-					"Content-Type": "application/json",
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-				body: JSON.stringify({ payload }),
-			});
-			if (!response.ok) throw new Error(`PUT failed: ${response.status}`);
-			return response.json();
-		}
-
-		async function deleteInquiry(inquiryId) {
-			const url = new URL(`/chats/inquiry/${inquiryId}/`, window.location.origin);
-			const response = await fetch(url, {
-				method: "DELETE",
-				credentials: "same-origin",
-				headers: {
-					"X-Requested-With": "XMLHttpRequest",
-					"X-CSRFToken": getCsrfToken(),
-				},
-			});
-			if (!response.ok) throw new Error(`DELETE failed: ${response.status}`);
-			return response.json();
+		function updateChatHeader(partnerId) {
+			const partner = getPartnerInfo(partnerId);
+			headerAvatarEl.replaceChildren(buildAvatarElement(partner, "picture-circle-lg", "fs-15"));
+			headerNameEl.textContent = partner.name;
 		}
 
 		// ---------- Data normalization ----------
@@ -926,22 +655,34 @@
 		}
 
 		function normalizeInquiry(raw) {
-			const senderId = extractUserId(raw.senderId ?? raw.sender_id ?? raw.sender);
-			const receiverId = extractUserId(raw.receiverId ?? raw.receiver_id ?? raw.receiver);
+			const senderId = extractUserId(
+				raw.senderId ?? raw.sender_id ?? raw.sender
+			);
+
+			const receiverId = extractUserId(
+				raw.receiverId ?? raw.receiver_id ?? raw.receiver
+			);
 
 			cachePartnerMeta(
 				senderId,
-				raw.senderName ?? raw.sender_name ?? (typeof raw.sender === "object" ? (raw.sender.full_name || raw.sender.username) : null),
-				raw.senderAvatar ?? raw.sender_avatar ?? (typeof raw.sender === "object" ? raw.sender.avatar : null)
+				raw.senderName ?? raw.sender_name ?? raw.sender?.username,
+				raw.senderPicture ??
+				raw.sender_picture ??
+				raw.senderAvatar ??
+				raw.sender?.picture
 			);
+
 			cachePartnerMeta(
 				receiverId,
-				raw.receiverName ?? raw.receiver_name ?? (typeof raw.receiver === "object" ? (raw.receiver.full_name || raw.receiver.username) : null),
-				raw.receiverAvatar ?? raw.receiver_avatar ?? (typeof raw.receiver === "object" ? raw.receiver.avatar : null)
+				raw.receiverName ?? raw.receiver_name ?? raw.receiver?.username,
+				raw.receiverPicture ??
+				raw.receiver_picture ??
+				raw.receiverAvatar ??
+				raw.receiver?.picture
 			);
 
 			return {
-				id: raw.id,
+				id: raw.id == null ? "" : String(raw.id),
 				senderId,
 				receiverId,
 				content: raw.content ?? "",
@@ -950,20 +691,20 @@
 			};
 		}
 
-		function cachePartnerMeta(id, name, avatar) {
+		function cachePartnerMeta(id, name, picture) {
 			if (!id || id === currentUserId) return;
 			const existing = partnersMap.get(id) || {
 				id,
 				name: `User #${id}`,
 				initial: "?",
-				avatar: "",
+				picture: "",
 			};
 			if (name) {
 				existing.name = name;
 				existing.initial = name.trim().charAt(0).toUpperCase() || "?";
 			}
-			if (avatar) {
-				existing.avatar = avatar;
+			if (typeof picture === "string" && picture.trim()) {
+				existing.picture = resolveImageUrl(picture);
 			}
 			partnersMap.set(id, existing);
 		}
@@ -973,7 +714,7 @@
 				id: partnerId,
 				name: `User #${partnerId}`,
 				initial: "U",
-				avatar: "",
+				picture: "",
 			};
 		}
 
@@ -1007,78 +748,29 @@
 
 		// ---------- Rendering ----------
 
-		async function fetchAndRenderInquiries({ scrollToBottom = false, silent = false } = {}) {
-			if (!currentUserId) return;
-
-			if (isFetchingInquiries) {
-				if (!silent) {
-					pendingRefreshOptions = {
-						scrollToBottom: Boolean(pendingRefreshOptions?.scrollToBottom || scrollToBottom),
-						silent: false,
-					};
-				}
-				return;
-			}
-
-			isFetchingInquiries = true;
-			try {
-				if (!silent) {
-					clearError();
-				}
-				const data = await getAllInquiries(allInquiriesUrl);
-				const list = Array.isArray(data) ? data : (data.context || []);
-				const normalized = list
-					.map(normalizeInquiry)
-					.filter((inq) => inq.senderId === currentUserId || inq.receiverId === currentUserId);
-
-				const nextSignature = buildInquiriesSignature(normalized);
-				const hasChanged = nextSignature !== lastInquiriesSignature;
-
-				if (silent && !hasChanged) {
-					return;
-				}
-
-				// Measure scroll position before the DOM is re-rendered
-				const wasNearBottom = activeReceiverId ? isNearBottom(inquiryBoxEl) : false;
-
-				allInquiries = normalized;
-				lastInquiriesSignature = nextSignature;
-
-				renderSidebar();
-				if (activeReceiverId && !(silent && editingInquiryId !== null)) {
-					renderActiveThread(activeReceiverId, {
-						scrollToBottom: scrollToBottom || (silent && wasNearBottom),
-					});
-				}
-			} catch (err) {
-				console.error("Failed to load inquiries:", err);
-				if (!silent) {
-					showError("Unable to load inquiries right now.");
-				}
-			} finally {
-				isFetchingInquiries = false;
-				if (pendingRefreshOptions) {
-					const nextOpts = pendingRefreshOptions;
-					pendingRefreshOptions = null;
-					fetchAndRenderInquiries(nextOpts);
-				}
-			}
-		}
-
 		function buildAvatarElement(partner, sizeClass, fontClass) {
-			if (partner.avatar) {
+			if (partner.picture) {
 				const img = document.createElement("img");
-				img.src = partner.avatar;
+
+				img.src = resolveImageUrl(partner.picture);
 				img.alt = partner.name;
 				img.className = `rounded-circle flex-shrink-0 ${sizeClass}`;
+				img.style.objectFit = "cover";
+
 				return img;
 			}
+
 			const div = document.createElement("div");
+
 			div.className = `rounded-circle bg-forest text-white fw-semibold d-flex align-items-center justify-content-center flex-shrink-0 ${fontClass} ${sizeClass}`;
-			div.textContent = partner.initial || partner.name.charAt(0).toUpperCase() || "?";
+
+			div.textContent =
+				partner.initial ||
+				partner.name.charAt(0).toUpperCase() ||
+				"?";
+
 			return div;
 		}
-
 		function appendTextWithLineBreaks(el, text) {
 			const lines = String(text).split(/\r?\n/);
 			lines.forEach((line, idx) => {
@@ -1125,7 +817,7 @@
 				link.dataset.partnerId = String(partner.id);
 				link.className = `text-decoration-none d-flex align-items-start gap-3 conversation-item${activeReceiverId === partner.id ? " active" : ""}`;
 
-				link.appendChild(buildAvatarElement(partner, "avatar-circle", "fs-13"));
+				link.appendChild(buildAvatarElement(partner, "picture-circle", "fs-13"));
 
 				const body = document.createElement("div");
 				body.className = "d-flex flex-column gap-1 flex-grow-1 overflow-hidden";
@@ -1187,6 +879,7 @@
 
 		function openConversation(partnerId, { scrollToBottom = true, renderMessages = true } = {}) {
 			if (activeReceiverId !== partnerId) {
+				contentInput.value = "";
 				clearImagePreview();
 			}
 			activeReceiverId = partnerId;
@@ -1198,10 +891,7 @@
 			// Establish WebSocket connection for this conversation
 			connectChatSocket(partnerId);
 
-			const partner = getPartnerInfo(partnerId);
-			headerAvatarEl.innerHTML = "";
-			headerAvatarEl.appendChild(buildAvatarElement(partner, "avatar-circle-lg", "fs-15"));
-			headerNameEl.textContent = partner.name;
+			updateChatHeader(partnerId);
 
 			if (bookStripEl) {
 				const showBook = initialReceiverId === partnerId;
@@ -1238,7 +928,7 @@
 			if (thread.length === 0) {
 				const empty = document.createElement("div");
 				empty.className = "m-auto text-center text-muted-sage fs-13";
-				empty.textContent = `No inquiries yet. Say hello to ${partner.name}!`;
+				empty.textContent = historyReady ? `No inquiries yet. Say hello to ${partner.name}!` : "Loading inquiries…";
 				inquiryBoxEl.appendChild(empty);
 				return;
 			}
@@ -1338,11 +1028,12 @@
 						if (!window.confirm("Delete this inquiry?")) return;
 						try {
 							clearError();
-							await deleteInquiry(inq.id);
-							await fetchAndRenderInquiries({ scrollToBottom: false });
+							deleteBtn.disabled = true;
+							await sendCommand({ type: "chat_delete", id: inq.id }, partnerId);
 						} catch (err) {
 							console.error("Failed to delete inquiry:", err);
-							showError("Could not delete this inquiry.");
+							showError(err.message || "Could not delete this inquiry.");
+							deleteBtn.disabled = false;
 						}
 					});
 					meta.appendChild(deleteBtn);
@@ -1389,12 +1080,12 @@
 				saveBtn.disabled = true;
 				try {
 					clearError();
-					await updateInquiry(inq.id, { content: updatedContent });
-					editingInquiryId = null;
-					await fetchAndRenderInquiries({ scrollToBottom: false });
+					await sendCommand({ type: "chat_edit", id: inq.id, content: updatedContent });
+					if (editingInquiryId === inq.id) editingInquiryId = null;
+					if (activeReceiverId && editingInquiryId === null) renderActiveThread(activeReceiverId);
 				} catch (err) {
 					console.error("Failed to update inquiry:", err);
-					showError("Could not update this inquiry.");
+					showError(err.message || "Could not update this inquiry.");
 					saveBtn.disabled = false;
 				}
 			});

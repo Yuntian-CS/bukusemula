@@ -1,0 +1,445 @@
+/* =========================================
+BUKUSEMULA MY PROFILE
+========================================= */
+
+.my-profile-page {
+	min-height: 100vh;
+	background: #FAFAF7;
+	color: #20352B;
+	font-family: 'Inter', sans-serif;
+}
+
+/* =========================================
+PAGE HEADING
+========================================= */
+
+.profile-page-heading {
+	display: flex;
+	flex-direction: column;
+	gap: 9px;
+	margin-bottom: 28px;
+}
+
+.profile-breadcrumb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	color: #647168;
+	font-family: 'Google Sans Flex', sans-serif;
+	font-size: 14px;
+}
+
+.profile-breadcrumb a {
+	color: #20352B;
+	text-decoration: none;
+}
+
+.profile-breadcrumb a:hover {
+	color: #245C45;
+}
+
+.profile-page-heading h1 {
+	font-family: 'Lora', serif;
+	font-size: 40px;
+	line-height: 1.2;
+	font-weight: 400;
+	color: #20352B;
+	margin: 0;
+}
+
+/* =========================================
+MAIN PROFILE LAYOUT
+========================================= */
+
+.my-profile-layout {
+	display: grid;
+	grid-template-columns: 300px minmax(0, 1fr);
+	align-items: stretch;
+	gap: 28px;
+}
+
+.profile-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-width: 0;
+}
+
+.profile-sidebar-card {
+	padding: 24px;
+	background: white;
+	border: 1px solid #E2E6DE;
+	border-radius: 12px;
+}
+
+/* =========================================
+STUDENT INFORMATION
+========================================= */
+
+.profile-sidebar-card h5 {
+	color: #20352B;
+	font-size: 17px;
+	font-weight: 600;
+	margin: 0 0 23px;
+}
+
+.profile-information-item {
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	margin-bottom: 15px;
+}
+
+.profile-information-item:last-child {
+	margin-bottom: 0;
+}
+
+.profile-field-label {
+	color: #647168;
+	font-size: 11px;
+}
+
+.profile-field-value {
+	color: #20352B;
+	font-size: 13px;
+	line-height: 1.6;
+}
+
+/* =========================================
+EMAIL VERIFICATION / ACCOUNT SECURITY
+========================================= */
+
+.profile-email-verification {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.verification-heading {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #245C45;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.verification-heading i {
+	font-size: 18px;
+}
+
+.verification-email {
+	color: #20352B;
+	font-size: 12px;
+	overflow-wrap: anywhere;
+}
+
+.profile-email-verification p {
+	color: #647168;
+	font-size: 11px;
+	line-height: 1.6;
+	margin: 0;
+}
+
+.profile-sidebar-divider {
+	height: 1px;
+	width: 100%;
+	background: #E2E6DE;
+	margin: 18px 0;
+}
+
+/* =========================================
+SIDEBAR ACTIONS
+========================================= */
+
+.profile-sidebar-action {
+	width: 100%;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 10px;
+	padding: 9px 0;
+	background: transparent;
+	border: none;
+	color: #245C45;
+	font-size: 12px;
+	font-weight: 400;
+	text-decoration: none;
+	text-align: left;
+	cursor: pointer;
+}
+
+.profile-sidebar-action:hover {
+	color: #1B4936;
+}
+
+.profile-sidebar-action.danger {
+	color: #A3473A;
+}
+
+.profile-sidebar-action.danger:hover {
+	color: #81372D;
+}
+
+.profile-sidebar-action i {
+	font-size: 14px;
+}
+
+.profile-sidebar-card form {
+	width: 100%;
+}
+
+/* =========================================
+MAIN PROFILE CARD
+========================================= */
+
+.profile-main-card {
+	min-width: 0;
+	min-height: 520px;
+	padding: 32px;
+	background: white;
+	border: 1px solid #E2E6DE;
+	border-radius: 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 28px;
+}
+
+/* =========================================
+PROFILE MAIN HEADER
+========================================= */
+
+.profile-main-header {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-around;
+	flex-wrap: wrap;
+	gap: 25px;
+}
+
+.profile-main-avatar {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 9px;
+}
+
+.profile-main-avatar img {
+	width: 60px;
+	height: 60px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.profile-verification-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 5px 9px;
+	border-radius: 6px;
+	background: #EAF0E8;
+	color: #245C45;
+	font-size: 11px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* =========================================
+PROFILE STATISTICS
+========================================= */
+
+.profile-main-actions {
+	display: flex;
+	align-items: center;
+	gap: 40px;
+}
+
+.profile-statistics {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+
+.profile-stat {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+	min-width: 85px;
+}
+
+.profile-stat-number {
+	color: #245C45;
+	font-size: 23px;
+	font-weight: 600;
+}
+
+.profile-stat-label {
+	color: #647168;
+	font-size: 11px;
+	white-space: nowrap;
+}
+
+/* =========================================
+EDIT PROFILE BUTTON
+========================================= */
+
+.profile-edit-button {
+	min-height: 44px;
+	padding: 0 18px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	background: white;
+	border: 1px solid #E2E6DE;
+	border-radius: 8px;
+	color: #245C45;
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: all 0.2s ease;
+}
+
+.profile-edit-button:hover {
+	background: #EAF0E8;
+	border-color: #245C45;
+	color: #245C45;
+}
+
+/* =========================================
+PROFILE DETAILS
+========================================= */
+
+.profile-details-container {
+	width: min(100%, 460px);
+	display: flex;
+	flex-direction: column;
+	gap: 13px;
+	margin: 0 auto;
+	padding-top: 10px;
+}
+
+.profile-detail-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 5px;
+	color: #20352B;
+	font-family: 'Droid Sans', sans-serif;
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+.profile-detail-label {
+	flex-shrink: 0;
+}
+
+.profile-detail-value {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.profile-detail-item:nth-child(n+3) {
+	color: #647168;
+}
+
+.profile-detail-item.bio-item {
+	line-height: 1.7;
+}
+
+/* =========================================
+RESPONSIVE
+========================================= */
+
+@media (max-width: 1199.98px) {
+
+	.my-profile-layout {
+		grid-template-columns: 260px minmax(0, 1fr);
+		gap: 20px;
+	}
+
+	.profile-main-card {
+		padding: 25px;
+	}
+
+	.profile-main-actions {
+		gap: 20px;
+	}
+
+}
+
+@media (max-width: 991.98px) {
+
+	.my-profile-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.profile-sidebar {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+	}
+
+}
+
+@media (max-width: 767.98px) {
+
+	.profile-page-heading h1 {
+		font-size: 32px;
+	}
+
+	.profile-sidebar {
+		grid-template-columns: 1fr;
+	}
+
+	.profile-main-card {
+		padding: 22px 16px;
+		gap: 25px;
+	}
+
+	.profile-main-header {
+		flex-direction: column;
+	}
+
+	.profile-main-actions {
+		width: 100%;
+		justify-content: space-between;
+		flex-wrap: wrap;
+	}
+
+	.profile-details-container {
+		width: 100%;
+	}
+
+	.profile-detail-item {
+		font-size: 14px;
+	}
+
+}
+
+@media (max-width: 420px) {
+
+	.profile-statistics {
+		gap: 8px;
+	}
+
+	.profile-stat {
+		min-width: 75px;
+	}
+
+	.profile-stat-number {
+		font-size: 20px;
+	}
+
+	.profile-edit-button {
+		padding: 0 12px;
+		font-size: 12px;
+	}
+
+}
+
