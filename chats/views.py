@@ -41,27 +41,32 @@ def broadcast_inquiry(inquiry, event_type="chat.message"):
     )
 
 def create_notification(inquiry):
+    # Format notification text
+    if inquiry.content_type == "TEXT":
+        message = f"{inquiry.sender.username}: {inquiry.content}"
+    else:
+        message = f"{inquiry.sender.username} sent a {inquiry.content_type.lower()}"
 
     # Notify the receiver, not the sender
     notification = Notification.objects.create(
         user=inquiry.receiver,
-        content=f"New message from {inquiry.sender.username}"
+        content=message,
     )
 
     # Send real-time notification through Channels
     channel_layer = get_channel_layer()
-
-    async_to_sync(channel_layer.group_send)(
-        f"notification_{inquiry.receiver_id}",
-        {
-            "type": "send_notification",
-            "notification": {
-                "id": notification.id,
-                "content": notification.content,
-                "timestamp": notification.timestamp.isoformat(),
-            }
-        }
-    )
+    if channel_layer is not None:
+        async_to_sync(channel_layer.group_send)(
+            f"notification_{inquiry.receiver_id}",
+            {
+                "type": "send_notification",
+                "notification": {
+                    "id": notification.id,
+                    "content": notification.content,
+                    "timestamp": notification.timestamp.isoformat(),
+                },
+            },
+        )
 
     return notification
 

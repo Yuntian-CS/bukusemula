@@ -144,7 +144,7 @@ class ChatConsumer(WebsocketConsumer):
                     )
             notification = Notification.objects.create(
                     user=receiver,
-                    content=f"New message from {self.user.username}",
+                    content=f"{inquiry.sender.username}: {inquiry.content}",
                     )
         # Storage has committed before either event is published.
         self.publish_message(inquiry, notification, request_id)
@@ -216,7 +216,7 @@ class ChatConsumer(WebsocketConsumer):
                         )
                 notification = Notification.objects.create(
                         user=receiver,
-                        content=f"New message from {self.user.username}",
+                        content=f"{inquiry.sender.username} sent an image",
                         )
         except Exception:
             # Only remove the file when database persistence has failed.
