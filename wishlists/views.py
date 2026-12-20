@@ -49,7 +49,8 @@ def index(request):
 
 @login_required
 def addBook(request, book_id):
-    if Book.objects.filter(id=book_id).first().user == request.user:
+    #check the owner
+    if Book.objects.filter(id=int(book_id)).first().user == request.user:
         messages.error(request, f"You are the owner of Book {book_id}!")
         return redirect("books:detail", book_id)
     else:

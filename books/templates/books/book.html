@@ -7,6 +7,7 @@
 {% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/library.css' %}">
 <link rel="stylesheet" href="{% static 'css/book_detail.css' %}">
 {% endblock %}
 
@@ -183,7 +184,17 @@
 							<!-- ACTION BUTTONS -->
 							<div class="book-action-buttons">
 
-								{% if book.user.userdetail.email %}
+								{% if book.user.id == request.user.id %}
+
+								<a
+										href="{% url "books:edit_listing" book.id %}"
+										class="btn-book-primary"
+										>
+										<i class="bi bi-chat-dots"></i>
+										Edit Book Infomation
+								</a>
+
+								{% elif book.user.id == request.user.id %}
 
 								<a
 										href="{% url "chats:negotiate"  %}?ownerId={{book.user.id}}&sourceBookId={{ book.id }}"
@@ -300,7 +311,7 @@
 								{% if book.user.userdetail.picture %}
 
 								<img
-										src="{{ book.user.userdetail.picture }}"
+										src="/media/{{ book.user.userdetail.picture }}"
 										alt="{{ book.user.username }}"
 										class="seller-profile-picture"
 										>

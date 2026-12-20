@@ -1,0 +1,174 @@
+{% extends 'layouts/default/page.html' %}
+{% load i18n %}
+{% load static %}
+
+{% block title %}
+Wishlist | BukuSemula
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/wishlist.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="wishlist-page">
+	<div class="wishlist-header">
+		<h1 class="wishlist-title">My Wishlist</h1>
+	</div>
+
+	<div class="wishlist-card">
+		<!-- Filter Tabs & Sort -->
+		<div class="wishlist-toolbar">
+			<nav class="wishlist-tabs" aria-label="Wishlist status filters">
+				<a href="?status=all{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="wishlist-tab {% if current_tab == 'all' or not current_tab %}active{% endif %}">
+					All saved ({{ counts.all|default:0 }})
+				</a>
+				<a href="?status=available{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="wishlist-tab {% if current_tab == 'available' %}active{% endif %}">
+					Available ({{ counts.available|default:0 }})
+				</a>
+				<a href="?status=unavailable{% if current_sort %}&sort={{ current_sort }}{% endif %}"
+				   class="wishlist-tab {% if current_tab == 'unavailable' %}active{% endif %}">
+					Unavailable ({{ counts.unavailable|default:0 }})
+				</a>
+			</nav>
+
+			<form method="get" class="wishlist-sort-form">
+				{% if current_tab %}
+				<input type="hidden" name="status" value="{{ current_tab }}">
+				{% endif %}
+				<select name="sort" class="wishlist-sort-select" onchange="this.form.submit()" aria-label="Sort wishlist">
+					<option value="newest" {% if current_sort == 'newest' or not current_sort %}selected{% endif %}>Newest first</option>
+					<option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+					<option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+					<option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+				</select>
+			</form>
+		</div>
+
+		<!-- Table Header -->
+		<div class="wishlist-table-header">
+			<div class="col-book">Seller</div>
+			<div class="col-book">BOOK</div>
+			<div class="col-price">PRICE</div>
+			<div class="col-availability">AVAILABILITY</div>
+			<div class="col-updated">ADDED TIME</div>
+			<div class="col-actions">ACTIONS</div>
+		</div>
+
+		<!-- Book Rows -->
+		{% for item in listings %}
+		<div class="wishlist-row {% if not item.book.is_available %}is-unavailable{% endif %}">
+			<!-- Seller Column -->
+			<div class="col-seller">
+				<div class="seller-thumb-box">
+					<div class="seller-avatar">
+						{% with avatar=item.book.user.userdetail.picture %}
+						<img src="/media/{{ avatar }}" alt="{{ item.book.user.username }}">
+						{% endwith %}
+						<div class="book-cover-spine"></div>
+					</div>
+				</div>
+
+				<div class="seller-info">
+					<a href="{% url 'accounts:user_detail' item.book.user.userdetail.uuid %}" class="seller=detail">{{ item.book.user.username }}</a>
+					<div class="seller-meta">
+						{{ item.book.location }}
+					</div>
+				</div>
+			</div>
+
+
+			<!-- Book Column -->
+			<div class="col-book">
+				<div class="book-thumb-box">
+					<div class="book-cover-mini">
+						{% with cover=item.book.images.first %}
+						{% if cover and cover.image %}
+						<img src="{{ cover.image.url }}" alt="{{ item.book.title }}">
+						{% else %}
+						<div class="book-cover-fallback-top">
+							<span class="book-cover-edition">{{ item.book.get_language_display }}</span>
+							<span class="book-cover-title">{{ item.book.title }}</span>
+							<span class="book-cover-author">{{ item.book.author }}</span>
+						</div>
+						<div class="book-cover-fallback-art"></div>
+						{% endif %}
+						{% endwith %}
+						<div class="book-cover-spine"></div>
+					</div>
+				</div>
+
+				<div class="book-info">
+					<a href="{% url 'books:detail' item.book.id %}" class="book-title">{{ item.book.title }}</a>
+					<div class="book-meta">
+						{{ item.book.author }} · {{ item.book.get_condition_display }}
+					</div>
+				</div>
+			</div>
+
+			<!-- Price Column -->
+			<div class="col-price">
+				<div class="price-amount">RM {{ item.book.price|floatformat:"-2" }}</div>
+			</div>
+
+			<!-- Availability Column (Read-only status pill) -->
+			<div class="col-availability">
+				<div class="availability-badge">
+					<span class="status-dot"></span>
+					<span>{% if item.book.is_available %}Available{% else %}Unavailable{% endif %}</span>
+				</div>
+			</div>
+
+			<!-- Added Time Column -->
+			<div class="col-updated">
+				{{ item.add_time|timesince }} ago
+			</div>
+
+			<!-- Actions Column -->
+			<div class="col-actions">
+				<a href="{% url 'chats:negotiate' %}?ownerId={{item.book.user.id}}&sourceBookId={{item.book.id}}"
+				   class="btn-chat {% if not item.book.is_available %}disabled{% endif %}"
+				   {% if not item.book.is_available %}aria-disabled="true" tabindex="-1"{% endif %}>
+					Chat
+				</a>
+
+				<form method="post" action="{% url 'wishlists:delete_book' item.id %}" onsubmit="return confirm('Remove this book from your wishlist?');">
+					{% csrf_token %}
+					<button type="submit" class="btn-delete" title="Remove from wishlist" aria-label="Remove {{ item.book.title }}">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+							<polyline points="3 6 5 6 21 6"></polyline>
+							<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+							<path d="M10 11v6"></path>
+							<path d="M14 11v6"></path>
+							<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+						</svg>
+					</button>
+				</form>
+			</div>
+		</div>
+		{% empty %}
+		<div class="wishlist-empty">
+			No books found in your wishlist.
+		</div>
+		{% endfor %}
+	</div>
+	<!-- Bottom Callout Banners -->
+	<div class="wishlist-banners">
+		<div class="banner-tip">
+			<div class="banner-tip-icon">
+				<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+					<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+				</svg>
+			</div>
+			<div class="banner-tip-content">
+				<div class="banner-tip-title">Found a new owner? Update your availability.</div>
+				<div class="banner-tip-text">Mark a book unavailable after you arrange an exchange. You can make it available again at any time.</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+{%endblock%}

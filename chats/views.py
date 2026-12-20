@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
-from django.http import HttpResponseBadRequest, JsonResponse
+from django.http import HttpResponseBadRequest, JsonResponse, HttpResponseRedirect
 from django.core.files.storage import default_storage
 
 import json
@@ -111,6 +111,9 @@ def index(request):
 def negotiate(request):
     owner_id = request.GET.get("ownerId", 0)
     book_id = request.GET.get("sourceBookId", 0)
+    if int(owner_id) == request.user.id:
+        messages.error(request, "You are the owner!")
+        return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
     try:
         owner = User.objects.filter(pk=owner_id).first()
         book = Book.objects.filter(pk=book_id).first()

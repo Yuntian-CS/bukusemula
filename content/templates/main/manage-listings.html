@@ -22,7 +22,7 @@ List Management | BukuSemula
 			</p>
 		</div>
 
-		<a href="{% url 'sell' %}" class="btn btn-brand d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0">
+		<a href="{% url 'books:sell' %}" class="btn btn-brand d-inline-flex align-items-center justify-content-center gap-2 flex-shrink-0">
 			<svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<line x1="12" y1="5" x2="12" y2="19"></line>
 				<line x1="5" y1="12" x2="19" y2="12"></line>
@@ -209,7 +209,7 @@ List Management | BukuSemula
 								<!-- Update 'update_listing_status' to your URL pattern name -->
 								<ul class="dropdown-menu shadow-sm w-100">
 									<li>
-										<form method="post" action="{% url 'update_listing_status' listing.pk %}">
+										<form method="post" action="{% url 'books:update_listing_status' listing.pk %}">
 											{% csrf_token %}
 											<input type="hidden" name="is_available" value="true">
 											<button type="submit" class="dropdown-item d-flex align-items-center gap-2">
@@ -218,7 +218,7 @@ List Management | BukuSemula
 										</form>
 									</li>
 									<li>
-										<form method="post" action="{% url 'update_listing_status' listing.pk %}">
+										<form method="post" action="{% url 'books:update_listing_status' listing.pk %}">
 											{% csrf_token %}
 											<input type="hidden" name="is_available" value="false">
 											<button type="submit" class="dropdown-item d-flex align-items-center gap-2">
@@ -243,7 +243,7 @@ List Management | BukuSemula
 						<!-- Actions Column -->
 						<td class="col-actions pe-4">
 							<div class="d-flex align-items-center gap-2">
-								<a href="{% url 'edit_listing' listing.pk %}" class="btn btn-action-edit d-inline-flex align-items-center gap-2">
+								<a href="{% url 'books:edit_listing' listing.pk %}" class="btn btn-action-edit d-inline-flex align-items-center gap-2">
 									<svg class="action-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 										<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
 										<path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
@@ -251,7 +251,7 @@ List Management | BukuSemula
 									<span>Edit</span>
 								</a>
 
-								<form method="post" action="{% url 'delete_listing' listing.pk %}" class="d-inline"
+								<form method="post" action="{% url 'books:delete_listing' listing.pk %}" class="d-inline"
 																   onsubmit="return confirm('Delete this listing?');">
 									{% csrf_token %}
 									<button type="submit" class="btn btn-action-delete d-inline-flex align-items-center justify-content-center"

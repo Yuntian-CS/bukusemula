@@ -47,7 +47,7 @@ Library | BukuSemula
 	</div>
 	{% endif %}
 
-	<form method="POST" enctype="multipart/form-data" action="{% url 'sell' %}" id="book-list-form">
+	<form method="POST" enctype="multipart/form-data" action="{% url 'books:sell' %}" id="book-list-form">
 
 		{% csrf_token %}
 
