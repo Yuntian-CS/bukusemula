@@ -2,7 +2,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from main.views import ChangeLanguageView, FAQView, AboutView, HelpView, CreditsView, IndexPageView
+from .views import ChangeLanguageView, FAQView, AboutView, HelpView, CreditsView, IndexPageView
 # myproject/urls.py (your main root urls.py)
 from django.urls import path, include
 from django.http import HttpResponse
@@ -20,11 +20,19 @@ urlpatterns = [
     path("credits/", CreditsView.as_view(),name="credits"),
 
     path("accounts/", include("accounts.urls")),
-    path("books/", include('books.urls')),
 
-    path("wishlists/", include('wishlists.urls')),
-    path("chats/", include('chats.urls')),
+    #books
+    path("books/", include('books.urls')),
+    path("search/", include('search.urls')),
     path("categories/", include('categories.urls')),
+    
+    #sellers
+    path("listings/", include("listings.urls")),
+
+    #wishlist
+    path("wishlists/", include('wishlists.urls')),
+    #chat
+    path("chats/", include('chats.urls')),
 
 
     ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

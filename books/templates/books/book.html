@@ -187,7 +187,7 @@
 								{% if book.user.id == request.user.id %}
 
 								<a
-										href="{% url "books:edit_listing" book.id %}"
+										href="{% url "listings:edit" book.id %}"
 										class="btn-book-primary"
 										>
 										<i class="bi bi-chat-dots"></i>

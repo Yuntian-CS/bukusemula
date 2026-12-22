@@ -155,7 +155,7 @@
 
 													<a
 															class="dropdown-item"
-															href="{% url 'books:manage-listings' %}"
+															href="{% url 'listings:index' %}"
 															>
 															{% translate 'My listing' %}
 													</a>
@@ -250,7 +250,7 @@
 
 						<a
 								class="btn btn-outline-success"
-								href="{% url 'books:sell' %}"
+								href="{% url 'listings:sell' %}"
 								>
 								{% translate 'List books' %}
 						</a>
@@ -297,7 +297,7 @@
 									class="d-flex"
 									role="search"
 									method="GET"
-									action="{% url 'books:index' %}"
+									action="{% url 'search:index' %}"
 									>
 
 									<input

@@ -74,5 +74,3 @@ class BookImageForm(forms.ModelForm):
                     )
                 }
 
-class SearchForm(forms.Form):
-    q = forms.CharField(max_length=100)
