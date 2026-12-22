@@ -1,0 +1,17 @@
+# Byte-compiled / optimized / DLL files
+bukusemula/__pycache__/
+bukusemula/conf/development/settings.py
+bukusemula/conf/production/settings.py
+bukusemula/conf//settings.py
+Realtime-Chatapp-project-main/
+mysite/
+simple-django-login-and-register/
+django-ajax-xhr/
+app/
+secrets/
+.dj/
+bukusemula/firebase_utils.py
+content/assets/js/firebase-messaging-sw.js
+content/templates/test-firebase.html
+*.py[codz]
+github-projects/
