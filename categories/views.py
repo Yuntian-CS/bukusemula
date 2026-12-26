@@ -6,6 +6,7 @@ from django.db.models import Count, Prefetch, Q
 from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.utils.http import urlencode
+from django.utils.translation import gettext as _, gettext_noop
 
 from books.models import Book, BookImage
 
@@ -17,122 +18,144 @@ def index(request):
     return render(request, "categories/index.html")
 
 # Format: "slug": ("Category Name", "Required Language or None")
+# Mark labels for extraction without translating stored filter values.
 CATEGORY_SLUG_MAP = {
         # Textbooks
-        "primary-secondary": ("Primary & Secondary School", None),
-        "pre-university": ("Pre-University & Exam Prep", None),
-        "computer-science-it": ("Computer Science & IT", None),
-        "engineering-mathematics": ("Engineering & Mathematics", None),
-        "business-finance-accounting": ("Business, Finance & Accounting", None),
-        "medicine-health-sciences": ("Medicine & Health Sciences", None),
-        "law-social-sciences": ("Law & Social Sciences", None),
-        "dictionaries-language": ("Dictionaries & Language Reference", None),
-        "guide-books": ("Guide Books", None),
+        "primary-secondary": (gettext_noop("Primary & Secondary School"), None),
+        "pre-university": (gettext_noop("Pre-University & Exam Prep"), None),
+        "computer-science-it": (gettext_noop("Computer Science & IT"), None),
+        "engineering-mathematics": (gettext_noop("Engineering & Mathematics"), None),
+        "business-finance-accounting": (gettext_noop("Business, Finance & Accounting"), None),
+        "medicine-health-sciences": (gettext_noop("Medicine & Health Sciences"), None),
+        "law-social-sciences": (gettext_noop("Law & Social Sciences"), None),
+        "dictionaries-language": (gettext_noop("Dictionaries & Language Reference"), None),
+        "guide-books": (gettext_noop("Guide Books"), None),
 
         # General Books
-        "self-help": ("Self-Help", None),
-        "popular-science": ("Popular Science", None),
-        "humanities-biographies": ("Humanities & Biographies", None),
-        "history": ("History", None),
-        "psychology": ("Psychology", None),
-        "religion-belief": ("Religion & Belief", None),
-        "food-drink": ("Food & Drink", None),
-        "islamic-references": ("Islamic References", None),
+        "self-help": (gettext_noop("Self-Help"), None),
+        "popular-science": (gettext_noop("Popular Science"), None),
+        "humanities-biographies": (gettext_noop("Humanities & Biographies"), None),
+        "history": (gettext_noop("History"), None),
+        "psychology": (gettext_noop("Psychology"), None),
+        "religion-belief": (gettext_noop("Religion & Belief"), None),
+        "food-drink": (gettext_noop("Food & Drink"), None),
+        "islamic-references": (gettext_noop("Islamic References"), None),
 
         # Malay (strictly language="Malay")
-        "novel": ("Novel", "Malay"),
-        "cinta": ("Cinta", "Malay"),
-        "adaptasi": ("Adaptasi", "Malay"),
-        "cerpen-drama": ("Cerpen / Drama", "Malay"),
-        "misteri-thriller": ("Misteri / Thriller", "Malay"),
-        "islamik": ("Islamik", "Malay"),
-        "motivasi": ("Motivasi", "Malay"),
-        "sastera": ("Sastera", "Malay"),
-        "antalogi-puisi": ("Antalogi Puisi", "Malay"),
-        "terjemahan": ("Terjemahan", "Malay"),
-        "pengembaraan": ("Pengembaraan", "Malay"),
-        "sejarah": ("Sejarah", "Malay"),
-        "kisah-benar": ("Kisah Benar", "Malay"),
-        "lain-lain": ("Lain-Lain", "Malay"),
+        "novel": (gettext_noop("Novel"), "Malay"),
+        "cinta": (gettext_noop("Cinta"), "Malay"),
+        "adaptasi": (gettext_noop("Adaptasi"), "Malay"),
+        "cerpen-drama": (gettext_noop("Cerpen / Drama"), "Malay"),
+        "misteri-thriller": (gettext_noop("Misteri / Thriller"), "Malay"),
+        "islamik": (gettext_noop("Islamik"), "Malay"),
+        "motivasi": (gettext_noop("Motivasi"), "Malay"),
+        "sastera": (gettext_noop("Sastera"), "Malay"),
+        "antalogi-puisi": (gettext_noop("Antalogi Puisi"), "Malay"),
+        "terjemahan": (gettext_noop("Terjemahan"), "Malay"),
+        "pengembaraan": (gettext_noop("Pengembaraan"), "Malay"),
+        "sejarah": (gettext_noop("Sejarah"), "Malay"),
+        "kisah-benar": (gettext_noop("Kisah Benar"), "Malay"),
+        "lain-lain": (gettext_noop("Lain-Lain"), "Malay"),
 
         # Chinese (strictly language="Chinese")
-        "general-interest": ("General Interest", "Chinese"),
-        "business-finance": ("Business & Finance", "Chinese"),
-        "chinese-self-help": ("Self-Help", "Chinese"),
-        "fiction": ("Fiction", "Chinese"),
-        "humanities": ("Humanities", "Chinese"),
-        "lifestyle": ("Lifestyle", "Chinese"),
-        "children-books": ("Children Books", "Chinese"),
-        "toddler-preschool": ("Toddler / Preschool", "Chinese"),
-        "comics": ("Comics", "Chinese"),
+        "general-interest": (gettext_noop("General Interest"), "Chinese"),
+        "business-finance": (gettext_noop("Business & Finance"), "Chinese"),
+        "chinese-self-help": (gettext_noop("Self-Help"), "Chinese"),
+        "fiction": (gettext_noop("Fiction"), "Chinese"),
+        "humanities": (gettext_noop("Humanities"), "Chinese"),
+        "lifestyle": (gettext_noop("Lifestyle"), "Chinese"),
+        "children-books": (gettext_noop("Children Books"), "Chinese"),
+        "toddler-preschool": (gettext_noop("Toddler / Preschool"), "Chinese"),
+        "comics": (gettext_noop("Comics"), "Chinese"),
         }
 
 MAIN_CATEGORY_GROUPS = {
         "textbooks": {
-            "label": "Textbooks",
+            "label": gettext_noop("Textbooks"),
             "language": None,
             "subcategories": [
-                "Primary & Secondary School",
-                "Pre-University & Exam Prep",
-                "Computer Science & IT",
-                "Engineering & Mathematics",
-                "Business, Finance & Accounting",
-                "Medicine & Health Sciences",
-                "Law & Social Sciences",
-                "Dictionaries & Language Reference",
-                "Guide Books",
+                gettext_noop("Primary & Secondary School"),
+                gettext_noop("Pre-University & Exam Prep"),
+                gettext_noop("Computer Science & IT"),
+                gettext_noop("Engineering & Mathematics"),
+                gettext_noop("Business, Finance & Accounting"),
+                gettext_noop("Medicine & Health Sciences"),
+                gettext_noop("Law & Social Sciences"),
+                gettext_noop("Dictionaries & Language Reference"),
+                gettext_noop("Guide Books"),
                 ],
             },
         "general-books": {
-            "label": "General Books",
+            "label": gettext_noop("General Books"),
             "language": None,
             "subcategories": [
-                "Self-Help",
-                "Popular Science",
-                "Humanities & Biographies",
-                "History",
-                "Psychology",
-                "Religion & Belief",
-                "Food & Drink",
-                "Islamic References",
+                gettext_noop("Self-Help"),
+                gettext_noop("Popular Science"),
+                gettext_noop("Humanities & Biographies"),
+                gettext_noop("History"),
+                gettext_noop("Psychology"),
+                gettext_noop("Religion & Belief"),
+                gettext_noop("Food & Drink"),
+                gettext_noop("Islamic References"),
                 ],
             },
         "malay": {
-            "label": "Malay",
+            "label": gettext_noop("Malay"),
             "language": "Malay",
             "subcategories": [
-                "Novel",
-                "Cinta",
-                "Adaptasi",
-                "Cerpen / Drama",
-                "Misteri / Thriller",
-                "Islamik",
-                "Motivasi",
-                "Sastera",
-                "Antalogi Puisi",
-                "Terjemahan",
-                "Pengembaraan",
-                "Sejarah",
-                "Kisah Benar",
-                "Lain-Lain",
+                gettext_noop("Novel"),
+                gettext_noop("Cinta"),
+                gettext_noop("Adaptasi"),
+                gettext_noop("Cerpen / Drama"),
+                gettext_noop("Misteri / Thriller"),
+                gettext_noop("Islamik"),
+                gettext_noop("Motivasi"),
+                gettext_noop("Sastera"),
+                gettext_noop("Antalogi Puisi"),
+                gettext_noop("Terjemahan"),
+                gettext_noop("Pengembaraan"),
+                gettext_noop("Sejarah"),
+                gettext_noop("Kisah Benar"),
+                gettext_noop("Lain-Lain"),
                 ],
             },
         "chinese": {
-                "label": "Chinese",
+                "label": gettext_noop("Chinese"),
                 "language": "Chinese",
                 "subcategories": [
-                    "General Interest",
-                    "Business & Finance",
-                    "Self-Help",
-                    "Fiction",
-                    "Humanities",
-                    "Lifestyle",
-                    "Children Books",
-                    "Toddler / Preschool",
-                    "Comics",
+                    gettext_noop("General Interest"),
+                    gettext_noop("Business & Finance"),
+                    gettext_noop("Self-Help"),
+                    gettext_noop("Fiction"),
+                    gettext_noop("Humanities"),
+                    gettext_noop("Lifestyle"),
+                    gettext_noop("Children Books"),
+                    gettext_noop("Toddler / Preschool"),
+                    gettext_noop("Comics"),
                     ],
                 },
 }
+
+def _category_label(value):
+    """Return a translated display label without changing the stored value."""
+    key = value.strip().lower()
+
+    if key in MAIN_CATEGORY_GROUPS:
+        return _(MAIN_CATEGORY_GROUPS[key]["label"])
+
+    if key in CATEGORY_SLUG_MAP:
+        return _(CATEGORY_SLUG_MAP[key][0])
+
+    for label, required_language in CATEGORY_SLUG_MAP.values():
+        if label.lower() == key:
+            return _(label)
+
+    for group in MAIN_CATEGORY_GROUPS.values():
+        if group["label"].lower() == key:
+            return _(group["label"])
+
+    return value
+
 
 def _build_category_q(raw_values):
     """
@@ -210,6 +233,12 @@ def goto_category(request, category):
             .annotate(count=Count("id"))
             .order_by("category")
             )
+
+    # Preserve the original category value for filtering, translate only its label.
+    categories = [
+            {**item, "label": _category_label(item["category"])}
+            for item in categories
+            ]
 
     selected_category = request.GET.get("category", "").strip()
     if selected_category:
@@ -311,7 +340,7 @@ def goto_category(request, category):
     querystring = query_params.urlencode()
 
     context = {
-            "current_category": current_category,
+            "current_category": _category_label(current_category),
             "category_slug": slug,
             "categories": categories,
             "selected_category": selected_category,

@@ -18,13 +18,13 @@
 	<div class="container-fluid px-4 px-lg-5 py-4">
 
 		<!-- BREADCRUMB -->
-		<nav aria-label="breadcrumb" class="mb-4">
+		<nav aria-label="{% translate 'Breadcrumb' %}" class="mb-4">
 
 			<ol class="breadcrumb detail-breadcrumb">
 
 				<li class="breadcrumb-item">
 					<a href="{% url 'books:index' %}">
-						Browse Books
+						{% translate 'Browse Books' %}
 					</a>
 				</li>
 
@@ -73,7 +73,7 @@
 
 									<div class="no-book-image">
 										<i class="bi bi-book"></i>
-										<span>No book image available</span>
+										<span>{% translate 'No book image available' %}</span>
 									</div>
 
 									{% endif %}
@@ -84,8 +84,10 @@
 									<div class="image-counter">
 										<i class="bi bi-images"></i>
 
-										<span id="image-counter">
-											1 / {{ book_images|length }} photos
+										{% blocktranslate with current="__CURRENT__" total=book_images|length asvar counter_format %}{{ current }} / {{ total }} photos{% endblocktranslate %}
+
+										<span id="image-counter" data-counter-format="{{ counter_format|force_escape }}">
+											{% blocktranslate with current=1 total=book_images|length %}{{ current }} / {{ total }} photos{% endblocktranslate %}
 										</span>
 									</div>
 
@@ -106,12 +108,12 @@
 									class="thumbnail-button {% if forloop.first %}active{% endif %}"
 									data-image-url="{{ image.image.url }}"
 									data-image-index="{{ forloop.counter }}"
-									aria-label="View book photo {{ forloop.counter }}"
+									aria-label="{% blocktranslate with number=forloop.counter %}View book photo {{ number }}{% endblocktranslate %}"
 									>
 
 									<img
 											src="{{ image.image.url }}"
-											alt="{{ book.title }} photo {{ forloop.counter }}"
+											alt="{% blocktranslate with title=book.title number=forloop.counter %}{{ title }} photo {{ number }}{% endblocktranslate %}"
 											>
 
 							</button>
@@ -123,8 +125,10 @@
 								{% endif %}
 
 								<p class="gallery-caption">
+								{% blocktranslate trimmed %}
 								Photos shared by the seller.
 								Ask for more details through the contact option.
+								{% endblocktranslate %}
 								</p>
 
 					</section>
@@ -140,11 +144,11 @@
 							<div class="book-status-badges">
 
 								<span class="status-badge for-sale">
-									For sale
+									{% translate 'For sale' %}
 								</span>
 
 								<span class="status-badge available">
-									Available
+									{% translate 'Available' %}
 								</span>
 
 							</div>
@@ -191,7 +195,7 @@
 										class="btn-book-primary"
 										>
 										<i class="bi bi-chat-dots"></i>
-										Edit Book Infomation
+										{% translate 'Edit Book Information' %}
 								</a>
 
 								{% elif book.user.id == request.user.id %}
@@ -201,7 +205,7 @@
 										class="btn-book-primary"
 										>
 										<i class="bi bi-chat-dots"></i>
-										Make an offer
+										{% translate 'Make an offer' %}
 								</a>
 
 								<a
@@ -209,7 +213,7 @@
 										class="btn-book-secondary"
 										>
 										<i class="bi bi-envelope"></i>
-										Add to Wishlist
+										{% translate 'Add to Wishlist' %}
 								</a>
 
 								{% else %}
@@ -219,7 +223,7 @@
 										class="btn-book-primary"
 										>
 										<i class="bi bi-person"></i>
-										View seller profile
+										{% translate 'View seller profile' %}
 								</a>
 
 								{% endif %}
@@ -237,7 +241,7 @@
 								<div>
 
 									<span class="detail-label">
-										Condition
+										{% translate 'Condition' %}
 									</span>
 
 									<strong>
@@ -252,7 +256,7 @@
 							<!-- ABOUT BOOK -->
 							<div class="about-book">
 
-								<h5>About this book</h5>
+								<h5>{% translate 'About this book' %}</h5>
 
 								<p>
 								{{ book.description|linebreaksbr }}
@@ -269,7 +273,7 @@
 									<i class="bi bi-geo-alt"></i>
 
 									<span>
-										Meet at {{ book.location }}
+										{% blocktranslate with location=book.location %}Meet at {{ location }}{% endblocktranslate %}
 									</span>
 
 								</div>
@@ -279,7 +283,7 @@
 									<i class="bi bi-clock"></i>
 
 									<span>
-										Listed {{ book.pub_date|timesince }} ago
+										{% blocktranslate with elapsed=book.pub_date|timesince %}Listed {{ elapsed }} ago{% endblocktranslate %}
 									</span>
 
 								</div>
@@ -299,7 +303,7 @@
 					<div class="seller-card">
 
 						<div class="seller-card-heading">
-							MEET THE OWNER
+							{% translate 'MEET THE OWNER' %}
 						</div>
 
 
@@ -339,7 +343,7 @@
 											</a>
 
 												<span class="seller-verification">
-													BukuSemula Member
+													{% translate 'BukuSemula Member' %}
 												</span>
 
 										</div>
@@ -359,8 +363,7 @@
 							{% endif %}
 
 							<p>
-							Member since
-							{{ book.user.date_joined|date:"F Y" }}
+							{% blocktranslate with joined=book.user.date_joined|date:"F Y" %}Member since {{ joined }}{% endblocktranslate %}
 							</p>
 
 						</div>
@@ -370,20 +373,23 @@
 
 
 						<p class="seller-contact-caption">
+						{% blocktranslate trimmed %}
 						Interested in this textbook?
 						Contact the owner for more information.
+						{% endblocktranslate %}
 						</p>
 
 
 						<!-- CONTACT OWNER -->
 						{% if book.user.userdetail.email %}
 
+						{% autoescape off %}{% blocktranslate with title=book.title asvar enquiry_subject %}Enquiry about {{ title }}{% endblocktranslate %}{% endautoescape %}
 						<a
-								href="mailto:{{ book.user.userdetail.email }}?subject=Enquiry about {{ book.title|urlencode }}"
+								href="mailto:{{ book.user.userdetail.email }}?subject={{ enquiry_subject|urlencode:'' }}"
 								class="seller-contact-button"
 								>
 								<i class="bi bi-chat-dots"></i>
-								Contact Owner
+								{% translate 'Contact Owner' %}
 						</a>
 
 						{% else %}
@@ -393,7 +399,7 @@
 								class="seller-contact-button"
 								>
 								<i class="bi bi-person"></i>
-								View Seller Profile
+								{% translate 'View seller profile' %}
 						</a>
 
 						{% endif %}
@@ -403,7 +409,7 @@
 								href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
 								class="seller-view-profile"
 								>
-								View {{ book.user.username }}'s profile
+								{% blocktranslate with username=book.user.username %}View {{ username }}'s profile{% endblocktranslate %}
 								<i class="bi bi-arrow-up-right"></i>
 						</a>
 
@@ -426,10 +432,10 @@
 
 				<div class="similar-heading">
 
-					<h2>Similar listings</h2>
+					<h2>{% translate 'Similar listings' %}</h2>
 
 					<a href="{% url 'books:index' %}">
-						Browse all books
+						{% translate 'Browse all books' %}
 						<i class="bi bi-arrow-right"></i>
 					</a>
 
@@ -494,7 +500,7 @@
 
 				if (imageCounter) {
 					imageCounter.textContent =
-						imageIndex + " / " + thumbnails.length + " photos";
+						imageCounter.dataset.counterFormat.replace("__CURRENT__", imageIndex);
 				}
 
 			});
@@ -506,4 +512,3 @@
 </script>
 
 {% endblock %}
-

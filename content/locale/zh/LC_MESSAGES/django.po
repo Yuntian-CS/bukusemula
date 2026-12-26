@@ -1,4 +1,3 @@
-# SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
@@ -7,15 +6,16 @@ msgid ""
 msgstr ""
 "Project-Id-Version: BukuSemula\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:54+0800\n"
-"PO-Revision-Date: 2026-12-26 14:00+0800\n"
+"POT-Creation-Date: 2026-12-26 18:16+0800\n"
+"PO-Revision-Date: 2026-12-26 16:30+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
-"Language: zh_Hans\n"
+"Language: zh\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
 #: accounts/forms.py:25
 #: github-projects/simple-django-login-and-register/source/accounts/forms.py:25
 msgid "Password"
@@ -162,6 +162,87 @@ msgstr "您收到此电子邮件是因为您请求重置账户密码。"
 msgid "Please, go to the following page and choose a new password:"
 msgstr "请前往以下页面并设置新密码："
 
+#: accounts/templates/accounts/index.html:6
+#: accounts/templates/accounts/index.html:40
+#: content/templates/layouts/default/page.html:171
+msgid "My Account"
+msgstr "我的账户"
+
+#: accounts/templates/accounts/index.html:23
+#: accounts/templates/accounts/profile/index.html:28
+#: books/templates/books/book.html:21 search/templates/search/index.html:18
+msgid "Breadcrumb"
+msgstr "面包屑导航"
+
+#: accounts/templates/accounts/index.html:25
+#: accounts/templates/accounts/profile/index.html:30
+#: search/templates/search/index.html:21 content/templates/main/index.html:6
+msgid "Home"
+msgstr "首页"
+
+#: accounts/templates/accounts/index.html:29
+#: accounts/templates/accounts/profile/index.html:34
+msgid "Account"
+msgstr "账户"
+
+#: accounts/templates/accounts/index.html:68
+#: accounts/templates/accounts/profile/index.html:222
+msgid "Verified student"
+msgstr "已认证学生"
+
+#: accounts/templates/accounts/index.html:86
+#: accounts/templates/accounts/profile/index.html:240
+msgid "Listed books"
+msgstr "已发布的书籍"
+
+#: accounts/templates/accounts/index.html:99
+msgid "Published Books"
+msgstr "已公开发布的书籍"
+
+#: accounts/templates/accounts/index.html:112
+#: accounts/templates/accounts/profile/index.html:6
+#: content/templates/layouts/default/page.html:183
+msgid "My Profile"
+msgstr "我的个人资料"
+
+#: accounts/templates/accounts/index.html:151
+#: accounts/templates/accounts/log_out_confirm.html:7
+#: accounts/templates/accounts/log_out_confirm.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:15
+#: content/templates/layouts/default/page.html:205
+msgid "Log out"
+msgstr "退出登录"
+
+#: accounts/templates/accounts/index.html:175
+msgid "My Listing"
+msgstr "我的书籍列表"
+
+#: accounts/templates/accounts/index.html:180
+msgid "Create a new listing"
+msgstr "发布新书籍"
+
+#: accounts/templates/accounts/index.html:224
+msgid "You haven't listed any books yet."
+msgstr "您尚未发布任何书籍。"
+
+#: accounts/templates/accounts/index.html:228
+msgid "List a textbook"
+msgstr "发布教材"
+
+#: accounts/templates/accounts/index.html:252
+msgid "Order History"
+msgstr "订单记录"
+
+#: accounts/templates/accounts/index.html:272
+#, python-format
+msgid "Order #%(order_id)s"
+msgstr "订单 #%(order_id)s"
+
+#: accounts/templates/accounts/index.html:288
+msgid "None"
+msgstr "暂无"
+
 #: accounts/templates/accounts/log_in.html:7
 #: accounts/templates/accounts/log_in.html:14
 #: accounts/templates/accounts/remind_username.html:22
@@ -208,14 +289,6 @@ msgstr "感谢您今天访问本站。"
 msgid "Log in again"
 msgstr "重新登录"
 
-#: accounts/templates/accounts/log_out_confirm.html:7
-#: accounts/templates/accounts/log_out_confirm.html:15
-#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:7
-#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:15
-#: content/templates/layouts/default/page.html:205
-msgid "Log out"
-msgstr "退出登录"
-
 #: accounts/templates/accounts/log_out_confirm.html:10
 #: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:10
 msgid "Confirm this action:"
@@ -240,6 +313,7 @@ msgid "Change"
 msgstr "更改"
 
 #: accounts/templates/accounts/profile/change_password.html:7
+#: accounts/templates/accounts/profile/index.html:135
 #: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_password.html:7
 msgid "Change password"
 msgstr "更改密码"
@@ -248,6 +322,92 @@ msgstr "更改密码"
 #: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_profile.html:7
 msgid "Change profile"
 msgstr "编辑个人资料"
+
+#: accounts/templates/accounts/profile/index.html:14
+msgid "Email not provided"
+msgstr "未提供电子邮件地址"
+
+#: accounts/templates/accounts/profile/index.html:15
+#: accounts/templates/accounts/profile/index.html:349
+msgid "Not provided"
+msgstr "未提供"
+
+#: accounts/templates/accounts/profile/index.html:16
+msgid "Are you sure you want to deactivate your account?"
+msgstr "确定要停用您的账户吗？"
+
+#: accounts/templates/accounts/profile/index.html:38
+msgid "Profile"
+msgstr "个人资料"
+
+#: accounts/templates/accounts/profile/index.html:42
+msgid "My profile"
+msgstr "我的个人资料"
+
+#: accounts/templates/accounts/profile/index.html:64
+msgid "Student information"
+msgstr "学生信息"
+
+#: accounts/templates/accounts/profile/index.html:69
+msgid "University"
+msgstr "大学"
+
+#: accounts/templates/accounts/profile/index.html:73
+msgid "Universiti Kebangsaan Malaysia"
+msgstr "马来西亚国立大学"
+
+#: accounts/templates/accounts/profile/index.html:83
+msgid "Study field"
+msgstr "学习领域"
+
+#: accounts/templates/accounts/profile/index.html:108
+msgid "University email"
+msgstr "大学电子邮件"
+
+#: accounts/templates/accounts/profile/index.html:120
+msgid "Your email is private and isn't shown to other students."
+msgstr "您的电子邮件地址属于私人信息，不会向其他学生显示。"
+
+#: accounts/templates/accounts/profile/index.html:155
+msgid "Sign out"
+msgstr "退出登录"
+
+#: accounts/templates/accounts/profile/index.html:179
+msgid "Deactivate account"
+msgstr "停用账户"
+
+#: accounts/templates/accounts/profile/index.html:253
+#: listings/templates/listings/index.html:65
+msgid "Available now"
+msgstr "当前可售"
+
+#: accounts/templates/accounts/profile/index.html:269
+msgid "Edit profile"
+msgstr "编辑个人资料"
+
+#: accounts/templates/accounts/profile/index.html:287
+msgid "Name:"
+msgstr "姓名："
+
+#: accounts/templates/accounts/profile/index.html:304
+msgid "Username:"
+msgstr "用户名："
+
+#: accounts/templates/accounts/profile/index.html:317
+msgid "Study Fields:"
+msgstr "学习领域："
+
+#: accounts/templates/accounts/profile/index.html:329
+msgid "Email:"
+msgstr "电子邮件："
+
+#: accounts/templates/accounts/profile/index.html:342
+msgid "Phone Number:"
+msgstr "电话号码："
+
+#: accounts/templates/accounts/profile/index.html:359
+msgid "Joined Time:"
+msgstr "加入时间："
 
 #: accounts/templates/accounts/remind_username.html:7
 #: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/remind_username.html:7
@@ -305,7 +465,9 @@ msgstr "您应该很快就能收到。"
 msgid ""
 "If you don't receive an email, please make sure you've entered the address "
 "you signed up with, and check your spam folder."
-msgstr "如果您没有收到电子邮件，请确认输入的是注册时使用的地址，并检查垃圾邮件文件夹。"
+msgstr ""
+"如果您没有收到电子邮件，请确认输入的是注册时使用的地址，并检查垃圾邮件文件"
+"夹。"
 
 #: accounts/templates/accounts/sign_up.html:7
 #: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/sign_up.html:7
@@ -387,114 +549,247 @@ msgstr "您的密码已更改。"
 msgid "Your password has been set. You may go ahead and log in now."
 msgstr "您的密码已设置成功。现在可以登录。"
 
-#: books/models.py:11
+#: books/models.py:12
 msgid "ID"
 msgstr "编号"
 
-#: books/models.py:15 bukusemula/conf/development/settings.py:170
+#: books/models.py:16 bukusemula/conf/development/settings.py:175
 #: bukusemula/conf/production/settings.py:112
 #: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:120
 #: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:112
+#: listings/templates/listings/edit.html:152
+#: listings/templates/listings/sell.html:151
+#: listings/templates/listings/sell.html:155
+#: listings/templates/listings/sell.html:505
 msgid "English"
 msgstr "英语"
 
-#: books/models.py:16 bukusemula/conf/development/settings.py:171
+#: books/models.py:17 bukusemula/conf/development/settings.py:176
+#: categories/views.py:103 listings/templates/listings/edit.html:153
+#: listings/templates/listings/sell.html:156
+#: content/templates/layouts/default/page.html:376
 msgid "Malay"
 msgstr "马来语"
 
-#: books/models.py:17
+#: books/models.py:18 categories/views.py:123
+#: listings/templates/listings/edit.html:154
+#: listings/templates/listings/sell.html:157
+#: content/templates/layouts/default/page.html:401
 msgid "Chinese"
 msgstr "中文"
 
-#: books/models.py:23 content/templates/layouts/default/page.html:64
+#: books/models.py:24 listings/templates/listings/edit.html:150
+#: content/templates/layouts/default/page.html:64
 msgid "Language"
 msgstr "语言"
 
-#: books/models.py:29
+#: books/models.py:30
 msgid "Title"
 msgstr "书名"
 
-#: books/models.py:34
+#: books/models.py:35 listings/templates/listings/edit.html:161
+#: listings/templates/listings/sell.html:195
+#: search/templates/search/index.html:94
 msgid "Author"
 msgstr "作者"
 
-#: books/models.py:39
+#: books/models.py:40 listings/templates/listings/edit.html:175
+#: listings/templates/listings/sell.html:216
+#: search/templates/search/index.html:55
 msgid "Category"
 msgstr "类别"
 
-#: books/models.py:44
+#: books/models.py:45 listings/templates/listings/edit.html:190
+#: listings/templates/listings/sell.html:237
 msgid "Description"
 msgstr "描述"
 
-#: books/models.py:49
+#: books/models.py:50 listings/templates/listings/edit.html:212
+#: listings/templates/listings/sell.html:287
 msgid "Like New"
 msgstr "近全新"
 
-#: books/models.py:50
+#: books/models.py:51 listings/templates/listings/edit.html:222
+#: listings/templates/listings/sell.html:308
+#: listings/templates/listings/sell.html:530
 msgid "Good"
 msgstr "良好"
 
-#: books/models.py:51
+#: books/models.py:52 listings/templates/listings/edit.html:232
+#: listings/templates/listings/sell.html:329
 msgid "Fair"
 msgstr "一般"
 
-#: books/models.py:57
+#: books/models.py:58 books/templates/books/book.html:244
+#: listings/templates/listings/edit.html:206
+#: listings/templates/listings/sell.html:269
+#: search/templates/search/index.html:181
 msgid "Condition"
 msgstr "品相"
 
-#: books/models.py:64
+#: books/models.py:65 wishlists/templates/wishlists/index.html:54
 msgid "Price"
 msgstr "价格"
 
-#: books/models.py:71
+#: books/models.py:72
 msgid "Location"
 msgstr "地点"
 
-#: books/models.py:78
+#: books/models.py:79 wishlists/templates/wishlists/index.html:52
 msgid "Seller"
 msgstr "卖家"
 
-#: books/models.py:84
+#: books/models.py:85 listings/templates/listings/edit.html:28
+#: listings/templates/listings/edit.html:288
+#: listings/templates/listings/edit.html:335
+#: listings/templates/listings/index.html:236
 msgid "Published"
 msgstr "已发布"
 
-#: books/models.py:90
+#: books/models.py:91 books/templates/books/book.html:151
+#: listings/templates/listings/index.html:203
+#: listings/templates/listings/index.html:217
+#: wishlists/templates/wishlists/index.html:26
+#: wishlists/templates/wishlists/index.html:119
 msgid "Available"
 msgstr "可售"
 
-#: books/models.py:96
+#: books/models.py:97
 msgid "Publication Date"
 msgstr "发布日期"
 
-#: books/models.py:100 books/models.py:113
+#: books/models.py:101 books/models.py:116
+#: wishlists/templates/wishlists/index.html:53
+#: wishlists/templates/wishlists/index.html:102
 msgid "Book"
 msgstr "书籍"
 
-#: books/models.py:101
+#: books/models.py:102 search/templates/search/index.html:24
 msgid "Books"
 msgstr "书籍"
 
-#: books/models.py:120
+#: books/models.py:123 chats/templates/chats/index.html:83
 msgid "Image"
 msgstr "图片"
 
-#: books/models.py:125
+#: books/models.py:128
 msgid "Primary Image"
 msgstr "主图"
 
-#: books/models.py:130
+#: books/models.py:133
 msgid "Upload Date"
 msgstr "上传日期"
 
-#: books/models.py:135
+#: books/models.py:138
 msgid "Book Image"
 msgstr "书籍图片"
 
-#: books/models.py:136
+#: books/models.py:139
 msgid "Book Images"
 msgstr "书籍图片"
 
-#: bukusemula/conf/development/settings.py:172
+#: books/templates/books/book.html:27
+msgid "Browse Books"
+msgstr "浏览书籍"
+
+#: books/templates/books/book.html:76
+msgid "No book image available"
+msgstr "暂无书籍图片"
+
+#: books/templates/books/book.html:87 books/templates/books/book.html:90
+#, python-format
+msgid "%(current)s / %(total)s photos"
+msgstr "第 %(current)s 张，共 %(total)s 张图片"
+
+#: books/templates/books/book.html:111
+#, python-format
+msgid "View book photo %(number)s"
+msgstr "查看第 %(number)s 张书籍图片"
+
+#: books/templates/books/book.html:116
+#, python-format
+msgid "%(title)s photo %(number)s"
+msgstr "《%(title)s》的第 %(number)s 张图片"
+
+#: books/templates/books/book.html:128
+msgid ""
+"Photos shared by the seller. Ask for more details through the contact option."
+msgstr "图片由卖家提供。如需了解更多详情，请通过联系功能咨询卖家。"
+
+#: books/templates/books/book.html:147
+msgid "For sale"
+msgstr "出售中"
+
+#: books/templates/books/book.html:198
+msgid "Edit Book Information"
+msgstr "编辑书籍信息"
+
+#: books/templates/books/book.html:208
+msgid "Make an offer"
+msgstr "出价"
+
+#: books/templates/books/book.html:216
+msgid "Add to Wishlist"
+msgstr "添加至心愿清单"
+
+#: books/templates/books/book.html:226 books/templates/books/book.html:402
+msgid "View seller profile"
+msgstr "查看卖家资料"
+
+#: books/templates/books/book.html:259
+msgid "About this book"
+msgstr "关于这本书"
+
+#: books/templates/books/book.html:276
+#, python-format
+msgid "Meet at %(location)s"
+msgstr "在 %(location)s 见面"
+
+#: books/templates/books/book.html:286
+#, python-format
+msgid "Listed %(elapsed)s ago"
+msgstr "发布于 %(elapsed)s 前"
+
+#: books/templates/books/book.html:306
+msgid "MEET THE OWNER"
+msgstr "认识书主"
+
+#: books/templates/books/book.html:346
+msgid "BukuSemula Member"
+msgstr "BukuSemula 会员"
+
+#: books/templates/books/book.html:366
+#, python-format
+msgid "Member since %(joined)s"
+msgstr "加入时间：%(joined)s"
+
+#: books/templates/books/book.html:376
+msgid "Interested in this textbook? Contact the owner for more information."
+msgstr "对这本教材感兴趣？联系书主了解更多详情。"
+
+#: books/templates/books/book.html:386
+#, python-format
+msgid "Enquiry about %(title)s"
+msgstr "咨询《%(title)s》"
+
+#: books/templates/books/book.html:392
+msgid "Contact Owner"
+msgstr "联系书主"
+
+#: books/templates/books/book.html:412
+#, python-format
+msgid "View %(username)s's profile"
+msgstr "查看 %(username)s 的个人资料"
+
+#: books/templates/books/book.html:435
+msgid "Similar listings"
+msgstr "类似书籍"
+
+#: books/templates/books/book.html:438
+msgid "Browse all books"
+msgstr "浏览所有书籍"
+
+#: bukusemula/conf/development/settings.py:177
 #: bukusemula/conf/production/settings.py:113
 #: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:121
 #: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:113
@@ -513,33 +808,1059 @@ msgstr "法语"
 msgid "Spanish"
 msgstr "西班牙语"
 
+#: categories/views.py:24 categories/views.py:77
+#: content/templates/layouts/default/page.html:340
+msgid "Primary & Secondary School"
+msgstr "中小学教材"
+
+#: categories/views.py:25 categories/views.py:78
+#: content/templates/layouts/default/page.html:341
+msgid "Pre-University & Exam Prep"
+msgstr "大学预科与考试备考"
+
+#: categories/views.py:26 categories/views.py:79
+#: content/templates/layouts/default/page.html:342
+msgid "Computer Science & IT"
+msgstr "计算机科学与信息技术"
+
+#: categories/views.py:27 categories/views.py:80
+#: content/templates/layouts/default/page.html:343
+msgid "Engineering & Mathematics"
+msgstr "工程与数学"
+
+#: categories/views.py:28 categories/views.py:81
+#: content/templates/layouts/default/page.html:344
+msgid "Business, Finance & Accounting"
+msgstr "商业、金融与会计"
+
+#: categories/views.py:29 categories/views.py:82
+#: content/templates/layouts/default/page.html:345
+msgid "Medicine & Health Sciences"
+msgstr "医学与健康科学"
+
+#: categories/views.py:30 categories/views.py:83
+#: content/templates/layouts/default/page.html:346
+msgid "Law & Social Sciences"
+msgstr "法律与社会科学"
+
+#: categories/views.py:31 categories/views.py:84
+#: content/templates/layouts/default/page.html:347
+msgid "Dictionaries & Language Reference"
+msgstr "词典与语言参考书"
+
+#: categories/views.py:32 categories/views.py:85
+#: content/templates/layouts/default/page.html:348
+msgid "Guide Books"
+msgstr "指南类书籍"
+
+#: categories/views.py:35 categories/views.py:63 categories/views.py:92
+#: categories/views.py:128 content/templates/layouts/default/page.html:360
+#: content/templates/layouts/default/page.html:406
+msgid "Self-Help"
+msgstr "自我提升"
+
+#: categories/views.py:36 categories/views.py:93
+#: content/templates/layouts/default/page.html:361
+msgid "Popular Science"
+msgstr "科普"
+
+#: categories/views.py:37 categories/views.py:94
+#: content/templates/layouts/default/page.html:362
+msgid "Humanities & Biographies"
+msgstr "人文与传记"
+
+#: categories/views.py:38 categories/views.py:95
+#: content/templates/layouts/default/page.html:363
+msgid "History"
+msgstr "历史"
+
+#: categories/views.py:39 categories/views.py:96
+#: content/templates/layouts/default/page.html:364
+msgid "Psychology"
+msgstr "心理学"
+
+#: categories/views.py:40 categories/views.py:97
+#: content/templates/layouts/default/page.html:365
+msgid "Religion & Belief"
+msgstr "宗教与信仰"
+
+#: categories/views.py:41 categories/views.py:98
+#: content/templates/layouts/default/page.html:366
+msgid "Food & Drink"
+msgstr "美食与饮品"
+
+#: categories/views.py:42 categories/views.py:99
+#: content/templates/layouts/default/page.html:367
+msgid "Islamic References"
+msgstr "伊斯兰教参考书"
+
+#: categories/views.py:45 categories/views.py:106
+#: content/templates/layouts/default/page.html:379
+msgid "Novel"
+msgstr "小说"
+
+#: categories/views.py:46 categories/views.py:107
+#: content/templates/layouts/default/page.html:380
+msgid "Cinta"
+msgstr "爱情"
+
+#: categories/views.py:47 categories/views.py:108
+#: content/templates/layouts/default/page.html:381
+msgid "Adaptasi"
+msgstr "改编作品"
+
+#: categories/views.py:48 categories/views.py:109
+#: content/templates/layouts/default/page.html:382
+msgid "Cerpen / Drama"
+msgstr "短篇小说／戏剧"
+
+#: categories/views.py:49 categories/views.py:110
+#: content/templates/layouts/default/page.html:383
+msgid "Misteri / Thriller"
+msgstr "悬疑／惊悚"
+
+#: categories/views.py:50 categories/views.py:111
+#: content/templates/layouts/default/page.html:384
+msgid "Islamik"
+msgstr "伊斯兰题材"
+
+#: categories/views.py:51 categories/views.py:112
+#: content/templates/layouts/default/page.html:385
+msgid "Motivasi"
+msgstr "励志"
+
+#: categories/views.py:52 categories/views.py:113
+#: content/templates/layouts/default/page.html:386
+msgid "Sastera"
+msgstr "文学"
+
+#: categories/views.py:53 categories/views.py:114
+#: content/templates/layouts/default/page.html:387
+msgid "Antalogi Puisi"
+msgstr "诗集"
+
+#: categories/views.py:54 categories/views.py:115
+#: content/templates/layouts/default/page.html:388
+msgid "Terjemahan"
+msgstr "译著"
+
+#: categories/views.py:55 categories/views.py:116
+#: content/templates/layouts/default/page.html:389
+msgid "Pengembaraan"
+msgstr "冒险"
+
+#: categories/views.py:56 categories/views.py:117
+#: content/templates/layouts/default/page.html:390
+msgid "Sejarah"
+msgstr "历史"
+
+#: categories/views.py:57 categories/views.py:118
+#: content/templates/layouts/default/page.html:391
+msgid "Kisah Benar"
+msgstr "真实故事"
+
+#: categories/views.py:58 categories/views.py:119
+#: content/templates/layouts/default/page.html:392
+msgid "Lain-Lain"
+msgstr "其他"
+
+#: categories/views.py:61 categories/views.py:126
+#: content/templates/layouts/default/page.html:404
+msgid "General Interest"
+msgstr "大众读物"
+
+#: categories/views.py:62 categories/views.py:127
+#: content/templates/layouts/default/page.html:405
+msgid "Business & Finance"
+msgstr "商业与金融"
+
+#: categories/views.py:64 categories/views.py:129
+#: content/templates/layouts/default/page.html:407
+msgid "Fiction"
+msgstr "虚构文学"
+
+#: categories/views.py:65 categories/views.py:130
+#: content/templates/layouts/default/page.html:408
+msgid "Humanities"
+msgstr "人文"
+
+#: categories/views.py:66 categories/views.py:131
+#: content/templates/layouts/default/page.html:409
+msgid "Lifestyle"
+msgstr "生活方式"
+
+#: categories/views.py:67 categories/views.py:132
+#: content/templates/layouts/default/page.html:410
+msgid "Children Books"
+msgstr "儿童读物"
+
+#: categories/views.py:68 categories/views.py:133
+#: content/templates/layouts/default/page.html:411
+msgid "Toddler / Preschool"
+msgstr "幼儿／学前读物"
+
+#: categories/views.py:69 categories/views.py:134
+#: content/templates/layouts/default/page.html:412
+msgid "Comics"
+msgstr "漫画"
+
+#: categories/views.py:74 content/templates/layouts/default/page.html:337
+msgid "Textbooks"
+msgstr "教材"
+
+#: categories/views.py:89 content/templates/layouts/default/page.html:357
+msgid "General Books"
+msgstr "一般读物"
+
+#: chats/templates/chats/index.html:4
+#: wishlists/templates/wishlists/index.html:131
+#: wishlists/templates/wishlists/index.html:133
+#: content/templates/layouts/default/page.html:115
+msgid "Chat"
+msgstr "聊天"
+
+#: chats/templates/chats/index.html:37
+msgid "Conversations"
+msgstr "会话"
+
+#: chats/templates/chats/index.html:39
+#, python-format
+msgid "%(count)s chat"
+msgid_plural "%(count)s chats"
+msgstr[0] "%(count)s 个会话"
+
+#: chats/templates/chats/index.html:49
+msgid "Search inquiries"
+msgstr "搜索咨询消息"
+
+#: chats/templates/chats/index.html:83
+msgid "You:"
+msgstr "您："
+
+#: chats/templates/chats/index.html:89
+msgid ""
+"No campus inquiries yet. Contact a seller from any textbook listing to start "
+"chatting."
+msgstr "暂无校园咨询消息。请在任意教材发布页面联系卖家，开始聊天。"
+
+#: chats/templates/chats/index.html:101
+msgid ""
+"A student-only space. Keep conversations respectful and personal details "
+"private."
+msgstr "这是学生专属的交流空间。请保持礼貌，并保护个人隐私。"
+
+#: chats/templates/chats/index.html:119
+msgid "Drop image to attach"
+msgstr "拖放图片以上传附件"
+
+#: chats/templates/chats/index.html:120
+msgid "JPG or PNG · Up to 5 MB"
+msgstr "JPG 或 PNG · 不超过 5 MB"
+
+#: chats/templates/chats/index.html:142
+#, python-format
+msgid "Verified %(location)s student · Usually replies within an hour"
+msgstr "已认证的 %(location)s 学生 · 通常在一小时内回复"
+
+#: chats/templates/chats/index.html:167
+#, python-format
+msgid "Loading inquiries with %(name)s…"
+msgstr "正在加载与 %(name)s 的咨询消息……"
+
+#: chats/templates/chats/index.html:182
+msgid "Selected image preview"
+msgstr "所选图片预览"
+
+#: chats/templates/chats/index.html:183
+msgid "Remove image"
+msgstr "移除图片"
+
+#: chats/templates/chats/index.html:201 chats/templates/chats/index.html:205
+msgid "Upload image"
+msgstr "上传图片"
+
+#: chats/templates/chats/index.html:222
+msgid "Write an inquiry…"
+msgstr "输入咨询消息……"
+
+#: chats/templates/chats/index.html:224
+msgid "Send inquiry"
+msgstr "发送咨询消息"
+
+#: chats/templates/chats/index.html:233
+msgid ""
+"Arrange your exchange directly. JPG or PNG up to 5 MB. Never share passwords "
+"or verification codes."
+msgstr "请直接安排交易。支持不超过 5 MB 的 JPG 或 PNG 图片。切勿分享密码或验证码。"
+
+#: chats/templates/chats/index.html:240
+msgid "Select a conversation"
+msgstr "选择会话"
+
+#: chats/templates/chats/index.html:242
+msgid ""
+"Choose a student from the left sidebar to read your inquiries or arrange a "
+"campus textbook handover."
+msgstr "从左侧栏选择一位学生，查看您的咨询消息或安排校园教材交接。"
+
+#: chats/views.py:47
+#, python-format
+msgid "%(username)s: %(content)s"
+msgstr "%(username)s：%(content)s"
+
+#: chats/views.py:52
+#, python-format
+msgid "%(username)s sent an image."
+msgstr "%(username)s 发送了一张图片。"
+
+#: chats/views.py:56
+#, python-format
+msgid "%(username)s sent a message (%(content_type)s)."
+msgstr "%(username)s 发送了一条消息（%(content_type)s）。"
+
+#: chats/views.py:131
+msgid "You are the owner!"
+msgstr "您是这本书的卖家！"
+
+#: chats/views.py:139
+#, python-format
+msgid "Hello, I'm willing to buy book %(title)s, is it still available?"
+msgstr "您好，我想购买《%(title)s》，请问这本书还在售吗？"
+
+#: chats/views.py:148
+msgid "Successfully established connection."
+msgstr "已成功建立联系。"
+
+#: chats/views.py:154
+msgid "Wrong ownerId or bookId value."
+msgstr "卖家 ID 或书籍 ID 的值不正确。"
+
+#: chats/views.py:156
+msgid "The owner or the book does not exist."
+msgstr "卖家或书籍不存在。"
+
+#: chats/views.py:164
+msgid "Invalid receiverId."
+msgstr "接收者 ID 无效。"
+
+#: chats/views.py:167
+msgid "Cannot send an inquiry to yourself."
+msgstr "无法向自己发送咨询消息。"
+
+#: chats/views.py:171
+msgid "Receiver not found."
+msgstr "未找到接收者。"
+
+#: chats/views.py:195 chats/views.py:310 chats/views.py:330 chats/views.py:332
+msgid "Invalid request"
+msgstr "无效请求"
+
+#: chats/views.py:225
+msgid "Image and receiverId are required."
+msgstr "必须提供图片和接收者 ID。"
+
+#: chats/views.py:233
+msgid "Only JPG and PNG images are allowed."
+msgstr "仅允许 JPG 和 PNG 格式的图片。"
+
+#: chats/views.py:236
+msgid "Image must be 5 MB or smaller."
+msgstr "图片大小不得超过 5 MB。"
+
+#: chats/views.py:254 chats/views.py:292
+msgid "Inquiry added!"
+msgstr "咨询消息已添加！"
+
+#: chats/views.py:262
+msgid "Invalid JSON body."
+msgstr "JSON 请求体无效。"
+
+#: chats/views.py:266
+msgid "Missing payload."
+msgstr "缺少请求数据。"
+
+#: chats/views.py:274
+msgid "Content cannot be empty."
+msgstr "内容不能为空。"
+
+#: chats/views.py:276
+msgid "Content exceeds 5000 characters."
+msgstr "内容超过 5000 个字符。"
+
+#: chats/views.py:280
+msgid "Invalid content_type."
+msgstr "消息内容类型无效。"
+
+#: chats/views.py:294
+msgid "Invalid request method."
+msgstr "请求方法无效。"
+
+#: chats/views.py:309
+msgid "Only text messages can be edited."
+msgstr "只能编辑文本消息。"
+
+#: chats/views.py:317
+msgid "Inquiry updated!"
+msgstr "咨询消息已更新！"
+
+#: chats/views.py:329
+msgid "Inquiry deleted!"
+msgstr "咨询消息已删除！"
+
+#: listings/templates/listings/edit.html:6
+msgid "Edit Listing"
+msgstr "编辑书籍发布信息"
+
+#: listings/templates/listings/edit.html:20
+msgid "EDIT LISTING"
+msgstr "编辑书籍发布信息"
+
+#: listings/templates/listings/edit.html:21
+msgid "Edit listing"
+msgstr "编辑书籍发布信息"
+
+#: listings/templates/listings/edit.html:22
+msgid "Update your book details, pricing, or publishing status."
+msgstr "更新书籍详情、价格或发布状态。"
+
+#: listings/templates/listings/edit.html:28
+#: listings/templates/listings/edit.html:339
+#: listings/templates/listings/sell.html:35
+msgid "Draft · Not published"
+msgstr "草稿 · 尚未发布"
+
+#: listings/templates/listings/edit.html:52
+msgid "Pictures"
+msgstr "图片"
+
+#: listings/templates/listings/edit.html:53
+msgid "Manage existing photos or upload new ones (maximum 5 total)."
+msgstr "管理已有图片或上传新图片（最多共 5 张）。"
+
+#: listings/templates/listings/edit.html:64
+#: listings/templates/listings/edit.html:67
+#: listings/templates/listings/edit.html:71
+#: listings/templates/listings/edit.html:110
+#: listings/templates/listings/edit.html:340
+#: listings/templates/listings/sell.html:80
+#: listings/templates/listings/sell.html:83
+msgid "Cover photo"
+msgstr "封面图片"
+
+#: listings/templates/listings/edit.html:79
+#: listings/templates/listings/sell.html:96
+msgid "Click to upload or drag photos here"
+msgstr "点击上传或将图片拖放至此处"
+
+#: listings/templates/listings/edit.html:80
+#: listings/templates/listings/sell.html:100
+msgid "JPG or PNG · Up to 5 MB each · Maximum 5 photos"
+msgstr "JPG 或 PNG · 每张不超过 5 MB · 最多 5 张图片"
+
+#: listings/templates/listings/edit.html:81
+#: listings/templates/listings/sell.html:104
+msgid "Include the spine and any highlighting or wear."
+msgstr "请拍摄书脊，并展示书中的标记或磨损情况。"
+
+#: listings/templates/listings/edit.html:99
+#: listings/templates/listings/edit.html:341
+msgid "Book photo"
+msgstr "书籍图片"
+
+#: listings/templates/listings/edit.html:104
+#: listings/templates/listings/edit.html:105
+#: listings/templates/listings/edit.html:342
+msgid "Remove photo"
+msgstr "移除图片"
+
+#: listings/templates/listings/edit.html:110
+msgid "Saved photo"
+msgstr "已保存的图片"
+
+#: listings/templates/listings/edit.html:129
+msgid "Book details"
+msgstr "书籍详情"
+
+#: listings/templates/listings/edit.html:130
+#: listings/templates/listings/sell.html:134
+msgid "Provide accurate information about your textbook."
+msgstr "请提供准确的教材信息。"
+
+#: listings/templates/listings/edit.html:136
+#: listings/templates/listings/sell.html:168
+msgid "Book title"
+msgstr "书名"
+
+#: listings/templates/listings/edit.html:143
+#: listings/templates/listings/sell.html:177
+msgid "e.g. Fundamentals of Physics"
+msgstr "例如：《物理学基础》"
+
+#: listings/templates/listings/edit.html:168
+#: listings/templates/listings/sell.html:204
+msgid "Book author"
+msgstr "作者"
+
+#: listings/templates/listings/edit.html:182
+#: listings/templates/listings/sell.html:225
+msgid "e.g. Science & Technology"
+msgstr "例如：科学与技术"
+
+#: listings/templates/listings/edit.html:197
+msgid "Describe highlighting, notes, and any signs of wear."
+msgstr "描述书中的重点标记、笔记及任何磨损情况。"
+
+#: listings/templates/listings/edit.html:213
+#: listings/templates/listings/sell.html:288
+msgid "Minimal signs of use"
+msgstr "几乎没有使用痕迹"
+
+#: listings/templates/listings/edit.html:223
+#: listings/templates/listings/sell.html:309
+msgid "Light notes or wear"
+msgstr "少量笔记或轻微磨损"
+
+#: listings/templates/listings/edit.html:233
+#: listings/templates/listings/sell.html:330
+msgid "Well-used, still complete"
+msgstr "使用痕迹明显，但书籍完整"
+
+#: listings/templates/listings/edit.html:246
+msgid "Terms & status"
+msgstr "交易条件与状态"
+
+#: listings/templates/listings/edit.html:247
+msgid "Set your asking price, meetup location, and listing visibility."
+msgstr "设置您的售价、见面地点和书籍发布信息的可见性。"
+
+#: listings/templates/listings/edit.html:253
+msgid "Asking price (RM) *"
+msgstr "售价（RM）*"
+
+#: listings/templates/listings/edit.html:268
+#: listings/templates/listings/sell.html:390
+msgid "Preferred meetup location"
+msgstr "首选见面地点"
+
+#: listings/templates/listings/edit.html:277
+#: listings/templates/listings/sell.html:405
+msgid "e.g. University Library"
+msgstr "例如：大学图书馆"
+
+#: listings/templates/listings/edit.html:288
+msgid "Listing status:"
+msgstr "发布状态："
+
+#: listings/templates/listings/edit.html:288
+#: listings/templates/listings/edit.html:336
+#: listings/templates/listings/index.html:236
+msgid "Draft"
+msgstr "草稿"
+
+#: listings/templates/listings/edit.html:292
+#: listings/templates/listings/edit.html:337
+msgid "Visible to other students in the library."
+msgstr "其他学生可在图书库中看到此书籍。"
+
+#: listings/templates/listings/edit.html:294
+#: listings/templates/listings/edit.html:338
+msgid "Saved privately as a draft."
+msgstr "以草稿形式私密保存。"
+
+#: listings/templates/listings/edit.html:319
+#: listings/templates/listings/sell.html:430
+msgid "* Required fields"
+msgstr "* 必填项"
+
+#: listings/templates/listings/edit.html:323
+msgid "Save changes"
+msgstr "保存更改"
+
+#: listings/templates/listings/edit.html:343
+msgid "Maximum 5 images allowed."
+msgstr "最多允许上传 5 张图片。"
+
+#: listings/templates/listings/edit.html:344
+#, python-format
+msgid "New photo %(number)s"
+msgstr "新图片 %(number)s"
+
+#: listings/templates/listings/edit.html:345
+#, python-format
+msgid "%(filename)s is not a JPG or PNG image."
+msgstr "%(filename)s 不是 JPG 或 PNG 格式的图片。"
+
+#: listings/templates/listings/edit.html:346 listings/views.py:72
+#: listings/views.py:321
+#, python-format
+msgid "%(filename)s exceeds the 5 MB limit."
+msgstr "%(filename)s 超过了 5 MB 的大小限制。"
+
+#: listings/templates/listings/index.html:6
+msgid "List Management"
+msgstr "书籍发布管理"
+
+#: listings/templates/listings/index.html:14
+msgid "Delete this listing?"
+msgstr "确定删除此书籍发布信息吗？"
+
+#: listings/templates/listings/index.html:20
+msgid "My listings"
+msgstr "我的书籍列表"
+
+#: listings/templates/listings/index.html:22
+msgid ""
+"A second life for your books. Keep your listings and availability up to date."
+msgstr "让您的书籍开启新篇章。请及时更新发布信息及可售状态。"
+
+#: listings/templates/listings/index.html:31
+msgid "Create new listing"
+msgstr "发布新书籍"
+
+#: listings/templates/listings/index.html:36
+msgid "Listing statistics"
+msgstr "发布统计"
+
+#: listings/templates/listings/index.html:47
+msgid "Published books"
+msgstr "已发布书籍"
+
+#: listings/templates/listings/index.html:48
+msgid "On your bookshelf"
+msgstr "在您的书架上"
+
+#: listings/templates/listings/index.html:66
+msgid "Ready for a new chapter"
+msgstr "准备开启新篇章"
+
+#: listings/templates/listings/index.html:82
+#: listings/templates/listings/index.html:203
+#: listings/templates/listings/index.html:226
+#: wishlists/templates/wishlists/index.html:31
+#: wishlists/templates/wishlists/index.html:121
+msgid "Unavailable"
+msgstr "不可售"
+
+#: listings/templates/listings/index.html:83
+msgid "Already found a new home"
+msgstr "已找到新主人"
+
+#: listings/templates/listings/index.html:92
+msgid "Your book listings"
+msgstr "您发布的书籍"
+
+#: listings/templates/listings/index.html:95
+msgid "Filter listings"
+msgstr "筛选书籍"
+
+#: listings/templates/listings/index.html:98
+#, python-format
+msgid "All listings (%(count)s)"
+msgstr "全部书籍（%(count)s）"
+
+#: listings/templates/listings/index.html:102
+#, python-format
+msgid "Available (%(count)s)"
+msgstr "可售（%(count)s）"
+
+#: listings/templates/listings/index.html:106
+#, python-format
+msgid "Unavailable (%(count)s)"
+msgstr "不可售（%(count)s）"
+
+#: listings/templates/listings/index.html:110
+#, python-format
+msgid "Drafts (%(count)s)"
+msgstr "草稿（%(count)s）"
+
+#: listings/templates/listings/index.html:119
+#: listings/templates/listings/index.html:130
+#: search/templates/search/index.html:268
+#: wishlists/templates/wishlists/index.html:40
+msgid "Oldest first"
+msgstr "最早发布优先"
+
+#: listings/templates/listings/index.html:120
+#: listings/templates/listings/index.html:131
+#: search/templates/search/index.html:273
+#: wishlists/templates/wishlists/index.html:41
+msgid "Price: Low to High"
+msgstr "价格：从低到高"
+
+#: listings/templates/listings/index.html:121
+#: listings/templates/listings/index.html:132
+#: search/templates/search/index.html:278
+#: wishlists/templates/wishlists/index.html:42
+msgid "Price: High to Low"
+msgstr "价格：从高到低"
+
+#: listings/templates/listings/index.html:122
+#: listings/templates/listings/index.html:129
+#: search/templates/search/index.html:263
+#: wishlists/templates/wishlists/index.html:39
+msgid "Newest first"
+msgstr "最新发布优先"
+
+#: listings/templates/listings/index.html:142
+msgid "BOOK"
+msgstr "书籍"
+
+#: listings/templates/listings/index.html:143
+msgid "ASKING PRICE"
+msgstr "售价"
+
+#: listings/templates/listings/index.html:144
+msgid "AVAILABILITY"
+msgstr "可售状态"
+
+#: listings/templates/listings/index.html:145
+msgid "PUBLICITY"
+msgstr "公开状态"
+
+#: listings/templates/listings/index.html:146
+msgid "Created At"
+msgstr "创建时间"
+
+#: listings/templates/listings/index.html:147
+msgid "ACTIONS"
+msgstr "操作"
+
+#: listings/templates/listings/index.html:252
+msgid "Edit"
+msgstr "编辑"
+
+#: listings/templates/listings/index.html:260
+#, python-format
+msgid "Delete %(title)s"
+msgstr "删除《%(title)s》"
+
+#: listings/templates/listings/index.html:273
+msgid "No book listings found in this view."
+msgstr "当前筛选条件下没有书籍。"
+
+#: listings/templates/listings/index.html:283
+msgid "Tips and drafts"
+msgstr "提示与草稿"
+
+#: listings/templates/listings/index.html:291
+msgid "Found a new owner? Update your availability."
+msgstr "找到新书主了吗？请更新书籍的可售状态。"
+
+#: listings/templates/listings/index.html:293
+msgid ""
+"Mark a book unavailable after you arrange an exchange. You can make it "
+"available again at any time."
+msgstr "安排好交易后，请将书籍标记为不可售。您可以随时将其重新设为可售。"
+
+#: listings/templates/listings/index.html:310
+#, python-format
+msgid "One book is waiting in drafts"
+msgid_plural "%(count)s books are waiting in drafts"
+msgstr[0] "有 %(count)s 本书籍尚存于草稿中"
+
+#: listings/templates/listings/sell.html:6 search/templates/search/index.html:6
+#: search/templates/search/index.html:31
 #: content/templates/layouts/default/page.html:74
 msgid "Library"
 msgstr "图书库"
+
+#: listings/templates/listings/sell.html:22
+msgid "CREATE A LISTING"
+msgstr "发布书籍"
+
+#: listings/templates/listings/sell.html:25
+msgid "Give your book a next chapter."
+msgstr "让您的书籍开启新篇章。"
+
+#: listings/templates/listings/sell.html:29
+msgid "A few details, and your textbook is ready to meet its next student."
+msgstr "填写几项信息，您的教材就能与下一位学生见面。"
+
+#: listings/templates/listings/sell.html:66
+msgid "Add pictures"
+msgstr "添加图片"
+
+#: listings/templates/listings/sell.html:68
+msgid "A clear front cover helps students find the right edition."
+msgstr "清晰的正面封面图片有助于学生找到正确的版本。"
+
+#: listings/templates/listings/sell.html:133
+msgid "Add book details"
+msgstr "添加书籍详情"
+
+#: listings/templates/listings/sell.html:142
+msgid "Book Language"
+msgstr "书籍语言"
+
+#: listings/templates/listings/sell.html:246
+msgid "Tell students about highlighting, notes and any signs of wear."
+msgstr "向其他学生说明书中的重点标记、笔记及任何磨损情况。"
+
+#: listings/templates/listings/sell.html:253
+msgid "Describe the book's condition and any signs of wear."
+msgstr "描述书籍品相及任何磨损情况。"
+
+#: listings/templates/listings/sell.html:352
+msgid "Set your terms"
+msgstr "设置交易条件"
+
+#: listings/templates/listings/sell.html:353
+msgid "Let students know your asking price and preferred meetup location."
+msgstr "告知其他学生您的售价和首选见面地点。"
+
+#: listings/templates/listings/sell.html:365
+msgid "Asking price (RM)"
+msgstr "售价（RM）"
+
+#: listings/templates/listings/sell.html:381
+msgid "Your asking price, not an online payment."
+msgstr "此处仅填写您期望的售价，不涉及在线付款。"
+
+#: listings/templates/listings/sell.html:441
+msgid "Save draft"
+msgstr "保存草稿"
+
+#: listings/templates/listings/sell.html:451
+msgid "Publish listing"
+msgstr "发布书籍"
+
+#: listings/templates/listings/sell.html:469
+msgid "Book preview"
+msgstr "书籍预览"
+
+#: listings/templates/listings/sell.html:473
+msgid "Here's how your listing will look to other students."
+msgstr "这是其他学生看到的书籍发布信息。"
+
+#: listings/templates/listings/sell.html:487
+msgid "Book cover preview"
+msgstr "书籍封面预览"
+
+#: listings/templates/listings/sell.html:548
+#: content/templates/main/help.html:83
+msgid "You're in charge of the exchange."
+msgstr "交易由您自行安排。"
+
+#: listings/templates/listings/sell.html:552
+msgid ""
+"BukuSemula connects students — it doesn't handle payments, rentals or "
+"purchases. Agree on terms and arrange the handover directly in Messages."
+msgstr ""
+"BukuSemula 为学生提供交流平台，不处理付款、租借或购买。请直接通过消息功能商定"
+"交易条件并安排交接。"
+
+#: listings/templates/listings/sell.html:565
+msgid "A great listing starts with..."
+msgstr "优质的书籍发布信息始于……"
+
+#: listings/templates/listings/sell.html:569
+msgid "A clear description of the actual book"
+msgstr "清晰描述实际出售的书籍"
+
+#: listings/templates/listings/sell.html:574
+msgid "The correct title"
+msgstr "准确的书名"
+
+#: listings/templates/listings/sell.html:579
+msgid "An honest description of its condition"
+msgstr "如实描述书籍品相"
+
+#: listings/templates/listings/sell.html:584
+msgid "A fair, student-friendly asking price"
+msgstr "合理且适合学生的售价"
+
+#: listings/views.py:46 listings/views.py:308
+msgid "Invalid listing status."
+msgstr "书籍发布状态无效。"
+
+#: listings/views.py:53 listings/views.py:311
+msgid "Please upload at least one book image."
+msgstr "请至少上传一张书籍图片。"
+
+#: listings/views.py:60 listings/views.py:314
+msgid "You can upload a maximum of 5 images."
+msgstr "最多可上传 5 张图片。"
+
+#: listings/views.py:82 listings/views.py:327
+#, python-format
+msgid "%(filename)s must be JPG or PNG."
+msgstr "%(filename)s 必须为 JPG 或 PNG 格式。"
+
+#: listings/views.py:94 listings/views.py:330
+#, python-format
+msgid "%(filename)s is not a valid image."
+msgstr "%(filename)s 不是有效的图片。"
+
+#: listings/views.py:131
+msgid "Book listing saved successfully!"
+msgstr "书籍信息保存成功！"
+
+#: listings/views.py:144
+msgid "Unable to save listing. Please try again."
+msgstr "无法保存书籍信息，请重试。"
+
+#: listings/views.py:194
+msgid "Book image uploaded successfully."
+msgstr "书籍图片上传成功。"
+
+#: listings/views.py:369
+msgid "Book listing updated successfully!"
+msgstr "书籍信息更新成功！"
+
+#: listings/views.py:374
+msgid "Unable to update listing. Please try again."
+msgstr "无法更新书籍信息，请重试。"
+
+#: listings/views.py:400
+msgid "Book listing deleted successfully."
+msgstr "书籍信息已成功删除。"
+
+#: listings/views.py:403
+msgid "Unable to delete listing. Please try again."
+msgstr "无法删除书籍信息，请重试。"
+
+#: search/templates/search/index.html:44
+msgid "Filters"
+msgstr "筛选条件"
+
+#: search/templates/search/index.html:48
+msgid "Reset all"
+msgstr "重置全部"
+
+#: search/templates/search/index.html:100
+msgid "Search author"
+msgstr "搜索作者"
+
+#: search/templates/search/index.html:142
+msgid "Price range (RM)"
+msgstr "价格范围（RM）"
+
+#: search/templates/search/index.html:215
+msgid "Apply Filters"
+msgstr "应用筛选"
+
+#: search/templates/search/index.html:230
+#, python-format
+msgid "%(count)s book"
+msgid_plural "%(count)s books"
+msgstr[0] "%(count)s 本书籍"
+
+#: search/templates/search/index.html:232
+msgid "across UKM"
+msgstr "遍及 UKM 校园"
+
+#: search/templates/search/index.html:240
+#, python-format
+msgid "Showing %(start)s–%(end)s of %(count)s book"
+msgid_plural "Showing %(start)s–%(end)s of %(count)s books"
+msgstr[0] "显示第 %(start)s–%(end)s 本，共 %(count)s 本书籍"
+
+#: search/templates/search/index.html:251
+msgid "Sort by"
+msgstr "排序依据"
+
+#: search/templates/search/index.html:283
+msgid "Title A-Z"
+msgstr "书名 A-Z"
+
+#: search/templates/search/index.html:336
+msgid "No textbooks found"
+msgstr "未找到教材"
+
+#: search/templates/search/index.html:339
+msgid "Try adjusting your filters or search criteria."
+msgstr "请尝试调整筛选条件或搜索关键词。"
+
+#: search/templates/search/index.html:344
+msgid "Clear filters"
+msgstr "清除筛选"
+
+#: search/templates/search/index.html:359
+msgid "Book pagination"
+msgstr "书籍分页导航"
+
+#: search/templates/search/index.html:370
+msgid "Previous page"
+msgstr "上一页"
+
+#: search/templates/search/index.html:412
+msgid "Next page"
+msgstr "下一页"
+
+#: wishlists/templates/wishlists/index.html:4
+#: content/templates/layouts/default/page.html:102
+msgid "Wishlist"
+msgstr "心愿清单"
+
+#: wishlists/templates/wishlists/index.html:12
+msgid "My Wishlist"
+msgstr "我的心愿清单"
+
+#: wishlists/templates/wishlists/index.html:17
+msgid "Wishlist status filters"
+msgstr "心愿清单状态筛选"
+
+#: wishlists/templates/wishlists/index.html:21
+msgid "All saved"
+msgstr "全部收藏"
+
+#: wishlists/templates/wishlists/index.html:38
+msgid "Sort wishlist"
+msgstr "排序心愿清单"
+
+#: wishlists/templates/wishlists/index.html:55
+msgid "Availability"
+msgstr "可售状态"
+
+#: wishlists/templates/wishlists/index.html:56
+msgid "Added time"
+msgstr "添加时间"
+
+#: wishlists/templates/wishlists/index.html:57
+msgid "Actions"
+msgstr "操作"
+
+#: wishlists/templates/wishlists/index.html:125
+#, python-format
+msgid "%(elapsed)s ago"
+msgstr "%(elapsed)s 前"
+
+#: wishlists/templates/wishlists/index.html:136
+msgid "Remove this book from your wishlist?"
+msgstr "确定从心愿清单中移除这本书吗？"
+
+#: wishlists/templates/wishlists/index.html:141
+msgid "Remove from wishlist"
+msgstr "从心愿清单中移除"
+
+#: wishlists/templates/wishlists/index.html:141
+#, python-format
+msgid "Remove %(title)s"
+msgstr "移除《%(title)s》"
+
+#: wishlists/templates/wishlists/index.html:159
+msgid "No books found in your wishlist."
+msgstr "您的心愿清单中没有书籍。"
+
+#: content/templates/layouts/default/page.html:15
+msgid "A secondhand book marketplace for college students."
+msgstr "面向大学生的二手书交易平台。"
+
+#: content/templates/layouts/default/page.html:21
+msgid "Secondhand Book Marketplace"
+msgstr "二手书交易平台"
 
 #: content/templates/layouts/default/page.html:88
 msgid "Django administration"
 msgstr "Django 管理后台"
 
-#: content/templates/layouts/default/page.html:102
-msgid "Wishlist"
-msgstr "心愿清单"
-
-#: content/templates/layouts/default/page.html:115
-msgid "Chat"
-msgstr "聊天"
-
 #: content/templates/layouts/default/page.html:160
 msgid "My listing"
 msgstr "我的书籍列表"
 
-#: content/templates/layouts/default/page.html:171
-msgid "My Account"
-msgstr "我的账户"
-
-#: content/templates/layouts/default/page.html:183
-msgid "My Profile"
-msgstr "我的个人资料"
+#: content/templates/layouts/default/page.html:189
+msgid "Enable Notifications"
+msgstr "启用通知"
 
 #: content/templates/layouts/default/page.html:225
 msgid "Sign up"
@@ -549,6 +1870,153 @@ msgstr "注册"
 msgid "List books"
 msgstr "发布书籍"
 
+#: content/templates/layouts/default/page.html:308
+msgid "Search books"
+msgstr "搜索书籍"
+
+#: content/templates/layouts/default/page.html:309
+#: content/templates/layouts/default/page.html:317
+msgid "Search"
+msgstr "搜索"
+
+#: content/templates/layouts/default/page.html:432
+msgid "No content."
+msgstr "暂无内容。"
+
+#: content/templates/layouts/default/page.html:455
+#: content/templates/main/faq.html:6
+msgid "FAQ"
+msgstr "常见问题"
+
+#: content/templates/layouts/default/page.html:459
+msgid "About us"
+msgstr "关于我们"
+
+#: content/templates/layouts/default/page.html:463
+msgid "Help & community guidelines"
+msgstr "帮助与社区指南"
+
+#: content/templates/layouts/default/page.html:469
+#: content/templates/main/credits.html:6
+msgid "Credits"
+msgstr "致谢"
+
+#: content/templates/layouts/default/page.html:492
+msgid "Notifications enabled successfully!"
+msgstr "通知已成功启用！"
+
+#: content/templates/main/about.html:6
+msgid "About Us"
+msgstr "关于我们"
+
+#: content/templates/main/about.html:19
+msgid "ABOUT US"
+msgstr "关于我们"
+
+#: content/templates/main/about.html:20
+msgid "Giving textbooks a next chapter."
+msgstr "让教材开启新篇章。"
+
+#: content/templates/main/about.html:22
+msgid ""
+"BukuSemula is a student-to-student textbook exchange built to make course "
+"materials affordable and keep good books in circulation."
+msgstr "BukuSemula 是一个学生之间的教材交易平台，旨在降低学习资料的费用，让优质书籍持续流通。"
+
+#: content/templates/main/about.html:28
+msgid "Why we built BukuSemula"
+msgstr "我们为何创建 BukuSemula"
+
+#: content/templates/main/about.html:30
+msgid ""
+"Every semester, students spend hundreds of ringgit on textbooks that end up "
+"collecting dust once final exams are over. Meanwhile, a new batch of "
+"students is searching for those exact same editions."
+msgstr "每个学期，学生都会花费数百令吉购买教材，但期末考试结束后，这些书往往被闲置。与此同时，新一批学生正在寻找完全相同版本的教材。"
+
+#: content/templates/main/about.html:33
+msgid ""
+"BukuSemula bridges that gap directly on campus—no middlemen, no listing "
+"fees, and no complicated shipping. Just students helping students get the "
+"books they need at fair prices."
+msgstr "BukuSemula 在校园内直接连接供需双方，无需中间商、发布费用或复杂的运输流程。学生互相帮助，以合理的价格获得所需书籍。"
+
+#: content/templates/main/about.html:39
+msgid "How it works"
+msgstr "使用方法"
+
+#: content/templates/main/about.html:45
+msgid "List in minutes"
+msgstr "几分钟内发布书籍"
+
+#: content/templates/main/about.html:48
+msgid ""
+"Snap a few photos of your textbook, note its condition, and set a student-"
+"friendly asking price in RM."
+msgstr "拍摄几张教材照片，说明书籍品相，并以令吉设定适合学生的售价。"
+
+#: content/templates/main/about.html:57
+msgid "Connect directly"
+msgstr "直接联系"
+
+#: content/templates/main/about.html:60
+msgid ""
+"Interested students reach out via Messages to confirm the edition, price, "
+"and preferred meetup spot."
+msgstr "感兴趣的学生可通过消息功能与您联系，确认教材版本、售价及首选见面地点。"
+
+#: content/templates/main/about.html:69
+msgid "Meet & hand over"
+msgstr "见面与交接"
+
+#: content/templates/main/about.html:72
+msgid ""
+"Meet on campus, inspect the book in person, and settle the exchange directly "
+"on your own terms."
+msgstr "在校园见面，亲自检查书籍，并按照双方商定的条件直接完成交易。"
+
+#: content/templates/main/about.html:84
+msgid "Zero commission"
+msgstr "零佣金"
+
+#: content/templates/main/about.html:86
+msgid ""
+"Every ringgit stays between students. BukuSemula never takes a cut from your "
+"exchange."
+msgstr "每一令吉都由学生双方自行交易。BukuSemula 不会从您的交易中抽取佣金。"
+
+#: content/templates/main/about.html:94
+msgid "Less waste"
+msgstr "减少浪费"
+
+#: content/templates/main/about.html:96
+msgid ""
+"Passing on textbooks extends their life across semesters and reduces "
+"unnecessary printing."
+msgstr "传递教材能够延长其使用寿命，服务更多学期的学生，并减少不必要的印刷。"
+
+#: content/templates/main/about.html:104
+msgid "Campus community"
+msgstr "校园社区"
+
+#: content/templates/main/about.html:106
+msgid ""
+"Designed around local university meetups so exchanges are fast, simple, and "
+"face-to-face."
+msgstr "围绕校内见面交易而设计，让教材交接快速、简单且面对面完成。"
+
+#: content/templates/main/about.html:117
+msgid "Have textbooks sitting on your shelf?"
+msgstr "您的书架上有闲置教材吗？"
+
+#: content/templates/main/about.html:118
+msgid "Create a listing in a few minutes and pass them on to the next student."
+msgstr "几分钟内发布书籍，将它们传递给下一位学生。"
+
+#: content/templates/main/about.html:122
+msgid "List a book"
+msgstr "发布书籍"
+
 #: content/templates/main/change_language.html:10
 msgid "Change language"
 msgstr "更改语言"
@@ -556,3 +2024,360 @@ msgstr "更改语言"
 #: content/templates/main/change_language.html:19
 msgid "Select the language"
 msgstr "选择语言"
+
+#: content/templates/main/credits.html:17
+msgid ""
+"Account system forked from <a href=\"https://github.com/egorsmkv/simple-"
+"django-login-and-register-dynamic-lang\">egorsmkv</a>"
+msgstr "账户系统衍生自 <a href=\"https://github.com/egorsmkv/simple-django-login-and-register-dynamic-lang\">egorsmkv</a>"
+
+#: content/templates/main/credits.html:21
+msgid "study icons"
+msgstr "学习图标"
+
+#: content/templates/main/credits.html:21
+msgid "Study icons created by riajulislam - Flaticon"
+msgstr "学习图标由 riajulislam 创作 - Flaticon"
+
+#: content/templates/main/credits.html:24
+msgid ""
+"Chatgpt and Gemini are used to generate most of the CSS style and "
+"Javascripts."
+msgstr "大部分 CSS 样式和 JavaScript 代码由 ChatGPT 和 Gemini 辅助生成。"
+
+#: content/templates/main/faq.html:19
+msgid "FREQUENTLY ASKED QUESTIONS"
+msgstr "常见问题"
+
+#: content/templates/main/faq.html:20
+msgid "Got questions? We've got answers."
+msgstr "有疑问？我们为您解答。"
+
+#: content/templates/main/faq.html:22
+msgid ""
+"Everything you need to know about listing, finding, and exchanging textbooks "
+"on BukuSemula."
+msgstr "了解在 BukuSemula 发布、寻找及交换教材所需的一切信息。"
+
+#: content/templates/main/faq.html:33
+msgid "How does BukuSemula work?"
+msgstr "BukuSemula 如何运作？"
+
+#: content/templates/main/faq.html:38
+msgid ""
+"BukuSemula connects students who have finished using a textbook with "
+"students who need it next. Browse the library, message the seller to agree "
+"on a price and meetup spot, and hand over the book in person."
+msgstr "BukuSemula 将不再需要教材的学生与下一位需要教材的学生联系起来。浏览图书库，向卖家发送消息商定价格和见面地点，然后当面交接书籍。"
+
+#: content/templates/main/faq.html:46
+msgid "Does BukuSemula handle payments or charge a fee?"
+msgstr "BukuSemula 是否处理付款或收取费用？"
+
+#: content/templates/main/faq.html:51
+msgid ""
+"No. Listing and browsing are completely free, and we do not process online "
+"payments or take commissions. You pay the seller directly (cash, DuitNow QR, "
+"or bank transfer) when you inspect and receive the book."
+msgstr "不会。发布和浏览完全免费，我们不处理在线付款，也不收取佣金。请在检查并收到书籍时直接向卖家付款（现金、DuitNow QR 或银行转账）。"
+
+#: content/templates/main/faq.html:59
+msgid "What do the book conditions mean?"
+msgstr "书籍品相等级是什么意思？"
+
+#: content/templates/main/faq.html:65
+msgid ""
+"<strong>Like new:</strong> Clean pages, intact spine, minimal or no signs of "
+"use."
+msgstr "<strong>近全新：</strong> 页面干净，书脊完整，几乎没有或完全没有使用痕迹。"
+
+#: content/templates/main/faq.html:66
+msgid ""
+"<strong>Good:</strong> Light highlighting, pencil notes, or minor corner "
+"wear."
+msgstr "<strong>良好：</strong> 有少量重点标记、铅笔笔记或轻微的书角磨损。"
+
+#: content/templates/main/faq.html:67
+msgid ""
+"<strong>Fair:</strong> Well-used with noticeable wear or notes, but all "
+"pages are complete and readable."
+msgstr "<strong>一般：</strong> 使用痕迹或笔记较明显，但所有页面完整且可正常阅读。"
+
+#: content/templates/main/faq.html:76
+msgid "How many photos can I upload for a listing?"
+msgstr "每条书籍发布信息可以上传多少张图片？"
+
+#: content/templates/main/faq.html:81
+msgid ""
+"You can upload up to 5 JPG or PNG photos (max 5 MB each). At least one photo "
+"is required before publishing. Include the front cover, spine, and any pages "
+"with highlighting or wear."
+msgstr "您最多可以上传 5 张 JPG 或 PNG 图片（每张不超过 5 MB）。发布前至少需要一张图片。请拍摄正面封面、书脊以及有重点标记或磨损的页面。"
+
+#: content/templates/main/faq.html:89
+msgid "Can I save a listing as a draft or edit it later?"
+msgstr "我可以将书籍发布信息保存为草稿或稍后编辑吗？"
+
+#: content/templates/main/faq.html:94
+msgid ""
+"Yes. Save any listing as a <strong>Draft</strong> to keep it private while "
+"you gather photos or details. You can edit your listing or toggle its status "
+"between Draft and Published anytime from your Manage Listings page."
+msgstr "可以。将发布信息保存为 <strong>草稿</strong>，以便在收集图片或详情期间保持私密。您可随时通过书籍发布管理页面编辑信息，或在草稿和已发布状态之间切换。"
+
+#: content/templates/main/faq.html:102
+msgid "Where should we meet to exchange a book?"
+msgstr "我们应在哪里见面交接书籍？"
+
+#: content/templates/main/faq.html:107
+msgid ""
+"Always choose a public, well-lit campus spot during the day—such as the "
+"university library, faculty lobby, or student centre. Check the book's "
+"edition and condition before completing payment."
+msgstr "请务必在白天选择校园内光线充足的公共场所，例如大学图书馆、学院大厅或学生中心。付款前请检查书籍版本及品相。"
+
+#: content/templates/main/faq.html:119
+msgid "Still have questions?"
+msgstr "还有疑问吗？"
+
+#: content/templates/main/faq.html:122
+#, python-format
+msgid ""
+"Check our <a href=\"%(help_url)s\" class=\"text-success fw-semibold\">Help "
+"&amp; Community Guidelines</a> for safety tips and listing rules."
+msgstr "请查看我们的<a href=\"%(help_url)s\" class=\"text-success fw-semibold\">帮助与社区指南</a>，了解安全提示和发布规则。"
+
+#: content/templates/main/help.html:6
+msgid "Help & Community Guidelines"
+msgstr "帮助与社区指南"
+
+#: content/templates/main/help.html:19
+msgid "HELP & COMMUNITY GUIDELINES"
+msgstr "帮助与社区指南"
+
+#: content/templates/main/help.html:20
+msgid "Keeping BukuSemula safe and helpful."
+msgstr "让 BukuSemula 保持安全且实用。"
+
+#: content/templates/main/help.html:22
+msgid ""
+"A few simple rules to ensure every textbook exchange is honest, respectful, "
+"and smooth."
+msgstr "遵守几项简单规则，让每次教材交易都诚实、友善且顺利。"
+
+#: content/templates/main/help.html:31
+msgid "Listing accurately"
+msgstr "准确发布书籍信息"
+
+#: content/templates/main/help.html:32
+msgid "Help fellow students know exactly what they are getting."
+msgstr "帮助其他学生准确了解他们将获得的书籍。"
+
+#: content/templates/main/help.html:37
+msgid ""
+"<strong>Use real photos:</strong> Upload clear pictures of your actual copy, "
+"including the front cover, spine, and any noticeable wear or highlighting."
+msgstr "<strong>使用真实照片：</strong> 上传实际书籍的清晰图片，包括正面封面、书脊以及明显的磨损或重点标记。"
+
+#: content/templates/main/help.html:38
+msgid ""
+"<strong>Be honest about condition:</strong> Mention missing pages, water "
+"damage, or heavy annotations in the description."
+msgstr "<strong>如实描述品相：</strong> 在详情中说明缺页、水渍或大量批注等情况。"
+
+#: content/templates/main/help.html:39
+msgid ""
+"<strong>Keep listings up to date:</strong> Switch your listing to Draft or "
+"remove it once the book is no longer available."
+msgstr "<strong>及时更新发布信息：</strong> 当书籍不再可售时，请将发布状态改为草稿或移除发布信息。"
+
+#: content/templates/main/help.html:40
+msgid ""
+"<strong>No pirated copies:</strong> Do not list unauthorized photocopies, "
+"pirated PDFs, or stolen library books."
+msgstr "<strong>禁止盗版书籍：</strong> 请勿发布未经授权的复印本、盗版 PDF 或被盗的图书馆书籍。"
+
+#: content/templates/main/help.html:49
+msgid "Safe campus meetups"
+msgstr "安全的校园见面交易"
+
+#: content/templates/main/help.html:50
+msgid "Because exchanges happen in person, always prioritize your safety."
+msgstr "由于交易需要当面进行，请始终将个人安全放在首位。"
+
+#: content/templates/main/help.html:55
+msgid ""
+"<strong>Meet in public places:</strong> Choose busy, well-lit campus "
+"locations such as the university library, faculty foyer, or student centre "
+"during daylight hours."
+msgstr "<strong>在公共场所见面：</strong> 白天请选择人流较多且光线充足的校园场所，例如大学图书馆、学院门厅或学生中心。"
+
+#: content/templates/main/help.html:56
+msgid ""
+"<strong>Inspect before paying:</strong> Verify the title, edition, language, "
+"and page condition before handing over cash or making a transfer."
+msgstr "<strong>付款前检查：</strong> 在支付现金或转账前，确认书名、版本、语言及页面状况。"
+
+#: content/templates/main/help.html:57
+msgid ""
+"<strong>Avoid advance transfers:</strong> Do not send deposits or full "
+"payment before seeing the book in person."
+msgstr "<strong>避免提前转账：</strong> 在亲自查看书籍前，不要支付定金或全款。"
+
+#: content/templates/main/help.html:58
+msgid ""
+"<strong>Bring a friend if unsure:</strong> If a meetup feels uncomfortable, "
+"reschedule to a busier spot or bring a coursemate along."
+msgstr "<strong>如有疑虑，请带上朋友：</strong> 如果见面安排让您感到不安，请改约到人流更多的场所，或请同学陪同。"
+
+#: content/templates/main/help.html:67
+msgid "Respectful communication"
+msgstr "礼貌沟通"
+
+#: content/templates/main/help.html:68
+msgid "Treat other students the way you'd want to be treated."
+msgstr "以您希望被对待的方式对待其他学生。"
+
+#: content/templates/main/help.html:73
+msgid ""
+"<strong>Honour meetup times:</strong> Arrive on time, and message early if "
+"your schedule changes."
+msgstr "<strong>遵守见面时间：</strong> 请准时赴约，如行程有变，请提前发送消息通知对方。"
+
+#: content/templates/main/help.html:74
+msgid ""
+"<strong>Negotiate politely:</strong> Fair offers are welcome, but spam, "
+"harassment, or abusive language will result in account removal."
+msgstr "<strong>礼貌协商：</strong> 欢迎合理出价，但发送垃圾信息、骚扰或使用侮辱性语言将导致账户被移除。"
+
+#: content/templates/main/help.html:75
+msgid ""
+"<strong>Keep chats relevant:</strong> Use Messages for coordinating textbook "
+"exchanges, not advertising unrelated goods or services."
+msgstr "<strong>保持聊天内容相关：</strong> 请使用消息功能协调教材交易，不要宣传无关商品或服务。"
+
+#: content/templates/main/help.html:85
+msgid ""
+"BukuSemula connects students—it does not handle payments, rentals, or "
+"deliveries. Both parties are responsible for agreeing on terms and verifying "
+"items at handover."
+msgstr "BukuSemula 为学生提供交流平台，不处理付款、租借或配送。双方需自行商定交易条件，并在交接时核实物品。"
+
+#: content/templates/main/help.html:92
+msgid "Need help or want to report an issue?"
+msgstr "需要帮助或想报告问题吗？"
+
+#: content/templates/main/help.html:94
+msgid ""
+"If you spot a misleading listing, encounter inappropriate behaviour, or run "
+"into a technical bug, reach out to our team with the listing title and a "
+"brief description."
+msgstr "如果发现误导性发布信息、遇到不当行为或技术故障，请联系我们的团队，并提供书籍发布标题及简要说明。"
+
+#: content/templates/main/help.html:97
+msgid "BukuSemula help"
+msgstr "BukuSemula 帮助"
+
+#: content/templates/main/help.html:98
+msgid ""
+"Hi,I encountered a problem when using the BukuSemula platform, the exact "
+"issue is:"
+msgstr "您好，我在使用 BukuSemula 平台时遇到问题，具体情况如下："
+
+#: content/templates/main/help.html:100
+msgid "Email support"
+msgstr "电子邮件支持"
+
+#: content/templates/main/help.html:103
+msgid "Read the FAQ"
+msgstr "阅读常见问题"
+
+#: content/templates/main/index.html:28
+msgid "12TH EDITION"
+msgstr "第 12 版"
+
+#: content/templates/main/index.html:37
+msgid "8TH EDITION"
+msgstr "第 8 版"
+
+#: content/templates/main/index.html:41
+msgid "Calculus"
+msgstr "微积分"
+
+#: content/templates/main/index.html:46
+msgid "9TH EDITION"
+msgstr "第 9 版"
+
+#: content/templates/main/index.html:50
+msgid "Economics"
+msgstr "经济学"
+
+#: content/templates/main/index.html:55
+msgid "Good books deserve a second life."
+msgstr "好书值得拥有第二次生命。"
+
+#: content/templates/main/index.html:62
+msgid "Pre-loved Books"
+msgstr "二手好书"
+
+#: content/templates/main/index.html:63
+msgid "Student-friendly Prices"
+msgstr "学生友好价格"
+
+#: content/templates/main/index.html:64
+msgid "Student Community"
+msgstr "学生社区"
+
+#: content/templates/main/index.html:65
+msgid "Give Books a Second Life"
+msgstr "让书籍重获新生"
+
+#: content/templates/main/index.html:77
+msgid "Most Recent"
+msgstr "最新书籍"
+
+#: content/templates/main/index.html:78
+msgid "Recently listed and popular"
+msgstr "近期发布的热门书籍"
+
+#: content/templates/main/index.html:82 content/templates/main/index.html:132
+msgid "View all books"
+msgstr "查看所有书籍"
+
+#: content/templates/main/index.html:89
+msgid "Previous books"
+msgstr "上一组书籍"
+
+#: content/templates/main/index.html:105
+msgid "No recent books available."
+msgstr "暂无近期发布的书籍。"
+
+#: content/templates/main/index.html:112
+msgid "Next books"
+msgstr "下一组书籍"
+
+#: content/templates/main/index.html:127
+msgid "Recommended for you"
+msgstr "为您推荐"
+
+#: content/templates/main/index.html:128
+msgid "Books you will probably like"
+msgstr "您可能感兴趣的书籍"
+
+#: content/templates/main/index.html:152
+msgid "No recommended books available."
+msgstr "暂无推荐书籍。"
+
+#: content/templates/main/index.html:174
+msgid "Finished a semester? Pass a book forward."
+msgstr "学期结束了？把书传递给下一位同学吧。"
+
+#: content/templates/main/index.html:177
+msgid ""
+"Sell, trade or rent your textbooks to another UKM student. You arrange the "
+"exchange directly."
+msgstr "向其他 UKM 学生出售、交换或出租教材，交易由您自行安排。"
+
+#: content/templates/main/index.html:187
+msgid "Create a listing"
+msgstr "发布书籍"

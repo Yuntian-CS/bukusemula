@@ -12,13 +12,13 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 
 		<meta name="description"
-		      content="A secondhand book marketplace for college students.">
+		      content="{% translate 'A secondhand book marketplace for college students.' %}">
 
 		<meta name="author" content="Yuntian Wu">
 
 		<link rel="icon" href="{% static 'favicon.ico' %}">
 
-		<title>{% block title %}BukuSemula | Secondhand Book Marketplace{% endblock %}</title>
+		<title>{% block title %}BukuSemula | {% translate 'Secondhand Book Marketplace' %}{% endblock %}</title>
 
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +186,7 @@
 						</li>
 						<li>
 							<button id="enable-notifications" class="btn btn-outline-secondary btn-sm">
-								<i class="bi bi-bell"></i> Enable Notifications
+								<i class="bi bi-bell"></i> {% translate 'Enable Notifications' %}
 							</button>
 						</li>
 
@@ -305,8 +305,8 @@
 											type="search"
 											name="q"
 											value="{{ search_term }}"
-											placeholder="Search books"
-											aria-label="Search"
+											placeholder="{% translate 'Search books' %}"
+											aria-label="{% translate 'Search' %}"
 											required
 											>
 
@@ -314,7 +314,7 @@
 													class="btn btn-outline-success"
 													type="submit"
 													>
-													Search
+													{% translate 'Search' %}
 											</button>
 
 							</form>
@@ -334,18 +334,18 @@
 									class="nav-link link-dark dropdown-toggle"
 									href="/categories/textbooks/"
 									>
-									Textbooks
+									{% translate 'Textbooks' %}
 							</a>
 								<ul class="dropdown-menu">
-									<li><a class="dropdown-item" href="/categories/primary-secondary/">Primary & Secondary School</a></li>
-									<li><a class="dropdown-item" href="/categories/pre-university/">Pre-University & Exam Prep</a></li>
-									<li><a class="dropdown-item" href="/categories/computer-science-it/">Computer Science & IT</a></li>
-									<li><a class="dropdown-item" href="/categories/engineering-mathematics/">Engineering & Mathematics</a></li>
-									<li><a class="dropdown-item" href="/categories/business-finance-accounting/">Business, Finance & Accounting</a></li>
-									<li><a class="dropdown-item" href="/categories/medicine-health-sciences/">Medicine & Health Sciences</a></li>
-									<li><a class="dropdown-item" href="/categories/law-social-sciences/">Law & Social Sciences</a></li>
-									<li><a class="dropdown-item" href="/categories/dictionaries-language/">Dictionaries & Language Reference</a></li>
-									<li><a class="dropdown-item" href="/categories/guide-books/">Guide Books</a></li>
+									<li><a class="dropdown-item" href="/categories/primary-secondary/">{% translate 'Primary & Secondary School' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/pre-university/">{% translate 'Pre-University & Exam Prep' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/computer-science-it/">{% translate 'Computer Science & IT' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/engineering-mathematics/">{% translate 'Engineering & Mathematics' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/business-finance-accounting/">{% translate 'Business, Finance & Accounting' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/medicine-health-sciences/">{% translate 'Medicine & Health Sciences' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/law-social-sciences/">{% translate 'Law & Social Sciences' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/dictionaries-language/">{% translate 'Dictionaries & Language Reference' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/guide-books/">{% translate 'Guide Books' %}</a></li>
 								</ul>
 						</li>
 
@@ -354,17 +354,17 @@
 									class="nav-link link-dark dropdown-toggle"
 									href="/categories/general-books/"
 									>
-									General Books
+									{% translate 'General Books' %}
 							</a>
 								<ul class="dropdown-menu">
-									<li><a class="dropdown-item" href="/categories/self-help/">Self-Help</a></li>
-									<li><a class="dropdown-item" href="/categories/popular-science/">Popular Science</a></li>
-									<li><a class="dropdown-item" href="/categories/humanities-biographies/">Humanities & Biographies</a></li>
-									<li><a class="dropdown-item" href="/categories/history/">History</a></li>
-									<li><a class="dropdown-item" href="/categories/psychology/">Psychology</a></li>
-									<li><a class="dropdown-item" href="/categories/religion-belief/">Religion & Belief</a></li>
-									<li><a class="dropdown-item" href="/categories/food-drink/">Food & Drink</a></li>
-									<li><a class="dropdown-item" href="/categories/islamic-references/">Islamic References</a></li>
+									<li><a class="dropdown-item" href="/categories/self-help/">{% translate 'Self-Help' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/popular-science/">{% translate 'Popular Science' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/humanities-biographies/">{% translate 'Humanities & Biographies' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/history/">{% translate 'History' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/psychology/">{% translate 'Psychology' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/religion-belief/">{% translate 'Religion & Belief' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/food-drink/">{% translate 'Food & Drink' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/islamic-references/">{% translate 'Islamic References' %}</a></li>
 								</ul>
 						</li>
 
@@ -373,23 +373,23 @@
 									class="nav-link link-dark dropdown-toggle"
 									href="/categories/malay/"
 									>
-									Malay
+									{% translate 'Malay' %}
 							</a>
 								<ul class="dropdown-menu">
-									<li><a class="dropdown-item" href="/categories/novel/">Novel</a></li>
-									<li><a class="dropdown-item" href="/categories/cinta/">Cinta</a></li>
-									<li><a class="dropdown-item" href="/categories/adaptasi/">Adaptasi</a></li>
-									<li><a class="dropdown-item" href="/categories/cerpen-drama/">Cerpen / Drama</a></li>
-									<li><a class="dropdown-item" href="/categories/misteri-thriller/">Misteri / Thriller</a></li>
-									<li><a class="dropdown-item" href="/categories/islamik/">Islamik</a></li>
-									<li><a class="dropdown-item" href="/categories/motivasi/">Motivasi</a></li>
-									<li><a class="dropdown-item" href="/categories/sastera/">Sastera</a></li>
-									<li><a class="dropdown-item" href="/categories/antalogi-puisi/">Antalogi Puisi</a></li>
-									<li><a class="dropdown-item" href="/categories/terjemahan/">Terjemahan</a></li>
-									<li><a class="dropdown-item" href="/categories/pengembaraan/">Pengembaraan</a></li>
-									<li><a class="dropdown-item" href="/categories/sejarah/">Sejarah</a></li>
-									<li><a class="dropdown-item" href="/categories/kisah-benar/">Kisah Benar</a></li>
-									<li><a class="dropdown-item" href="/categories/lain-lain/">Lain-Lain</a></li>
+									<li><a class="dropdown-item" href="/categories/novel/">{% translate 'Novel' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/cinta/">{% translate 'Cinta' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/adaptasi/">{% translate 'Adaptasi' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/cerpen-drama/">{% translate 'Cerpen / Drama' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/misteri-thriller/">{% translate 'Misteri / Thriller' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/islamik/">{% translate 'Islamik' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/motivasi/">{% translate 'Motivasi' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/sastera/">{% translate 'Sastera' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/antalogi-puisi/">{% translate 'Antalogi Puisi' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/terjemahan/">{% translate 'Terjemahan' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/pengembaraan/">{% translate 'Pengembaraan' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/sejarah/">{% translate 'Sejarah' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/kisah-benar/">{% translate 'Kisah Benar' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/lain-lain/">{% translate 'Lain-Lain' %}</a></li>
 								</ul>
 						</li>
 
@@ -398,205 +398,207 @@
 									class="nav-link link-dark dropdown-toggle"
 									href="/categories/chinese/"
 									>
-									Chinese
+									{% translate 'Chinese' %}
 							</a>
 								<ul class="dropdown-menu">
-									<li><a class="dropdown-item" href="/categories/general-interest/">General Interest</a></li>
-									<li><a class="dropdown-item" href="/categories/business-finance/">Business & Finance</a></li>
-									<li><a class="dropdown-item" href="/categories/self-help/">Self-Help</a></li>
-									<li><a class="dropdown-item" href="/categories/fiction/">Fiction</a></li>
-									<li><a class="dropdown-item" href="/categories/humanities/">Humanities</a></li>
-									<li><a class="dropdown-item" href="/categories/lifestyle/">Lifestyle</a></li>
-									<li><a class="dropdown-item" href="/categories/children-books/">Children Books</a></li>
-									<li><a class="dropdown-item" href="/categories/toddler-preschool/">Toddler / Preschool</a></li>
-									<li><a class="dropdown-item" href="/categories/comics/">Comics</a></li>
+									<li><a class="dropdown-item" href="/categories/general-interest/">{% translate 'General Interest' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/business-finance/">{% translate 'Business & Finance' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/self-help/">{% translate 'Self-Help' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/fiction/">{% translate 'Fiction' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/humanities/">{% translate 'Humanities' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/lifestyle/">{% translate 'Lifestyle' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/children-books/">{% translate 'Children Books' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/toddler-preschool/">{% translate 'Toddler / Preschool' %}</a></li>
+									<li><a class="dropdown-item" href="/categories/comics/">{% translate 'Comics' %}</a></li>
 								</ul>
 						</li>
 
+					</ul>
+
+					<!-- =================================
+						MAIN CONTENT
+						================================== -->
+
+						<main class="container-fluid mt-3">
+
+							<!-- DJANGO MESSAGES -->
+							{% bootstrap_messages %}
+
+
+							<!-- PAGE CONTENT -->
+
+							{% block content %}
+
+							{% translate 'No content.' %}
+
+							{% endblock content %}
+
+
+						</main>
+
+
 						<!-- =================================
-							MAIN CONTENT
+							PAGE FOOTER
 							================================== -->
 
-							<main class="container-fluid mt-3">
+							<footer class="bd-footer buku-footer">
 
-								<!-- DJANGO MESSAGES -->
-								{% bootstrap_messages %}
+								<div class="footer-brand">
+									<a href="{% url 'index' %}">
+										BukuSemula
+									</a>
+								</div>
 
+								<div class="footer-links">
 
-								<!-- PAGE CONTENT -->
+									<a href="/faq/">
+										{% translate 'FAQ' %}
+									</a>
 
-								{% block content %}
+									<a href="/about/">
+										{% translate 'About us' %}
+									</a>
 
-								No content.
+									<a href="/help/">
+										{% translate 'Help & community guidelines' %} ↗
+									</a>
 
-								{% endblock content %}
+								</div>
+								<div class="footer-links">
+									<a href="/credits/">
+										{% translate 'Credits' %}
+									</a>
+								</div>
 
-
-							</main>
+							</footer>
 
 
 							<!-- =================================
-								PAGE FOOTER
+								JAVASCRIPT
 								================================== -->
 
-								<footer class="bd-footer buku-footer">
+								<!-- Bootstrap 5 Bundle includes Popper -->
 
-									<div class="footer-brand">
-										<a href="{% url 'index' %}">
-											BukuSemula
-										</a>
-									</div>
+								{% bootstrap_javascript %}
 
-									<div class="footer-links">
+								<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
 
-										<a href="/faq/">
-											FAQ
-										</a>
-
-										<a href="/about/">
-											About us
-										</a>
-
-										<a href="/help/">
-											Help &amp; community guidelines ↗
-										</a>
-
-									</div>
-									<div class="footer-links">
-										<a href="/credits/">
-											Credits
-										</a>
-									</div>
-
-								</footer>
+								<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
 
 
-								<!-- =================================
-									JAVASCRIPT
-									================================== -->
-
-									<!-- Bootstrap 5 Bundle includes Popper -->
-
-									{% bootstrap_javascript %}
-
-									<script src="{% static 'vendor/jquery/jquery-3.4.1.min.js' %}"></script>
-
-									<script src="{% static 'js/ie10-viewport-bug-workaround.js' %}"></script>
+								<!-- PAGE-SPECIFIC JAVASCRIPT -->
 
 
-									<!-- PAGE-SPECIFIC JAVASCRIPT -->
+								{% translate 'Notifications enabled successfully!' as notifications_enabled_message %}
+								<script>
+									document.addEventListener("DOMContentLoaded", function () {
+
+										console.log("Notification script loaded");
+
+										// Check browser support
+										if (!("Notification" in window)) {
+											console.error("Browser does not support notifications");
+											return;
+										}
+
+										console.log("Notification permission:", Notification.permission);
 
 
-									<script>
-										document.addEventListener("DOMContentLoaded", function () {
+										// Enable notification button
+										const enableButton = document.getElementById(
+											"enable-notifications"
+										);
 
-											console.log("Notification script loaded");
+										if (enableButton) {
 
-											// Check browser support
-											if (!("Notification" in window)) {
-												console.error("Browser does not support notifications");
-												return;
-											}
+											enableButton.addEventListener("click", async function () {
 
-											console.log("Notification permission:", Notification.permission);
+												const permission = await Notification.requestPermission();
 
+												console.log("Permission result:", permission);
 
-											// Enable notification button
-											const enableButton = document.getElementById(
-												"enable-notifications"
-											);
+												if (permission === "granted") {
+													alert("{{ notifications_enabled_message|escapejs }}");
+												}
 
-											if (enableButton) {
+											});
 
-												enableButton.addEventListener("click", async function () {
-
-													const permission = await Notification.requestPermission();
-
-													console.log("Permission result:", permission);
-
-													if (permission === "granted") {
-														alert("Notifications enabled successfully!");
-													}
-
-												});
-
-											}
+										}
 
 
-											// WebSocket connection
-											const protocol = window.location.protocol === "https:"
-												? "wss://"
-												: "ws://";
+										// WebSocket connection
+										const protocol = window.location.protocol === "https:"
+											? "wss://"
+											: "ws://";
 
-											const socket = new WebSocket(
-												protocol + window.location.host + "/ws/notifications/"
-											);
-
-
-											socket.onopen = function () {
-
-												console.log("Notification WebSocket connected");
-
-											};
+										const socket = new WebSocket(
+											protocol + window.location.host + "/ws/notifications/"
+										);
 
 
-											socket.onmessage = function (event) {
+										socket.onopen = function () {
 
-												console.log("RAW NOTIFICATION:", event.data);
+											console.log("Notification WebSocket connected");
 
-												const data = JSON.parse(event.data);
+										};
 
-												if (data.type === "notification") {
 
-													console.log("Notification event detected");
+										socket.onmessage = function (event) {
 
-													console.log("Current permission:", Notification.permission);
+											console.log("RAW NOTIFICATION:", event.data);
 
-													if (Notification.permission === "granted") {
+											const data = JSON.parse(event.data);
 
-														const browserNotification = new Notification(
-															"BukuSemula",
-															{
-																body: data.notification.content,
-																icon: "/static/images/logo.png"
-															}
-														);
+											if (data.type === "notification") {
 
-														console.log("Browser notification created");
+												console.log("Notification event detected");
 
-													} else {
+												console.log("Current permission:", Notification.permission);
 
-														console.warn(
-															"Browser notification permission is not granted"
-														);
+												if (Notification.permission === "granted") {
 
-													}
+													const browserNotification = new Notification(
+														"BukuSemula",
+														{
+															body: data.notification.content,
+															icon: "/static/images/logo.png"
+														}
+													);
+
+													console.log("Browser notification created");
+
+												} else {
+
+													console.warn(
+														"Browser notification permission is not granted"
+													);
 
 												}
 
-											};
+											}
+
+										};
 
 
-											socket.onerror = function (error) {
+										socket.onerror = function (error) {
 
-												console.error("Notification WebSocket error:", error);
+											console.error("Notification WebSocket error:", error);
 
-											};
+										};
 
 
-											socket.onclose = function (event) {
+										socket.onclose = function (event) {
 
-												console.log("Notification WebSocket closed:", event.code);
+											console.log("Notification WebSocket closed:", event.code);
 
-											};
+										};
 
-										});
-									</script>
-									{% block extra_js %}
-									{% endblock %}
+									});
+								</script>
+								{% block extra_js %}
+								{% endblock %}
 
 
 	</body>
 
 </html>
-

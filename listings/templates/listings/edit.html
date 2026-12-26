@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-Edit Listing | BukuSemula
+{% translate 'Edit Listing' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -17,15 +17,15 @@ Edit Listing | BukuSemula
 	<!-- PAGE HEADER -->
 	<div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
 		<div>
-			<span class="section-label">EDIT LISTING</span>
-			<h1 class="page-heading mt-2">Edit listing</h1>
-			<p class="page-subtitle">Update your book details, pricing, or publishing status.</p>
+			<span class="section-label">{% translate 'EDIT LISTING' %}</span>
+			<h1 class="page-heading mt-2">{% translate 'Edit listing' %}</h1>
+			<p class="page-subtitle">{% translate 'Update your book details, pricing, or publishing status.' %}</p>
 		</div>
 
 		<span class="draft-indicator" id="status-badge">
 			<i class="bi bi-circle-fill me-2"></i>
 			<span id="status-badge-text">
-				{% if form.status.value == 'PUBLISHED' %}Published{% else %}Draft · Not published{% endif %}
+				{% if form.status.value == 'PUBLISHED' %}{% translate 'Published' %}{% else %}{% translate 'Draft · Not published' %}{% endif %}
 			</span>
 		</span>
 	</div>
@@ -49,8 +49,8 @@ Edit Listing | BukuSemula
 			<div class="section-header">
 				<div class="section-number">1</div>
 				<div>
-					<h5>Pictures</h5>
-					<p>Manage existing photos or upload new ones (maximum 5 total).</p>
+					<h5>{% translate 'Pictures' %}</h5>
+					<p>{% translate 'Manage existing photos or upload new ones (maximum 5 total).' %}</p>
 				</div>
 			</div>
 
@@ -61,14 +61,14 @@ Edit Listing | BukuSemula
 						<div id="cover-preview" class="cover-preview">
 							{% with first_img=form.instance.images.first %}
 							{% if first_img and first_img.image %}
-							<img src="{{ first_img.image.url }}" alt="Cover photo">
+							<img src="{{ first_img.image.url }}" alt="{% translate 'Cover photo' %}">
 							{% else %}
 							<i class="bi bi-book"></i>
-							<span>Cover photo</span>
+							<span>{% translate 'Cover photo' %}</span>
 							{% endif %}
 							{% endwith %}
 						</div>
-						<div class="cover-label">Cover photo</div>
+						<div class="cover-label">{% translate 'Cover photo' %}</div>
 					</div>
 				</div>
 
@@ -76,9 +76,9 @@ Edit Listing | BukuSemula
 				<div class="col-md-8">
 					<label for="book-images" class="upload-area" id="upload-area">
 						<i class="bi bi-cloud-arrow-up upload-icon"></i>
-						<div class="upload-title">Click to upload or drag photos here</div>
-						<div class="upload-info">JPG or PNG · Up to 5 MB each · Maximum 5 photos</div>
-						<div class="upload-hint">Include the spine and any highlighting or wear.</div>
+						<div class="upload-title">{% translate 'Click to upload or drag photos here' %}</div>
+						<div class="upload-info">{% translate 'JPG or PNG · Up to 5 MB each · Maximum 5 photos' %}</div>
+						<div class="upload-hint">{% translate 'Include the spine and any highlighting or wear.' %}</div>
 						<input
 								type="file"
 								id="book-images"
@@ -96,17 +96,18 @@ Edit Listing | BukuSemula
 				{% for img in form.instance.images.all %}
 				{% if img.image %}
 				<div class="col-4 col-md-3 image-item existing-image-item" data-image-id="{{ img.id }}" data-image-url="{{ img.image.url }}">
-					<img src="{{ img.image.url }}" alt="Book photo">
+					<img src="{{ img.image.url }}" alt="{% translate 'Book photo' %}">
 					<button
 							type="button"
 							class="remove-image remove-existing-image"
 							data-image-id="{{ img.id }}"
-							title="Remove photo"
+							title="{% translate 'Remove photo' %}"
+							aria-label="{% translate 'Remove photo' %}"
 							>
 							<i class="bi bi-x"></i>
 					</button>
 					<div class="image-caption">
-						{% if img.is_primary or forloop.first %}Cover photo{% else %}Saved photo{% endif %}
+						{% if img.is_primary or forloop.first %}{% translate 'Cover photo' %}{% else %}{% translate 'Saved photo' %}{% endif %}
 					</div>
 				</div>
 				{% endif %}
@@ -125,60 +126,60 @@ Edit Listing | BukuSemula
 			<div class="section-header">
 				<span class="section-number">2</span>
 				<div>
-					<h5>Book details</h5>
-					<p>Provide accurate information about your textbook.</p>
+					<h5>{% translate 'Book details' %}</h5>
+					<p>{% translate 'Provide accurate information about your textbook.' %}</p>
 				</div>
 			</div>
 
 			<div class="row g-3 mb-3">
 				<div class="col-md-8">
-					<label for="id_title" class="form-label">Book title *</label>
+					<label for="id_title" class="form-label">{% translate 'Book title' %} *</label>
 					<input
 							type="text"
 							class="form-control"
 							id="id_title"
 							name="title"
 							maxlength="200"
-							placeholder="e.g. Fundamentals of Physics"
+							placeholder="{% translate 'e.g. Fundamentals of Physics' %}"
 							value="{{ form.title.value|default_if_none:'' }}"
 							required
 							>
 				</div>
 
 					<div class="col-md-4">
-						<label for="id_language" class="form-label">Language *</label>
+						<label for="id_language" class="form-label">{% translate 'Language' %} *</label>
 						<select class="form-select" id="id_language" name="language" required>
-							<option value="ENGLISH" {% if form.language.value == 'ENGLISH' or not form.language.value %}selected{% endif %}>English</option>
-							<option value="MALAY" {% if form.language.value == 'MALAY' %}selected{% endif %}>Malay</option>
-							<option value="CHINESE" {% if form.language.value == 'CHINESE' %}selected{% endif %}>中文</option>
+							<option value="ENGLISH" {% if form.language.value == 'ENGLISH' or not form.language.value %}selected{% endif %}>{% translate 'English' %}</option>
+							<option value="MALAY" {% if form.language.value == 'MALAY' %}selected{% endif %}>{% translate 'Malay' %}</option>
+							<option value="CHINESE" {% if form.language.value == 'CHINESE' %}selected{% endif %}>{% translate 'Chinese' %}</option>
 						</select>
 					</div>
 			</div>
 
 			<div class="row g-3 mb-3">
 				<div class="col-md-6">
-					<label for="id_author" class="form-label">Author *</label>
+					<label for="id_author" class="form-label">{% translate 'Author' %} *</label>
 					<input
 							type="text"
 							class="form-control"
 							id="id_author"
 							name="author"
 							maxlength="200"
-							placeholder="Book author"
+							placeholder="{% translate 'Book author' %}"
 							value="{{ form.author.value|default_if_none:'' }}"
 							required
 							>
 				</div>
 
 					<div class="col-md-6">
-						<label for="id_category" class="form-label">Category *</label>
+						<label for="id_category" class="form-label">{% translate 'Category' %} *</label>
 						<input
 								type="text"
 								class="form-control"
 								id="id_category"
 								name="category"
 								maxlength="200"
-								placeholder="e.g. Science & Technology"
+								placeholder="{% translate 'e.g. Science & Technology' %}"
 								value="{{ form.category.value|default_if_none:'' }}"
 								required
 								>
@@ -186,14 +187,14 @@ Edit Listing | BukuSemula
 			</div>
 
 			<div class="mb-3">
-				<label for="id_description" class="form-label">Description *</label>
+				<label for="id_description" class="form-label">{% translate 'Description' %} *</label>
 				<textarea
 						class="form-control"
 						id="id_description"
 						name="description"
 						rows="4"
 						maxlength="1000"
-						placeholder="Describe highlighting, notes, and any signs of wear."
+						placeholder="{% translate 'Describe highlighting, notes, and any signs of wear.' %}"
 						required
 						>{{ form.description.value|default_if_none:'' }}</textarea>
 				<div class="text-end mt-1">
@@ -202,14 +203,14 @@ Edit Listing | BukuSemula
 			</div>
 
 			<div class="mb-2">
-				<label class="form-label">Condition *</label>
+				<label class="form-label">{% translate 'Condition' %} *</label>
 				<div class="row g-2">
 					<div class="col-md-4">
 						<label class="condition-option w-100">
 							<input type="radio" name="condition" value="LIKE_NEW" {% if form.condition.value == 'LIKE_NEW' %}checked{% endif %} required>
 							<span class="condition-content">
-								<strong>Like new</strong>
-								<small>Minimal signs of use</small>
+								<strong>{% translate 'Like New' %}</strong>
+								<small>{% translate 'Minimal signs of use' %}</small>
 							</span>
 						</label>
 					</div>
@@ -218,8 +219,8 @@ Edit Listing | BukuSemula
 						<label class="condition-option w-100">
 							<input type="radio" name="condition" value="GOOD" {% if form.condition.value == 'GOOD' or not form.condition.value %}checked{% endif %}>
 							<span class="condition-content">
-								<strong>Good</strong>
-								<small>Light notes or wear</small>
+								<strong>{% translate 'Good' %}</strong>
+								<small>{% translate 'Light notes or wear' %}</small>
 							</span>
 						</label>
 					</div>
@@ -228,8 +229,8 @@ Edit Listing | BukuSemula
 						<label class="condition-option w-100">
 							<input type="radio" name="condition" value="FAIR" {% if form.condition.value == 'FAIR' %}checked{% endif %}>
 							<span class="condition-content">
-								<strong>Fair</strong>
-								<small>Well-used, still complete</small>
+								<strong>{% translate 'Fair' %}</strong>
+								<small>{% translate 'Well-used, still complete' %}</small>
 							</span>
 						</label>
 					</div>
@@ -242,14 +243,14 @@ Edit Listing | BukuSemula
 			<div class="section-header">
 				<span class="section-number">3</span>
 				<div>
-					<h5>Terms & status</h5>
-					<p>Set your asking price, meetup location, and listing visibility.</p>
+					<h5>{% translate 'Terms & status' %}</h5>
+					<p>{% translate 'Set your asking price, meetup location, and listing visibility.' %}</p>
 				</div>
 			</div>
 
 			<div class="row g-3 mb-3">
 				<div class="col-md-5">
-					<label for="id_price" class="form-label">Asking price (RM) *</label>
+					<label for="id_price" class="form-label">{% translate 'Asking price (RM) *' %}</label>
 					<input
 							type="number"
 							class="form-control"
@@ -264,7 +265,7 @@ Edit Listing | BukuSemula
 				</div>
 
 					<div class="col-md-7">
-						<label for="id_location" class="form-label">Preferred meetup location</label>
+						<label for="id_location" class="form-label">{% translate 'Preferred meetup location' %}</label>
 						<div class="input-group">
 							<span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
 							<input
@@ -273,7 +274,7 @@ Edit Listing | BukuSemula
 									id="id_location"
 									name="location"
 									maxlength="200"
-									placeholder="e.g. University Library"
+									placeholder="{% translate 'e.g. University Library' %}"
 									value="{{ form.location.value|default_if_none:'UKM' }}"
 									>
 						</div>
@@ -284,13 +285,13 @@ Edit Listing | BukuSemula
 			<div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light">
 				<div>
 					<label class="form-label mb-0 fw-semibold" for="status-toggle">
-						Listing status: <span id="status-label">{% if book.is_published %}Published{% else %}Draft{% endif %}</span>
+						{% translate 'Listing status:' %} <span id="status-label">{% if book.is_published %}{% translate 'Published' %}{% else %}{% translate 'Draft' %}{% endif %}</span>
 					</label>
 					<small class="text-muted d-block" id="status-hint">
 						{% if book.is_published %}
-						Visible to other students in the library.
+						{% translate 'Visible to other students in the library.' %}
 						{% else %}
-						Saved privately as a draft.
+						{% translate 'Saved privately as a draft.' %}
 						{% endif %}
 					</small>
 				</div>
@@ -315,190 +316,208 @@ Edit Listing | BukuSemula
 			</div>
 					<!-- FORM ACTIONS -->
 					<div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-						<small class="text-muted">* Required fields</small>
+						<small class="text-muted">{% translate '* Required fields' %}</small>
 
 						<button type="submit" class="btn btn-success px-4">
 							<i class="bi bi-check-lg me-2"></i>
-							Save changes
+							{% translate 'Save changes' %}
 						</button>
 					</div>
 
+		</div>
 	</form>
 
-		</div>
+</div>
 
-		{% endblock %}
+{% endblock %}
 
-		{% block extra_js %}
-		<script>
-			document.addEventListener("DOMContentLoaded", function () {
-				// DESCRIPTION CHARACTER COUNTER
-				const descriptionInput = document.getElementById("id_description");
-				const descriptionCount = document.getElementById("description-count");
+{% block extra_js %}
+{% translate 'Published' as published_text %}
+{% translate 'Draft' as draft_text %}
+{% translate 'Visible to other students in the library.' as published_hint %}
+{% translate 'Saved privately as a draft.' as draft_hint %}
+{% translate 'Draft · Not published' as draft_badge_text %}
+{% translate 'Cover photo' as cover_photo_text %}
+{% translate 'Book photo' as book_photo_text %}
+{% translate 'Remove photo' as remove_photo_text %}
+{% translate 'Maximum 5 images allowed.' as max_images_text %}
+{% blocktranslate with number="__NUMBER__" asvar new_photo_text %}New photo {{ number }}{% endblocktranslate %}
+{% blocktranslate with filename="__FILENAME__" asvar invalid_image_text %}{{ filename }} is not a JPG or PNG image.{% endblocktranslate %}
+{% blocktranslate with filename="__FILENAME__" asvar large_image_text %}{{ filename }} exceeds the 5 MB limit.{% endblocktranslate %}
 
-				if (descriptionInput && descriptionCount) {
-					const updateCount = () => {
-						descriptionCount.textContent = descriptionInput.value.length;
-					};
-					descriptionInput.addEventListener("input", updateCount);
-					updateCount();
-				}
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		// DESCRIPTION CHARACTER COUNTER
+		const descriptionInput = document.getElementById("id_description");
+		const descriptionCount = document.getElementById("description-count");
 
-				// STATUS TOGGLE (DRAFT / PUBLISHED)
-				const statusToggle = document.getElementById("status-toggle");
-				const statusInput = document.getElementById("status-input");
-				const statusLabel = document.getElementById("status-label");
-				const statusHint = document.getElementById("status-hint");
-				const statusBadgeText = document.getElementById("status-badge-text");
+		if (descriptionInput && descriptionCount) {
+			const updateCount = () => {
+				descriptionCount.textContent = descriptionInput.value.length;
+			};
+			descriptionInput.addEventListener("input", updateCount);
+			updateCount();
+		}
 
-				if (statusToggle) {
-					statusToggle.addEventListener("change", function () {
-						const isPublished = this.checked;
-						statusInput.value = isPublished ? "PUBLISHED" : "DRAFT";
-						statusLabel.textContent = isPublished ? "Published" : "Draft";
-						statusHint.textContent = isPublished
-							? "Visible to other students in the library."
-							: "Saved privately as a draft.";
-						statusBadgeText.textContent = isPublished
-							? "Published"
-							: "Draft · Not published";
-					});
-				}
+		// STATUS TOGGLE (DRAFT / PUBLISHED)
+		const statusToggle = document.getElementById("status-toggle");
+		const statusInput = document.getElementById("status-input");
+		const statusLabel = document.getElementById("status-label");
+		const statusHint = document.getElementById("status-hint");
+		const statusBadgeText = document.getElementById("status-badge-text");
 
-				// IMAGE UPLOAD
-				const input = document.getElementById("book-images");
-				const uploadArea = document.getElementById("upload-area");
-				const coverPreview = document.getElementById("cover-preview");
-				const existingImageList = document.getElementById("existing-image-list");
-				const imageList = document.getElementById("image-list");
-				const deletedContainer = document.getElementById("deleted-images-container");
+		if (statusToggle) {
+			statusToggle.addEventListener("change", function () {
+				const isPublished = this.checked;
+				statusInput.value = isPublished ? "PUBLISHED" : "DRAFT";
+				statusLabel.textContent = isPublished ? "{{ published_text|escapejs }}" : "{{ draft_text|escapejs }}";
+				statusHint.textContent = isPublished
+					? "{{ published_hint|escapejs }}"
+					: "{{ draft_hint|escapejs }}";
+				statusBadgeText.textContent = isPublished
+					? "{{ published_text|escapejs }}"
+					: "{{ draft_badge_text|escapejs }}";
+			});
+		}
 
-				if (!input) return;
+		// IMAGE UPLOAD
+		const input = document.getElementById("book-images");
+		const uploadArea = document.getElementById("upload-area");
+		const coverPreview = document.getElementById("cover-preview");
+		const existingImageList = document.getElementById("existing-image-list");
+		const imageList = document.getElementById("image-list");
+		const deletedContainer = document.getElementById("deleted-images-container");
 
-				let selectedFiles = [];
+		if (!input) return;
 
-				function getExistingItems() {
-					return Array.from(existingImageList.querySelectorAll(".existing-image-item"));
-				}
+		let selectedFiles = [];
 
-				function updateCoverPreview() {
-					const existingItems = getExistingItems();
-					coverPreview.innerHTML = "";
+		function getExistingItems() {
+			return Array.from(existingImageList.querySelectorAll(".existing-image-item"));
+		}
 
-					if (existingItems.length > 0) {
-						const img = document.createElement("img");
-						img.src = existingItems[0].dataset.imageUrl;
-						img.alt = "Cover photo";
-						coverPreview.appendChild(img);
-					} else if (selectedFiles.length > 0) {
-						const img = document.createElement("img");
-						img.src = URL.createObjectURL(selectedFiles[0]);
-						img.alt = "Cover photo";
-						coverPreview.appendChild(img);
-					} else {
-						coverPreview.innerHTML = `
+		function updateCoverPreview() {
+			const existingItems = getExistingItems();
+			coverPreview.innerHTML = "";
+
+			if (existingItems.length > 0) {
+				const img = document.createElement("img");
+				img.src = existingItems[0].dataset.imageUrl;
+				img.alt = "{{ cover_photo_text|escapejs }}";
+				coverPreview.appendChild(img);
+			} else if (selectedFiles.length > 0) {
+				const img = document.createElement("img");
+				img.src = URL.createObjectURL(selectedFiles[0]);
+				img.alt = "{{ cover_photo_text|escapejs }}";
+				coverPreview.appendChild(img);
+			} else {
+				coverPreview.innerHTML = `
 					<i class="bi bi-book"></i>
-					<span>Cover photo</span>
+					<span></span>
 					`;
-					}
-				}
+				coverPreview.querySelector("span").textContent = "{{ cover_photo_text|escapejs }}";
+			}
+		}
 
-				// DELETE EXISTING IMAGES
-				existingImageList.addEventListener("click", function (e) {
-					const btn = e.target.closest(".remove-existing-image");
-					if (!btn) return;
+		// DELETE EXISTING IMAGES
+		existingImageList.addEventListener("click", function (e) {
+			const btn = e.target.closest(".remove-existing-image");
+			if (!btn) return;
 
-					const imageId = btn.dataset.imageId;
-					const item = btn.closest(".existing-image-item");
+			const imageId = btn.dataset.imageId;
+			const item = btn.closest(".existing-image-item");
 
-					// Record ID for deletion on form submit
-					const hiddenInput = document.createElement("input");
-					hiddenInput.type = "hidden";
-					hiddenInput.name = "delete_images";
-					hiddenInput.value = imageId;
-					deletedContainer.appendChild(hiddenInput);
+			// Record ID for deletion on form submit
+			const hiddenInput = document.createElement("input");
+			hiddenInput.type = "hidden";
+			hiddenInput.name = "delete_images";
+			hiddenInput.value = imageId;
+			deletedContainer.appendChild(hiddenInput);
 
-					item.remove();
-					updateCoverPreview();
-				});
+			item.remove();
+			updateCoverPreview();
+		});
 
-				// NEW IMAGE UPLOADS
-				function updateInput() {
-					const dataTransfer = new DataTransfer();
-					selectedFiles.forEach(file => dataTransfer.items.add(file));
-					input.files = dataTransfer.files;
-				}
+		// NEW IMAGE UPLOADS
+		function updateInput() {
+			const dataTransfer = new DataTransfer();
+			selectedFiles.forEach(file => dataTransfer.items.add(file));
+			input.files = dataTransfer.files;
+		}
 
-				function renderNewImages() {
-					imageList.innerHTML = "";
-					const existingCount = getExistingItems().length;
+		function renderNewImages() {
+			imageList.innerHTML = "";
+			const existingCount = getExistingItems().length;
 
-					selectedFiles.forEach((file, index) => {
-						const col = document.createElement("div");
-						col.className = "col-4 col-md-3 image-item";
+			selectedFiles.forEach((file, index) => {
+				const col = document.createElement("div");
+				col.className = "col-4 col-md-3 image-item";
 
-						const img = document.createElement("img");
-						img.src = URL.createObjectURL(file);
+				const img = document.createElement("img");
+				img.src = URL.createObjectURL(file);
+				img.alt = "{{ book_photo_text|escapejs }}";
 
-						const removeBtn = document.createElement("button");
-						removeBtn.type = "button";
-						removeBtn.className = "remove-image";
-						removeBtn.innerHTML = '<i class="bi bi-x"></i>';
-						removeBtn.addEventListener("click", () => {
-							selectedFiles.splice(index, 1);
-							updateInput();
-							renderNewImages();
-						});
-
-						const caption = document.createElement("div");
-						caption.className = "image-caption";
-						caption.textContent = (existingCount === 0 && index === 0)
-							? "Cover photo"
-							: `New photo ${index + 1}`;
-
-						col.append(img, removeBtn, caption);
-						imageList.appendChild(col);
-					});
-
-					updateCoverPreview();
-				}
-
-				function addFiles(files) {
-					Array.from(files).forEach(file => {
-						if (!["image/jpeg", "image/png"].includes(file.type)) {
-							alert(`${file.name} is not a JPG or PNG image.`);
-							return;
-						}
-						if (file.size > 5 * 1024 * 1024) {
-							alert(`${file.name} exceeds the 5 MB limit.`);
-							return;
-						}
-						if (getExistingItems().length + selectedFiles.length >= 5) {
-							alert("Maximum 5 images allowed.");
-							return;
-						}
-						if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
-							return;
-						}
-						selectedFiles.push(file);
-					});
-
+				const removeBtn = document.createElement("button");
+				removeBtn.type = "button";
+				removeBtn.className = "remove-image";
+				removeBtn.title = "{{ remove_photo_text|escapejs }}";
+				removeBtn.setAttribute("aria-label", "{{ remove_photo_text|escapejs }}");
+				removeBtn.innerHTML = '<i class="bi bi-x"></i>';
+				removeBtn.addEventListener("click", () => {
+					selectedFiles.splice(index, 1);
 					updateInput();
 					renderNewImages();
-				}
-
-				input.addEventListener("change", () => addFiles(input.files));
-
-				uploadArea.addEventListener("dragover", e => {
-					e.preventDefault();
-					uploadArea.classList.add("drag-over");
 				});
-				uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag-over"));
-				uploadArea.addEventListener("drop", e => {
-					e.preventDefault();
-					uploadArea.classList.remove("drag-over");
-					addFiles(e.dataTransfer.files);
-				});
+
+				const caption = document.createElement("div");
+				caption.className = "image-caption";
+				caption.textContent = (existingCount === 0 && index === 0)
+					? "{{ cover_photo_text|escapejs }}"
+					: "{{ new_photo_text|escapejs }}".replace("__NUMBER__", () => String(index + 1));
+
+				col.append(img, removeBtn, caption);
+				imageList.appendChild(col);
 			});
-		</script>
-		{% endblock %}
+
+			updateCoverPreview();
+		}
+
+		function addFiles(files) {
+			Array.from(files).forEach(file => {
+				if (!["image/jpeg", "image/png"].includes(file.type)) {
+					alert("{{ invalid_image_text|escapejs }}".replace("__FILENAME__", () => file.name));
+					return;
+				}
+				if (file.size > 5 * 1024 * 1024) {
+					alert("{{ large_image_text|escapejs }}".replace("__FILENAME__", () => file.name));
+					return;
+				}
+				if (getExistingItems().length + selectedFiles.length >= 5) {
+					alert("{{ max_images_text|escapejs }}");
+					return;
+				}
+				if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
+					return;
+				}
+				selectedFiles.push(file);
+			});
+
+			updateInput();
+			renderNewImages();
+		}
+
+		input.addEventListener("change", () => addFiles(input.files));
+
+		uploadArea.addEventListener("dragover", e => {
+			e.preventDefault();
+			uploadArea.classList.add("drag-over");
+		});
+		uploadArea.addEventListener("dragleave", () => uploadArea.classList.remove("drag-over"));
+		uploadArea.addEventListener("drop", e => {
+			e.preventDefault();
+			uploadArea.classList.remove("drag-over");
+			addFiles(e.dataTransfer.files);
+		});
+	});
+</script>
+{% endblock %}

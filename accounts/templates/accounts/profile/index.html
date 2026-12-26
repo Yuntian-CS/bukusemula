@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-My Profile | BukuSemula
+{% translate 'My Profile' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -11,6 +11,9 @@ My Profile | BukuSemula
 {% endblock %}
 
 {% block content %}
+{% translate 'Email not provided' as email_not_provided %}
+{% translate 'Not provided' as not_provided %}
+{% translate 'Are you sure you want to deactivate your account?' as deactivate_confirmation %}
 
 <div class="my-profile-page">
 
@@ -22,21 +25,21 @@ My Profile | BukuSemula
 
 			<div class="profile-page-heading">
 
-				<nav aria-label="breadcrumb" class="profile-breadcrumb">
+				<nav aria-label="{% translate 'Breadcrumb' %}" class="profile-breadcrumb">
 
-					<a href="{% url 'index' %}">Home</a>
-
-					<span>/</span>
-
-					<a href="{% url 'accounts:index' %}">Account</a>
+					<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 
 					<span>/</span>
 
-					<span>Profile</span>
+					<a href="{% url 'accounts:index' %}">{% translate 'Account' %}</a>
+
+					<span>/</span>
+
+					<span>{% translate 'Profile' %}</span>
 
 				</nav>
 
-				<h1>My profile</h1>
+				<h1>{% translate 'My profile' %}</h1>
 
 			</div>
 
@@ -58,16 +61,16 @@ My Profile | BukuSemula
 							<!-- STUDENT INFORMATION -->
 							<div class="profile-sidebar-card">
 
-								<h5>Student information</h5>
+								<h5>{% translate 'Student information' %}</h5>
 
 								<div class="profile-information-item">
 
 									<span class="profile-field-label">
-										University
+										{% translate 'University' %}
 									</span>
 
 									<span class="profile-field-value">
-										Universiti Kebangsaan Malaysia
+										{% translate 'Universiti Kebangsaan Malaysia' %}
 									</span>
 
 								</div>
@@ -77,7 +80,7 @@ My Profile | BukuSemula
 								<div class="profile-information-item">
 
 									<span class="profile-field-label">
-										Study field
+										{% translate 'Study field' %}
 									</span>
 
 									<span class="profile-field-value">
@@ -102,20 +105,19 @@ My Profile | BukuSemula
 										<i class="bi bi-shield-check"></i>
 
 										<span>
-											University email
+											{% translate 'University email' %}
 										</span>
 
 									</div>
 
 									<div class="verification-email">
 
-										{{ profile.email|default:"Email not provided" }}
+										{{ profile.email|default:email_not_provided }}
 
 									</div>
 
 									<p>
-									Your email is private and isn't shown
-									to other students.
+									{% blocktranslate trimmed %}Your email is private and isn't shown to other students.{% endblocktranslate %}
 									</p>
 
 								</div>
@@ -130,7 +132,7 @@ My Profile | BukuSemula
 										class="profile-sidebar-action"
 										>
 
-										<span>Change password</span>
+										<span>{% translate 'Change password' %}</span>
 
 										<i class="bi bi-chevron-right"></i>
 
@@ -150,7 +152,7 @@ My Profile | BukuSemula
 												class="profile-sidebar-action danger"
 												>
 
-												<span>Sign out</span>
+												<span>{% translate 'Sign out' %}</span>
 
 												<i class="bi bi-box-arrow-right"></i>
 
@@ -165,7 +167,8 @@ My Profile | BukuSemula
 								<form
 										method="POST"
 										action="{% url 'accounts:deactivate' %}"
-										onsubmit="return confirm('Are you sure you want to deactivate your account?');"
+										data-confirm="{{ deactivate_confirmation|force_escape }}"
+										onsubmit="return confirm(this.dataset.confirm);"
 										>
 										{% csrf_token %}
 
@@ -173,7 +176,7 @@ My Profile | BukuSemula
 												type="submit"
 												class="profile-sidebar-action danger"
 												>
-												<span>Deactivate account</span>
+												<span>{% translate 'Deactivate account' %}</span>
 												<i class="bi bi-person-x"></i>
 										</button>
 
@@ -216,7 +219,7 @@ My Profile | BukuSemula
 
 														<span class="profile-verification-badge">
 															<i class="bi bi-check-circle-fill"></i>
-															Verified student
+															{% translate 'Verified student' %}
 														</span>
 
 									</div>
@@ -234,7 +237,7 @@ My Profile | BukuSemula
 												</span>
 
 												<span class="profile-stat-label">
-													Listed books
+													{% translate 'Listed books' %}
 												</span>
 
 											</div>
@@ -247,7 +250,7 @@ My Profile | BukuSemula
 												</span>
 
 												<span class="profile-stat-label">
-													Available now
+													{% translate 'Available now' %}
 												</span>
 
 											</div>
@@ -263,7 +266,7 @@ My Profile | BukuSemula
 
 												<i class="bi bi-pencil-square"></i>
 
-												Edit profile
+												{% translate 'Edit profile' %}
 
 										</a>
 
@@ -281,7 +284,7 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Name:
+												{% translate 'Name:' %}
 											</span>
 
 											<span class="profile-detail-value">
@@ -298,7 +301,7 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Username:
+												{% translate 'Username:' %}
 											</span>
 
 											<span class="profile-detail-value">
@@ -311,11 +314,11 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Study Fields:
+												{% translate 'Study Fields:' %}
 											</span>
 
 											<span class="profile-detail-value">
-												{{ profile.study_field|default:"Not provided" }}
+												{{ profile.study_field|default:not_provided }}
 											</span>
 
 										</div>
@@ -323,11 +326,11 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Email:
+												{% translate 'Email:' %}
 											</span>
 
 											<span class="profile-detail-value">
-												{{ profile.email|default:"Not provided"|urlize }}
+												{{ profile.email|default:not_provided|urlize }}
 											</span>
 
 										</div>
@@ -336,14 +339,14 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Phone Number:
+												{% translate 'Phone Number:' %}
 											</span>
 
 											<span class="profile-detail-value">
 												{% if profile.phone_number %}
 												{{ profile.phone_number }}
 												{% else %}
-												Not provided
+												{% translate 'Not provided' %}
 												{% endif %}
 											</span>
 
@@ -353,7 +356,7 @@ My Profile | BukuSemula
 										<div class="profile-detail-item">
 
 											<span class="profile-detail-label">
-												Joined Time:
+												{% translate 'Joined Time:' %}
 											</span>
 
 											<span class="profile-detail-value">

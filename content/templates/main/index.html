@@ -3,7 +3,7 @@
 {% load i18n %}
 {% load static %}
 
-{% block title %}Home | BukuSemula{% endblock %}
+{% block title %}{% translate 'Home' %} | BukuSemula{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/home.css' %}">
 <!-- Google Fonts -->
@@ -11,9 +11,9 @@
 		href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap"
 		rel="stylesheet"
 		>
-{% endblock %}
+		{% endblock %}
 
-{% block content %}
+		{% block content %}
 
 		<div class="container-fluid px-4 px-lg-5 py-4">
 
@@ -25,7 +25,7 @@
 		<!-- Decorative Books -->
 		<div class="hero-book hero-book-one">
 			<div class="hero-book-content">
-				<small>12TH EDITION</small>
+				<small>{% translate '12TH EDITION' %}</small>
 				<h5>Campbell Biology</h5>
 				<p>Lisa A. Urry et al.</p>
 			</div>
@@ -34,35 +34,35 @@
 
 		<div class="hero-book hero-book-two">
 			<div class="hero-book-content">
-				<small>8TH EDITION</small>
+				<small>{% translate '8TH EDITION' %}</small>
 				<h5>Calculus: Early Transcendentals</h5>
 				<p>James Stewart</p>
 			</div>
-			<img src="https://placehold.co/165x133" alt="Calculus">
+			<img src="https://placehold.co/165x133" alt="{% translate 'Calculus' %}">
 		</div>
 
 		<div class="hero-book hero-book-three">
 			<div class="hero-book-content">
-				<small>9TH EDITION</small>
+				<small>{% translate '9TH EDITION' %}</small>
 				<h5>Principles of Economics</h5>
 				<p>N. Gregory Mankiw</p>
 			</div>
-			<img src="https://placehold.co/153x132" alt="Economics">
+			<img src="https://placehold.co/153x132" alt="{% translate 'Economics' %}">
 		</div>
 
 		<div class="hero-book-tag">
 			<i class="bi bi-recycle"></i>
-			Good books deserve a second life.
+			{% translate 'Good books deserve a second life.' %}
 		</div>
 
 	</div>
 
 	<!-- Hero Feature Strip -->
 	<div class="hero-feature-strip">
-		<span><i class="bi bi-book"></i> Pre-loved Books</span>
-		<span><i class="bi bi-tags"></i> Student-friendly Prices</span>
-		<span><i class="bi bi-people"></i> Student Community</span>
-		<span><i class="bi bi-arrow-repeat"></i> Give Books a Second Life</span>
+		<span><i class="bi bi-book"></i> {% translate 'Pre-loved Books' %}</span>
+		<span><i class="bi bi-tags"></i> {% translate 'Student-friendly Prices' %}</span>
+		<span><i class="bi bi-people"></i> {% translate 'Student Community' %}</span>
+		<span><i class="bi bi-arrow-repeat"></i> {% translate 'Give Books a Second Life' %}</span>
 	</div>
 
 </section>
@@ -74,19 +74,19 @@
 	<div class="section-heading mb-4">
 
 		<div>
-			<h2>Most Recent</h2>
-			<p>Recently listed and popular</p>
+			<h2>{% translate 'Most Recent' %}</h2>
+			<p>{% translate 'Recently listed and popular' %}</p>
 		</div>
 
 		<a href="{% url "books:index" %}" class="view-all-link">
-			View all books <i class="bi bi-arrow-right"></i>
+			{% translate 'View all books' %} <i class="bi bi-arrow-right"></i>
 		</a>
 
 	</div>
 
 	<div class="book-carousel-wrapper">
 
-		<button class="carousel-arrow prev">
+		<button class="carousel-arrow prev" aria-label="{% translate 'Previous books' %}">
 			<i class="bi bi-chevron-left"></i>
 		</button>
 
@@ -102,14 +102,14 @@
 
 			<div class="empty-books">
 				<i class="bi bi-book"></i>
-				<p>No recent books available.</p>
+				<p>{% translate 'No recent books available.' %}</p>
 			</div>
 
 			{% endfor %}
 
 		</div>
 
-		<button class="carousel-arrow next">
+		<button class="carousel-arrow next" aria-label="{% translate 'Next books' %}">
 			<i class="bi bi-chevron-right"></i>
 		</button>
 
@@ -124,12 +124,12 @@
 	<div class="section-heading mb-4">
 
 		<div>
-			<h2>Recommended for you</h2>
-			<p>Books you will probably like</p>
+			<h2>{% translate 'Recommended for you' %}</h2>
+			<p>{% translate 'Books you will probably like' %}</p>
 		</div>
 
 		<a href="{% url "index" %}" class="view-all-link">
-			View all books <i class="bi bi-arrow-right"></i>
+			{% translate 'View all books' %} <i class="bi bi-arrow-right"></i>
 		</a>
 
 	</div>
@@ -149,7 +149,7 @@
 		<div class="col-12">
 			<div class="empty-books">
 				<i class="bi bi-book"></i>
-				<p>No recommended books available.</p>
+				<p>{% translate 'No recommended books available.' %}</p>
 			</div>
 		</div>
 
@@ -171,54 +171,58 @@
 
 		<div class="flex-grow-1">
 
-			<h5>Finished a semester? Pass a book forward.</h5>
+			<h5>{% translate 'Finished a semester? Pass a book forward.' %}</h5>
 
 			<p>
+			{% blocktranslate trimmed %}
 			Sell, trade or rent your textbooks to another UKM student.
 			You arrange the exchange directly.
+			{% endblocktranslate %}
 			</p>
 
 		</div>
 
 		<a href="{% url "listings:sell" %}" class="btn btn-create-listing">
 			<i class="bi bi-plus-circle me-2"></i>
-			Create a listing
+			{% translate 'Create a listing' %}
 		</a>
 
 	</div>
 
 </section>
-{% endblock %}
-{% block extra_js %}
-<script>
-	document.addEventListener("DOMContentLoaded", function () {
 
-		document.querySelectorAll(".book-carousel-wrapper").forEach(
-			function (wrapper) {
+		</div>
+		{% endblock %}
+		{% block extra_js %}
+		<script>
+			document.addEventListener("DOMContentLoaded", function () {
 
-				const carousel = wrapper.querySelector(".book-carousel");
-				const prev = wrapper.querySelector(".prev");
-				const next = wrapper.querySelector(".next");
+				document.querySelectorAll(".book-carousel-wrapper").forEach(
+					function (wrapper) {
 
-				if (!carousel) return;
+						const carousel = wrapper.querySelector(".book-carousel");
+						const prev = wrapper.querySelector(".prev");
+						const next = wrapper.querySelector(".next");
 
-				prev?.addEventListener("click", function () {
-					carousel.scrollBy({
-						left: -540,
-						behavior: "smooth"
-					});
-				});
+						if (!carousel) return;
 
-				next?.addEventListener("click", function () {
-					carousel.scrollBy({
-						left: 540,
-						behavior: "smooth"
-					});
-				});
+						prev?.addEventListener("click", function () {
+							carousel.scrollBy({
+								left: -540,
+								behavior: "smooth"
+							});
+						});
 
-			}
-		);
+						next?.addEventListener("click", function () {
+							carousel.scrollBy({
+								left: 540,
+								behavior: "smooth"
+							});
+						});
 
-	});
-</script>
-{% endblock %}
+					}
+				);
+
+			});
+		</script>
+		{% endblock %}

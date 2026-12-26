@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-Library | BukuSemula
+{% translate 'Library' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -15,20 +15,20 @@ Library | BukuSemula
 <div class="container-fluid px-4 px-lg-5 py-4">
 
 	<!-- BREADCRUMB -->
-	<nav aria-label="breadcrumb" class="mb-3">
+	<nav aria-label="{% translate 'Breadcrumb' %}" class="mb-3">
 		<ol class="breadcrumb textbooks-breadcrumb">
 			<li class="breadcrumb-item">
-				<a href="{% url 'index' %}">Home</a>
+				<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 			</li>
 			<li class="breadcrumb-item">
-				<a href="{% url 'books:index' %}">Books</a>
+				<a href="{% url 'books:index' %}">{% translate 'Books' %}</a>
 			</li>
 		</ol>
 	</nav>
 
 	<!-- PAGE HEADER -->
 	<div class="page-header mb-4">
-		<h1>Library</h1>
+		<h1>{% translate 'Library' %}</h1>
 	</div>
 
 	<div class="row g-4">
@@ -41,18 +41,18 @@ Library | BukuSemula
 			      class="filter-sidebar">
 
 				<div class="filter-header">
-					<h6>Filters</h6>
+					<h6>{% translate 'Filters' %}</h6>
 
 					<a href="{% url 'books:index' %}"
 					   class="reset-filter">
-						Reset all
+						{% translate 'Reset all' %}
 					</a>
 				</div>
 
 				<!-- CATEGORY FILTER -->
 				<div class="filter-group">
 
-					<h6>Category</h6>
+					<h6>{% translate 'Category' %}</h6>
 
 					<div class="filter-options">
 						{% for category in categories %}
@@ -71,7 +71,7 @@ Library | BukuSemula
 									<span class="custom-radio"></span>
 
 									<span class="filter-label">
-										{{ category.category }}
+										{% translate category.category %}
 									</span>
 
 									<span class="filter-count">
@@ -91,13 +91,13 @@ Library | BukuSemula
 				<!-- AUTHOR FILTER -->
 				<div class="filter-group">
 
-					<h6>Author</h6>
+					<h6>{% translate 'Author' %}</h6>
 
 					<input
 							type="text"
 							class="form-control author-search"
 							name="author"
-							placeholder="Search author"
+							placeholder="{% translate 'Search author' %}"
 							value="{{ selected_author }}"
 							>
 
@@ -139,7 +139,7 @@ Library | BukuSemula
 				<!-- PRICE FILTER -->
 				<div class="filter-group">
 
-					<h6>Price range (RM)</h6>
+					<h6>{% translate 'Price range (RM)' %}</h6>
 
 					<div class="price-range-line"></div>
 
@@ -178,7 +178,7 @@ Library | BukuSemula
 				<!-- CONDITION FILTER -->
 				<div class="filter-group">
 
-					<h6>Condition</h6>
+					<h6>{% translate 'Condition' %}</h6>
 
 					<div class="filter-options">
 
@@ -198,7 +198,7 @@ Library | BukuSemula
 									<span class="custom-checkbox"></span>
 
 									<span class="filter-label">
-										{{ label }}
+										{% translate label %}
 									</span>
 
 						</label>
@@ -212,7 +212,7 @@ Library | BukuSemula
 				<!-- APPLY FILTER -->
 				<button type="submit"
 					class="btn btn-filter w-100 mt-3">
-					Apply Filters
+					{% translate 'Apply Filters' %}
 				</button>
 
 			</form>
@@ -227,9 +227,9 @@ Library | BukuSemula
 
 				<div class="results-info">
 
-					<strong>{{ total_books }} books</strong>
+					<strong>{% blocktranslate count count=total_books %}{{ count }} book{% plural %}{{ count }} books{% endblocktranslate %}</strong>
 
-					<span>across UKM</span>
+					<span>{% translate 'across UKM' %}</span>
 
 				</div>
 
@@ -237,15 +237,18 @@ Library | BukuSemula
 
 					<span class="results-pagination-info">
 
-						Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
-						of {{ total_books }} books
+						{% blocktranslate trimmed with start=page_obj.start_index end=page_obj.end_index count count=total_books %}
+						Showing {{ start }}–{{ end }} of {{ count }} book
+						{% plural %}
+						Showing {{ start }}–{{ end }} of {{ count }} books
+						{% endblocktranslate %}
 
 					</span>
 
 					<div class="sort-wrapper">
 
 						<label for="sort" class="sort-label">
-							Sort by
+							{% translate 'Sort by' %}
 						</label>
 
 						<select
@@ -257,27 +260,27 @@ Library | BukuSemula
 
 								<option value="newest"
 									{% if selected_sort == 'newest' %}selected{% endif %}>
-								Newest first
+								{% translate 'Newest first' %}
 								</option>
 
 							<option value="oldest"
 								{% if selected_sort == 'oldest' %}selected{% endif %}>
-							Oldest first
+							{% translate 'Oldest first' %}
 							</option>
 
 							<option value="price_low"
 								{% if selected_sort == 'price_low' %}selected{% endif %}>
-							Price: Low to High
+							{% translate 'Price: Low to High' %}
 							</option>
 
 							<option value="price_high"
 								{% if selected_sort == 'price_high' %}selected{% endif %}>
-							Price: High to Low
+							{% translate 'Price: High to Low' %}
 							</option>
 
 							<option value="title"
 								{% if selected_sort == 'title' %}selected{% endif %}>
-							Title A-Z
+							{% translate 'Title A-Z' %}
 							</option>
 
 						</select>
@@ -330,15 +333,15 @@ Library | BukuSemula
 
 						<i class="bi bi-book"></i>
 
-						<h5>No textbooks found</h5>
+						<h5>{% translate 'No textbooks found' %}</h5>
 
 						<p>
-						Try adjusting your filters or search criteria.
+						{% translate 'Try adjusting your filters or search criteria.' %}
 						</p>
 
 						<a href="{% url 'books:index' %}"
 						   class="btn btn-reset-empty">
-							Clear filters
+							{% translate 'Clear filters' %}
 						</a>
 
 					</div>
@@ -353,7 +356,7 @@ Library | BukuSemula
 			{% if page_obj.has_other_pages %}
 
 			<nav class="book-pagination mt-5"
-			     aria-label="Book pagination">
+			     aria-label="{% translate 'Book pagination' %}">
 
 				<ul class="pagination justify-content-center">
 
@@ -363,67 +366,68 @@ Library | BukuSemula
 						{% if page_obj.has_previous %}
 
 						<a class="page-link"
-						   href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ num }}"
-						   <i class="bi bi-chevron-left"></i>
+						   href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+						   aria-label="{% translate 'Previous page' %}">
+							<i class="bi bi-chevron-left"></i>
 						</a>
 
-{% else %}
+						{% else %}
 
-<span class="page-link">
-	<i class="bi bi-chevron-left"></i>
-</span>
+						<span class="page-link">
+							<i class="bi bi-chevron-left"></i>
+						</span>
 
-{% endif %}
+						{% endif %}
 
 					</li>
 
 					<!-- PAGE NUMBERS -->
 					{% for num in page_obj.paginator.page_range %}
 
-{% if num == page_obj.number %}
+					{% if num == page_obj.number %}
 
-<li class="page-item active">
-	<span class="page-link">{{ num }}</span>
-</li>
+					<li class="page-item active">
+						<span class="page-link">{{ num }}</span>
+					</li>
 
-{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+					{% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
 
-<li class="page-item">
-	<a class="page-link"
-		  href="?{{ querystring }}&page={{ num }}">
-							  {{ num }}
-	</a>
-</li>
+					<li class="page-item">
+						<a class="page-link"
+						   href="?{{ querystring }}&page={{ num }}">
+							{{ num }}
+						</a>
+					</li>
 
-{% endif %}
+					{% endif %}
 
-{% endfor %}
+					{% endfor %}
 
-<!-- NEXT -->
-<li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+					<!-- NEXT -->
+					<li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
 
-{% if page_obj.has_next %}
+						{% if page_obj.has_next %}
 
-<a class="page-link"
-	  href="?{{ querystring }}&page={{ page_obj.next_page_number }}">
-	<i class="bi bi-chevron-right"></i>
-</a>
+						<a class="page-link"
+						   href="?{{ querystring }}&page={{ page_obj.next_page_number }}" aria-label="{% translate 'Next page' %}">
+							<i class="bi bi-chevron-right"></i>
+						</a>
 
-{% else %}
+						{% else %}
 
-<span class="page-link">
-	<i class="bi bi-chevron-right"></i>
-</span>
+						<span class="page-link">
+							<i class="bi bi-chevron-right"></i>
+						</span>
 
-{% endif %}
+						{% endif %}
 
-</li>
+					</li>
 
 				</ul>
 
 			</nav>
 
-{% endif %}
+			{% endif %}
 
 		</main>
 
@@ -436,20 +440,20 @@ Library | BukuSemula
 {% block extra_js %}
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
+	document.addEventListener("DOMContentLoaded", function () {
 
-const sortSelect = document.getElementById("sort");
-					    const sortForm = document.getElementById("sort-form");
+		const sortSelect = document.getElementById("sort");
+		const sortForm = document.getElementById("sort-form");
 
-if (sortSelect && sortForm) {
+		if (sortSelect && sortForm) {
 
-sortSelect.addEventListener("change", function () {
-			     sortForm.submit();
-			     });
+			sortSelect.addEventListener("change", function () {
+				sortForm.submit();
+			});
 
-}
+		}
 
-});
+	});
 </script>
 
 {% endblock %}

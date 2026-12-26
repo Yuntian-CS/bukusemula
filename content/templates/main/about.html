@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-About Us | BukuSemula
+{% translate 'About Us' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -16,36 +16,36 @@ About Us | BukuSemula
 
 	<!-- PAGE HEADER -->
 	<div class="mb-4">
-		<span class="section-label">ABOUT US</span>
-		<h1 class="page-heading mt-2">Giving textbooks a next chapter.</h1>
+		<span class="section-label">{% translate 'ABOUT US' %}</span>
+		<h1 class="page-heading mt-2">{% translate 'Giving textbooks a next chapter.' %}</h1>
 		<p class="page-subtitle">
-		BukuSemula is a student-to-student textbook exchange built to make course materials affordable and keep good books in circulation.
+		{% translate 'BukuSemula is a student-to-student textbook exchange built to make course materials affordable and keep good books in circulation.' %}
 		</p>
 	</div>
 
 	<!-- MISSION -->
 	<div class="listing-section mb-4">
-		<h5 class="mb-2">Why we built BukuSemula</h5>
+		<h5 class="mb-2">{% translate 'Why we built BukuSemula' %}</h5>
 		<p class="text-muted mb-3">
-		Every semester, students spend hundreds of ringgit on textbooks that end up collecting dust once final exams are over. Meanwhile, a new batch of students is searching for those exact same editions.
+		{% translate 'Every semester, students spend hundreds of ringgit on textbooks that end up collecting dust once final exams are over. Meanwhile, a new batch of students is searching for those exact same editions.' %}
 		</p>
 		<p class="text-muted mb-0">
-		BukuSemula bridges that gap directly on campus—no middlemen, no listing fees, and no complicated shipping. Just students helping students get the books they need at fair prices.
+		{% translate 'BukuSemula bridges that gap directly on campus—no middlemen, no listing fees, and no complicated shipping. Just students helping students get the books they need at fair prices.' %}
 		</p>
 	</div>
 
 	<!-- HOW IT WORKS -->
 	<div class="listing-section mb-4">
-		<h5 class="mb-3">How it works</h5>
+		<h5 class="mb-3">{% translate 'How it works' %}</h5>
 		<div class="row g-3">
 			<div class="col-md-4">
 				<div class="border rounded p-3 h-100">
 					<div class="d-flex align-items-center gap-2 mb-2">
 						<span class="section-number">1</span>
-						<strong>List in minutes</strong>
+						<strong>{% translate 'List in minutes' %}</strong>
 					</div>
 					<p class="text-muted small mb-0">
-					Snap a few photos of your textbook, note its condition, and set a student-friendly asking price in RM.
+					{% translate 'Snap a few photos of your textbook, note its condition, and set a student-friendly asking price in RM.' %}
 					</p>
 				</div>
 			</div>
@@ -54,10 +54,10 @@ About Us | BukuSemula
 				<div class="border rounded p-3 h-100">
 					<div class="d-flex align-items-center gap-2 mb-2">
 						<span class="section-number">2</span>
-						<strong>Connect directly</strong>
+						<strong>{% translate 'Connect directly' %}</strong>
 					</div>
 					<p class="text-muted small mb-0">
-					Interested students reach out via Messages to confirm the edition, price, and preferred meetup spot.
+					{% translate 'Interested students reach out via Messages to confirm the edition, price, and preferred meetup spot.' %}
 					</p>
 				</div>
 			</div>
@@ -66,10 +66,10 @@ About Us | BukuSemula
 				<div class="border rounded p-3 h-100">
 					<div class="d-flex align-items-center gap-2 mb-2">
 						<span class="section-number">3</span>
-						<strong>Meet &amp; hand over</strong>
+						<strong>{% translate 'Meet & hand over' %}</strong>
 					</div>
 					<p class="text-muted small mb-0">
-					Meet on campus, inspect the book in person, and settle the exchange directly on your own terms.
+					{% translate 'Meet on campus, inspect the book in person, and settle the exchange directly on your own terms.' %}
 					</p>
 				</div>
 			</div>
@@ -81,9 +81,9 @@ About Us | BukuSemula
 		<div class="col-md-4">
 			<div class="listing-section h-100 mb-0">
 				<i class="bi bi-cash-coin fs-4 text-success mb-2 d-block"></i>
-				<h6>Zero commission</h6>
+				<h6>{% translate 'Zero commission' %}</h6>
 				<p class="text-muted small mb-0">
-				Every ringgit stays between students. BukuSemula never takes a cut from your exchange.
+				{% translate 'Every ringgit stays between students. BukuSemula never takes a cut from your exchange.' %}
 				</p>
 			</div>
 		</div>
@@ -91,9 +91,9 @@ About Us | BukuSemula
 		<div class="col-md-4">
 			<div class="listing-section h-100 mb-0">
 				<i class="bi bi-recycle fs-4 text-success mb-2 d-block"></i>
-				<h6>Less waste</h6>
+				<h6>{% translate 'Less waste' %}</h6>
 				<p class="text-muted small mb-0">
-				Passing on textbooks extends their life across semesters and reduces unnecessary printing.
+				{% translate 'Passing on textbooks extends their life across semesters and reduces unnecessary printing.' %}
 				</p>
 			</div>
 		</div>
@@ -101,9 +101,9 @@ About Us | BukuSemula
 		<div class="col-md-4">
 			<div class="listing-section h-100 mb-0">
 				<i class="bi bi-people fs-4 text-success mb-2 d-block"></i>
-				<h6>Campus community</h6>
+				<h6>{% translate 'Campus community' %}</h6>
 				<p class="text-muted small mb-0">
-				Designed around local university meetups so exchanges are fast, simple, and face-to-face.
+				{% translate 'Designed around local university meetups so exchanges are fast, simple, and face-to-face.' %}
 				</p>
 			</div>
 		</div>
@@ -114,12 +114,12 @@ About Us | BukuSemula
 		<div class="d-flex align-items-start gap-3">
 			<i class="bi bi-book"></i>
 			<div>
-				<strong>Have textbooks sitting on your shelf?</strong>
-				<p class="mb-0">Create a listing in a few minutes and pass them on to the next student.</p>
+				<strong>{% translate 'Have textbooks sitting on your shelf?' %}</strong>
+				<p class="mb-0">{% translate 'Create a listing in a few minutes and pass them on to the next student.' %}</p>
 			</div>
 		</div>
 		<a href="{% url 'listings:sell' %}" class="btn btn-success px-4">
-			List a book
+			{% translate 'List a book' %}
 		</a>
 	</div>
 

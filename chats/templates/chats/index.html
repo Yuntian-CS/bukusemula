@@ -1,7 +1,7 @@
 {% extends 'layouts/default/page.html' %}
-{% load static %}
+{% load static i18n %}
 
-{% block title %}Chat | BukuSemula{% endblock %}
+{% block title %}{% translate 'Chat' %} | BukuSemula{% endblock %}
 {% block extra_css %}
 <!-- Custom Chat Styles -->
 <link rel="stylesheet" href="{% static 'css/chats.css' %}">
@@ -34,9 +34,9 @@
 			<!-- Sidebar Top & Search -->
 			<div class="p-3 p-md-4 d-flex flex-column gap-3">
 				<div class="d-flex justify-content-between align-items-center">
-					<h2 class="text-dark-green fs-6 fw-semibold m-0">Conversations</h2>
+					<h2 class="text-dark-green fs-6 fw-semibold m-0">{% translate 'Conversations' %}</h2>
 					<span id="conversation-count" class="badge bg-sage-tint text-forest fw-semibold rounded-2 px-2 py-1 fs-11">
-						{{ conversations|length }} chat{{ conversations|length|pluralize }}
+						{% blocktranslate count count=conversations|length %}{{ count }} chat{% plural %}{{ count }} chats{% endblocktranslate %}
 					</span>
 				</div>
 
@@ -46,7 +46,7 @@
 						<circle cx="11" cy="11" r="8"></circle>
 						<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
 					</svg>
-					<input type="text" id="conversation-search" class="form-control border-0 bg-transparent shadow-none p-0 fs-12 text-dark-green" placeholder="Search inquiries">
+					<input type="text" id="conversation-search" class="form-control border-0 bg-transparent shadow-none p-0 fs-12 text-dark-green" placeholder="{% translate 'Search inquiries' %}">
 				</div>
 			</div>
 
@@ -80,13 +80,13 @@
 						</div>
 
 						<span class="fs-11 text-truncate text-muted-sage">
-							{% if conv.last_inquiry.sender == user %}You: {% endif %}{% if conv.last_inquiry.content_type == "IMAGE" %}📷 Image{% else %}{{ conv.last_inquiry.content|truncatechars:42 }}{% endif %}
+							{% if conv.last_inquiry.sender == user %}{% translate 'You:' %} {% endif %}{% if conv.last_inquiry.content_type == "IMAGE" %}📷 {% translate 'Image' %}{% else %}{{ conv.last_inquiry.content|truncatechars:42 }}{% endif %}
 						</span>
 					</div>
 				</a>
 				{% empty %}
 				<div class="p-4 text-muted-sage fs-12">
-					No campus inquiries yet. Contact a seller from any textbook listing to start chatting.
+					{% translate 'No campus inquiries yet. Contact a seller from any textbook listing to start chatting.' %}
 				</div>
 				{% endfor %}
 			</div>
@@ -98,7 +98,7 @@
 				<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
 			</svg>
 			<p class="text-muted-sage fs-11 m-0 lh-base">
-			A student-only space. Keep conversations respectful and personal details private.
+			{% translate 'A student-only space. Keep conversations respectful and personal details private.' %}
 			</p>
 		</div>
 	</aside>
@@ -116,8 +116,8 @@
 					<polyline points="17 8 12 3 7 8"></polyline>
 					<line x1="12" y1="3" x2="12" y2="15"></line>
 				</svg>
-				<span class="fw-semibold fs-14">Drop image to attach</span>
-				<span class="text-muted-sage fs-11">JPG or PNG · Up to 5 MB</span>
+				<span class="fw-semibold fs-14">{% translate 'Drop image to attach' %}</span>
+				<span class="text-muted-sage fs-11">{% translate 'JPG or PNG · Up to 5 MB' %}</span>
 			</div>
 
 			<!-- Chat Header -->
@@ -139,7 +139,7 @@
 						{% if receiver %}{{ receiver.get_full_name|default:receiver.username }}{% endif %}
 					</h3>
 					<span class="text-forest fs-11">
-						✓ Verified {% if book %}{{ book.location|default:"UKM" }}{% else %}UKM{% endif %} student · Usually replies within an hour
+						✓ {% blocktranslate with location=book.location|default:"UKM" %}Verified {{ location }} student · Usually replies within an hour{% endblocktranslate %}
 					</span>
 				</div>
 			</div>
@@ -154,7 +154,7 @@
 				<div class="d-flex flex-column gap-1 flex-grow-1 overflow-hidden">
 					<span class="text-dark-green fw-semibold fs-12 text-truncate">{{ book.title }}</span>
 					<span class="text-muted-sage fs-11 text-truncate">
-						RM {{ book.price }} · {{ book.category }} · {{ book.get_condition_display }}
+						RM {{ book.price }} · {% translate book.category %} · {{ book.get_condition_display }}
 					</span>
 				</div>
 			</div>
@@ -164,7 +164,7 @@
 			<div id="chat-inquiries-box" class="px-4 py-3 d-flex flex-column gap-3 flex-grow-1 overflow-auto" style="min-height: 0; overflow-y: auto;">
 				{% if receiver %}
 				<div class="m-auto text-center text-muted-sage fs-13">
-					Loading inquiries with {{ receiver.get_full_name|default:receiver.username }}…
+					{% blocktranslate with name=receiver.get_full_name|default:receiver.username %}Loading inquiries with {{ name }}…{% endblocktranslate %}
 				</div>
 				{% endif %}
 			</div>
@@ -179,8 +179,8 @@
 				<!-- Image Preview Bar (shown once an image is selected) -->
 				<div id="chat-image-preview" class="d-none align-items-center gap-3 chat-image-preview">
 					<div class="chat-preview-thumb-wrap">
-						<img id="chat-preview-img" src="" alt="Selected image preview" class="chat-preview-thumb">
-						<button type="button" id="chat-preview-remove" class="chat-preview-remove" aria-label="Remove image">&times;</button>
+						<img id="chat-preview-img" src="" alt="{% translate 'Selected image preview' %}" class="chat-preview-thumb">
+						<button type="button" id="chat-preview-remove" class="chat-preview-remove" aria-label="{% translate 'Remove image' %}">&times;</button>
 					</div>
 					<div class="d-flex flex-column overflow-hidden">
 						<span id="chat-preview-name" class="text-dark-green fw-semibold fs-12 text-truncate"></span>
@@ -198,11 +198,11 @@
 									<polyline points="17 8 12 3 7 8"></polyline>
 									<line x1="12" y1="3" x2="12" y2="15"></line>
 								</svg>
-								<span>Upload image</span>
+								<span>{% translate 'Upload image' %}</span>
 							</label>
 						</div>
 
-						<label for="chat-image-input" id="chat-upload-btn" class="chat-upload-btn" tabindex="0" aria-label="Upload image">
+						<label for="chat-image-input" id="chat-upload-btn" class="chat-upload-btn" tabindex="0" aria-label="{% translate 'Upload image' %}">
 							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
 								<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
 								<circle cx="8.5" cy="8.5" r="1.5"></circle>
@@ -219,9 +219,9 @@
 								>
 					</div>
 
-						<input type="text" id="chat-content-input" name="content" maxlength="5000" autocomplete="off" placeholder="Write an inquiry…" class="form-control px-3 fs-12 chat-input">
+						<input type="text" id="chat-content-input" name="content" maxlength="5000" autocomplete="off" placeholder="{% translate 'Write an inquiry…' %}" class="form-control px-3 fs-12 chat-input">
 
-						<button type="submit" id="chat-send-btn" aria-label="Send inquiry" class="btn border-0 d-flex align-items-center justify-content-center flex-shrink-0 p-0 btn-send">
+						<button type="submit" id="chat-send-btn" aria-label="{% translate 'Send inquiry' %}" class="btn border-0 d-flex align-items-center justify-content-center flex-shrink-0 p-0 btn-send">
 							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 								<line x1="22" y1="2" x2="11" y2="13"></line>
 								<polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -230,16 +230,16 @@
 				</div>
 
 				<span class="text-muted-sage fs-10">
-					Arrange your exchange directly. JPG or PNG up to 5 MB. Never share passwords or verification codes.
+					{% translate 'Arrange your exchange directly. JPG or PNG up to 5 MB. Never share passwords or verification codes.' %}
 				</span>
 			</form>
 		</div>
 
 		<!-- Empty State when no conversation/receiver is selected -->
 		<div id="chat-empty-state" class="{% if receiver %}d-none{% else %}d-flex{% endif %} flex-column justify-content-center align-items-center text-center flex-grow-1 p-4 gap-2">
-			<h3 class="text-dark-green font-lora fs-5 m-0">Select a conversation</h3>
+			<h3 class="text-dark-green font-lora fs-5 m-0">{% translate 'Select a conversation' %}</h3>
 			<p class="text-muted-sage fs-13 m-0" style="max-width: 320px;">
-			Choose a student from the left sidebar to read your inquiries or arrange a campus textbook handover.
+			{% translate 'Choose a student from the left sidebar to read your inquiries or arrange a campus textbook handover.' %}
 			</p>
 		</div>
 
@@ -247,6 +247,7 @@
 </div>
 {% endwith %}
 {% endblock %}
+
 
 {% block extra_js %}
 <script>

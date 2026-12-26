@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-My Account | BukuSemula
+{% translate 'My Account' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -20,13 +20,13 @@ My Account | BukuSemula
 			BREADCRUMB
 			================================== -->
 
-			<nav aria-label="breadcrumb" class="account-breadcrumb mb-4">
+			<nav aria-label="{% translate 'Breadcrumb' %}" class="account-breadcrumb mb-4">
 
-				<a href="{% url 'index' %}">Home</a>
+				<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 
 				<span>/</span>
 
-				<span>Account</span>
+				<span>{% translate 'Account' %}</span>
 
 			</nav>
 
@@ -37,7 +37,7 @@ My Account | BukuSemula
 
 				<section class="account-header">
 
-					<h1>My Account</h1>
+					<h1>{% translate 'My Account' %}</h1>
 
 					<div class="account-header-content">
 
@@ -65,7 +65,7 @@ My Account | BukuSemula
 
 											<span class="account-verification">
 												<i class="bi bi-check-circle-fill"></i>
-												Verified student
+												{% translate 'Verified student' %}
 											</span>
 
 						</div>
@@ -83,7 +83,7 @@ My Account | BukuSemula
 									</span>
 
 									<span class="account-stat-label">
-										Listed books
+										{% translate 'Listed books' %}
 									</span>
 
 								</div>
@@ -96,7 +96,7 @@ My Account | BukuSemula
 									</span>
 
 									<span class="account-stat-label">
-										Published Books
+										{% translate 'Published Books' %}
 									</span>
 
 								</div>
@@ -109,7 +109,7 @@ My Account | BukuSemula
 									href="{% url 'accounts:profile' %}"
 									class="account-view-profile"
 									>
-									My Profile
+									{% translate 'My Profile' %}
 							</a>
 
 						</div>
@@ -148,7 +148,7 @@ My Account | BukuSemula
 													>
 
 													<span>
-														Log out
+														{% translate 'Log out' %}
 													</span>
 
 												<i class="bi bi-box-arrow-right"></i>
@@ -172,12 +172,12 @@ My Account | BukuSemula
 
 										<div class="account-card-header">
 
-											<h5>My Listing</h5>
+											<h5>{% translate 'My Listing' %}</h5>
 
 											<a
 													href="{% url 'listings:sell' %}"
 													class="account-card-arrow"
-													aria-label="Create a new listing"
+													aria-label="{% translate 'Create a new listing' %}"
 													>
 													<i class="bi bi-chevron-right"></i>
 											</a>
@@ -203,12 +203,12 @@ My Account | BukuSemula
 													</span>
 
 												<span class="account-listing-status
-														     {% if book.is_published == True %}
-														     published
-														     {% else %}
-														     draft
-														     {% endif %}
-														     ">
+													     {% if book.is_published == True %}
+													     published
+													     {% else %}
+													     draft
+													     {% endif %}
+													     ">
 													{{ book.get_status_display }}
 												</span>
 
@@ -221,11 +221,11 @@ My Account | BukuSemula
 												<i class="bi bi-book"></i>
 
 												<p>
-												You haven't listed any books yet.
+												{% translate "You haven't listed any books yet." %}
 												</p>
 
-												<a href="{% url 'books:list' %}">
-													List a textbook
+												<a href="{% url 'listings:sell' %}">
+													{% translate 'List a textbook' %}
 												</a>
 
 											</div>
@@ -249,7 +249,7 @@ My Account | BukuSemula
 
 											<div class="account-card-header">
 
-												<h5>Order History</h5>
+												<h5>{% translate 'Order History' %}</h5>
 
 												<i class="bi bi-chevron-right account-card-arrow"></i>
 
@@ -269,11 +269,11 @@ My Account | BukuSemula
 												<div class="account-order-item">
 
 													<span>
-														Order #{{ order.id }}
+														{% blocktranslate with order_id=order.id %}Order #{{ order_id }}{% endblocktranslate %}
 													</span>
 
 													<span class="account-order-status">
-														{{ order.status }}
+														{% translate order.status %}
 													</span>
 
 												</div>
@@ -285,7 +285,7 @@ My Account | BukuSemula
 											{% else %}
 
 											<div class="account-no-orders">
-												None
+												{% translate 'None' %}
 											</div>
 
 											{% endif %}

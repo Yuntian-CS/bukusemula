@@ -7,6 +7,7 @@ from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.utils.http import urlencode
 from django.views.decorators.http import require_POST
+from django.utils.translation import gettext as _
 
 from decimal import Decimal, InvalidOperation
 from PIL import Image, UnidentifiedImageError
@@ -17,6 +18,7 @@ from .forms import BookImageForm, BookForm
 
 # Create your views here.
 
+logger = logging.getLogger(__name__)
 # ==========================================
             # CREATE BOOK LISTING
             # ==========================================
@@ -41,21 +43,21 @@ def sell(request):
         if status not in ["DRAFT", "PUBLISHED"]:
             form.add_error(
                     None,
-                    "Invalid listing status."
+                    _("Invalid listing status.")
                     )
 
             # Published books require images
         if status == "PUBLISHED" and not images:
             form.add_error(
                     None,
-                    "Please upload at least one book image."
+                    _("Please upload at least one book image.")
                     )
 
         # Maximum 5 images
         if len(images) > 5:
             form.add_error(
                     None,
-                    "You can upload a maximum of 5 images."
+                    _("You can upload a maximum of 5 images.")
                     )
 
         # ----------------------------------
@@ -67,7 +69,7 @@ def sell(request):
             if image.size > 5 * 1024 * 1024:
                 form.add_error(
                         None,
-                        f"{image.name} exceeds the 5 MB limit."
+                        _("%(filename)s exceeds the 5 MB limit.") % {"filename": image.name}
                         )
                 continue
 
@@ -77,7 +79,7 @@ def sell(request):
                 if img.format not in ["JPEG", "PNG"]:
                     form.add_error(
                             None,
-                            f"{image.name} must be JPG or PNG."
+                            _("%(filename)s must be JPG or PNG.") % {"filename": image.name}
                             )
 
                 img.verify()
@@ -89,7 +91,7 @@ def sell(request):
                     ):
                 form.add_error(
                         None,
-                        f"{image.name} is not a valid image."
+                        _("%(filename)s is not a valid image.") % {"filename": image.name}
                         )
 
             finally:
@@ -126,7 +128,7 @@ def sell(request):
 
                 messages.success(
                         request,
-                        "Book listing saved successfully!"
+                        _("Book listing saved successfully!")
                         )
 
                 return redirect("books:detail", book.id)
@@ -139,7 +141,7 @@ def sell(request):
 
                 messages.error(
                         request,
-                        "Unable to save listing. Please try again."
+                        _("Unable to save listing. Please try again.")
                         )
 
         else:
@@ -189,7 +191,7 @@ def upload_book_image(request, pk):
 
             messages.success(
                     request,
-                    "Book image uploaded successfully."
+                    _("Book image uploaded successfully.")
                     )
 
             return redirect("book-detail", pk=book.pk)
@@ -303,29 +305,29 @@ def edit(request, pk):
         current_status = status if status in ["DRAFT", "PUBLISHED"] else current_status
 
         if status not in ["DRAFT", "PUBLISHED"]:
-            form.add_error(None, "Invalid listing status.")
+            form.add_error(None, _("Invalid listing status."))
 
         if status == "PUBLISHED" and total_images_count == 0:
-            form.add_error(None, "Please upload at least one book image.")
+            form.add_error(None, _("Please upload at least one book image."))
 
         if total_images_count > 5:
-            form.add_error(None, "You can upload a maximum of 5 images.")
+            form.add_error(None, _("You can upload a maximum of 5 images."))
 
         # ----------------------------------
         # NEW IMAGE VALIDATION
         # ----------------------------------
         for image in new_images:
             if image.size > 5 * 1024 * 1024:
-                form.add_error(None, f"{image.name} exceeds the 5 MB limit.")
+                form.add_error(None, _("%(filename)s exceeds the 5 MB limit.") % {"filename": image.name})
                 continue
 
             try:
                 img = Image.open(image)
                 if img.format not in ["JPEG", "PNG"]:
-                    form.add_error(None, f"{image.name} must be JPG or PNG.")
+                    form.add_error(None, _("%(filename)s must be JPG or PNG.") % {"filename": image.name})
                 img.verify()
             except (UnidentifiedImageError, OSError, ValueError):
-                form.add_error(None, f"{image.name} is not a valid image.")
+                form.add_error(None, _("%(filename)s is not a valid image.") % {"filename": image.name})
             finally:
                 image.seek(0)
 
@@ -364,12 +366,12 @@ def edit(request, pk):
                                 is_primary=(not has_primary and index == 0),
                                 )
 
-                messages.success(request, "Book listing updated successfully!")
+                messages.success(request, _("Book listing updated successfully!"))
                 return redirect("listings:index")
 
             except Exception:
                 logger.exception("Error while updating book listing %s", book.pk)
-                messages.error(request, "Unable to update listing. Please try again.")
+                messages.error(request, _("Unable to update listing. Please try again."))
         else:
             logger.warning("Book edit validation failed: %s", form.errors)
     else:
@@ -395,12 +397,11 @@ def delete(request, pk):
 
     try:
         book.delete()
-        messages.success(request, "Book listing deleted successfully.")
+        messages.success(request, _("Book listing deleted successfully."))
     except Exception:
         logger.exception("Error while deleting book listing %s", book.pk)
-        messages.error(request, "Unable to delete listing. Please try again.")
+        messages.error(request, _("Unable to delete listing. Please try again."))
 
     return redirect("listings:index")
-
 
 

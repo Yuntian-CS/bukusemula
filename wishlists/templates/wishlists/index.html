@@ -1,7 +1,7 @@
 {% extends 'layouts/default/page.html' %}
 {% load i18n static %}
 
-{% block title %}Wishlist | BukuSemula{% endblock %}
+{% block title %}{% translate 'Wishlist' %} | BukuSemula{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/wishlist.css' %}">
@@ -9,159 +9,160 @@
 
 {% block content %}
 <div class="container py-4">
-    <h1 class="h3 fw-bold mb-4">My Wishlist</h1>
+	<h1 class="h3 fw-bold mb-4">{% translate 'My Wishlist' %}</h1>
 
-    <div class="card border-0 shadow-sm rounded-3">
-        <div class="card-header bg-white border-bottom p-3">
-            <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
-                <nav class="nav nav-pills flex-wrap gap-1" aria-label="Wishlist status filters">
-                    <a href="?status=all&amp;sort={{ current_sort|default:'newest'|urlencode }}"
-                       class="nav-link {% if current_tab == 'all' or not current_tab %}active{% else %}text-body{% endif %}"
-                       {% if current_tab == 'all' or not current_tab %}aria-current="page"{% endif %}>
-                        All saved <span class="badge {% if current_tab == 'all' or not current_tab %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.all|default:0 }}</span>
-                    </a>
-                    <a href="?status=available&amp;sort={{ current_sort|default:'newest'|urlencode }}"
-                       class="nav-link {% if current_tab == 'available' %}active{% else %}text-body{% endif %}"
-                       {% if current_tab == 'available' %}aria-current="page"{% endif %}>
-                        Available <span class="badge {% if current_tab == 'available' %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.available|default:0 }}</span>
-                    </a>
-                    <a href="?status=unavailable&amp;sort={{ current_sort|default:'newest'|urlencode }}"
-                       class="nav-link {% if current_tab == 'unavailable' %}active{% else %}text-body{% endif %}"
-                       {% if current_tab == 'unavailable' %}aria-current="page"{% endif %}>
-                        Unavailable <span class="badge {% if current_tab == 'unavailable' %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.unavailable|default:0 }}</span>
-                    </a>
-                </nav>
+	<div class="card border-0 shadow-sm rounded-3">
+		<div class="card-header bg-white border-bottom p-3">
+			<div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+				<nav class="nav nav-pills flex-wrap gap-1" aria-label="{% translate 'Wishlist status filters' %}">
+					<a href="?status=all&amp;sort={{ current_sort|default:'newest'|urlencode }}"
+					   class="nav-link {% if current_tab == 'all' or not current_tab %}active{% else %}text-body{% endif %}"
+					   {% if current_tab == 'all' or not current_tab %}aria-current="page"{% endif %}>
+						{% translate 'All saved' %} <span class="badge {% if current_tab == 'all' or not current_tab %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.all|default:0 }}</span>
+					</a>
+					<a href="?status=available&amp;sort={{ current_sort|default:'newest'|urlencode }}"
+					   class="nav-link {% if current_tab == 'available' %}active{% else %}text-body{% endif %}"
+					   {% if current_tab == 'available' %}aria-current="page"{% endif %}>
+						{% translate 'Available' %} <span class="badge {% if current_tab == 'available' %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.available|default:0 }}</span>
+					</a>
+					<a href="?status=unavailable&amp;sort={{ current_sort|default:'newest'|urlencode }}"
+					   class="nav-link {% if current_tab == 'unavailable' %}active{% else %}text-body{% endif %}"
+					   {% if current_tab == 'unavailable' %}aria-current="page"{% endif %}>
+						{% translate 'Unavailable' %} <span class="badge {% if current_tab == 'unavailable' %}bg-light text-dark{% else %}bg-secondary{% endif %}">{{ counts.unavailable|default:0 }}</span>
+					</a>
+				</nav>
 
-                <form method="get" class="flex-shrink-0">
-                    <input type="hidden" name="status" value="{{ current_tab|default:'all' }}">
-                    <select name="sort" class="form-select form-select-sm"
-                            onchange="this.form.submit()" aria-label="Sort wishlist">
-                        <option value="newest" {% if current_sort == 'newest' or not current_sort %}selected{% endif %}>Newest first</option>
-                        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest first</option>
-                        <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
-                        <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
-                    </select>
-                </form>
-            </div>
-        </div>
+				<form method="get" class="flex-shrink-0">
+					<input type="hidden" name="status" value="{{ current_tab|default:'all' }}">
+					<select name="sort" class="form-select form-select-sm"
+							    onchange="this.form.submit()" aria-label="{% translate 'Sort wishlist' %}">
+						<option value="newest" {% if current_sort == 'newest' or not current_sort %}selected{% endif %}>{% translate 'Newest first' %}</option>
+						<option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>{% translate 'Oldest first' %}</option>
+						<option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>{% translate 'Price: Low to High' %}</option>
+						<option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>{% translate 'Price: High to Low' %}</option>
+					</select>
+				</form>
+			</div>
+		</div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr class="small text-muted">
-                        <th scope="col" class="ps-3">Seller</th>
-                        <th scope="col">Book</th>
-                        <th scope="col">Price</th>
-                        <th scope="col">Availability</th>
-                        <th scope="col">Added time</th>
-                        <th scope="col" class="text-end pe-3">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in listings %}
-                    <tr {% if not item.book.is_available %}class="table-light"{% endif %}>
-                        <td class="ps-3">
-                            <div class="d-flex align-items-center gap-2">
-                                {% with detail=item.book.user.userdetail %}
-                                    {% if detail.picture %}
-                                        <img src="/media/{{ detail.picture }}"
-                                             alt="" width="40" height="40"
-                                             class="rounded-circle border flex-shrink-0"
-                                             style="object-fit: cover;" loading="lazy">
-                                    {% else %}
-                                        <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
-                                             style="width:40px;height:40px;" aria-hidden="true">
-                                            {{ item.book.user.username|slice:":1"|upper }}
-                                        </div>
-                                    {% endif %}
-                                    <div>
-                                        {% if detail.uuid %}
-                                            <a href="{% url 'accounts:user_detail' detail.uuid %}"
-                                               class="fw-semibold text-decoration-none text-dark">
-                                                {{ item.book.user.username }}
-                                            </a>
-                                        {% else %}
-                                            <span class="fw-semibold">{{ item.book.user.username }}</span>
-                                        {% endif %}
-                                        <div class="small text-muted">{{ item.book.location }}</div>
-                                    </div>
-                                {% endwith %}
-                            </div>
-                        </td>
+		<div class="table-responsive">
+			<table class="table table-hover align-middle mb-0">
+				<thead class="table-light">
+					<tr class="small text-muted">
+						<th scope="col" class="ps-3">{% translate 'Seller' %}</th>
+						<th scope="col">{% translate 'Book' %}</th>
+						<th scope="col">{% translate 'Price' %}</th>
+						<th scope="col">{% translate 'Availability' %}</th>
+						<th scope="col">{% translate 'Added time' %}</th>
+						<th scope="col" class="text-end pe-3">{% translate 'Actions' %}</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for item in listings %}
+					<tr {% if not item.book.is_available %}class="table-light"{% endif %}>
+						<td class="ps-3">
+							<div class="d-flex align-items-center gap-2">
+								{% with detail=item.book.user.userdetail %}
+								{% if detail.picture %}
+								<img src="/media/{{ detail.picture }}"
+								     alt="" width="40" height="40"
+										       class="rounded-circle border flex-shrink-0"
+										       style="object-fit: cover;" loading="lazy">
+								{% else %}
+								<div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0 fw-semibold"
+								     style="width:40px;height:40px;" aria-hidden="true">
+									{{ item.book.user.username|slice:":1"|upper }}
+								</div>
+								{% endif %}
+								<div>
+									{% if detail.uuid %}
+									<a href="{% url 'accounts:user_detail' detail.uuid %}"
+									   class="fw-semibold text-decoration-none text-dark">
+										{{ item.book.user.username }}
+									</a>
+									{% else %}
+									<span class="fw-semibold">{{ item.book.user.username }}</span>
+									{% endif %}
+									<div class="small text-muted">{{ item.book.location }}</div>
+								</div>
+								{% endwith %}
+							</div>
+						</td>
 
-                        <td>
-                            <div class="d-flex align-items-center gap-3">
-                                {% with cover=item.book.images.first %}
-                                    {% if cover and cover.image %}
-                                        <img src="{{ cover.image.url }}" alt=""
-                                             width="48" height="64"
-                                             class="rounded border flex-shrink-0"
-                                             style="object-fit: cover;" loading="lazy">
-                                    {% else %}
-                                        <div class="bg-light border rounded d-flex align-items-center justify-content-center flex-shrink-0 text-muted small"
-                                             style="width:48px;height:64px;" aria-hidden="true">Book</div>
-                                    {% endif %}
-                                {% endwith %}
-                                <div style="min-width: 160px;">
-                                    <a href="{% url 'books:detail' item.book.id %}"
-                                       class="fw-semibold text-dark text-decoration-none">{{ item.book.title }}</a>
-                                    <div class="small text-muted">
-                                        {{ item.book.author }} · {{ item.book.get_condition_display }}
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
+						<td>
+							<div class="d-flex align-items-center gap-3">
+								{% with cover=item.book.images.first %}
+								{% if cover and cover.image %}
+								<img src="{{ cover.image.url }}" alt=""
+												 width="48" height="64"
+													    class="rounded border flex-shrink-0"
+													    style="object-fit: cover;" loading="lazy">
+								{% else %}
+								<div class="bg-light border rounded d-flex align-items-center justify-content-center flex-shrink-0 text-muted small"
+								     style="width:48px;height:64px;" aria-hidden="true">{% translate 'Book' %}</div>
+								{% endif %}
+								{% endwith %}
+								<div style="min-width: 160px;">
+									<a href="{% url 'books:detail' item.book.id %}"
+									   class="fw-semibold text-dark text-decoration-none">{{ item.book.title }}</a>
+									<div class="small text-muted">
+										{{ item.book.author }} · {{ item.book.get_condition_display }}
+									</div>
+								</div>
+							</div>
+						</td>
 
-                        <td class="fw-semibold text-nowrap">RM {{ item.book.price|floatformat:2 }}</td>
+						<td class="fw-semibold text-nowrap">RM {{ item.book.price|floatformat:2 }}</td>
 
-                        <td>
-                            {% if item.book.is_available %}
-                                <span class="badge rounded-pill bg-success">Available</span>
-                            {% else %}
-                                <span class="badge rounded-pill bg-secondary">Unavailable</span>
-                            {% endif %}
-                        </td>
+						<td>
+							{% if item.book.is_available %}
+							<span class="badge rounded-pill bg-success">{% translate 'Available' %}</span>
+							{% else %}
+							<span class="badge rounded-pill bg-secondary">{% translate 'Unavailable' %}</span>
+							{% endif %}
+						</td>
 
-                        <td class="small text-muted text-nowrap">{{ item.add_time|timesince }} ago</td>
+						<td class="small text-muted text-nowrap">{% blocktranslate with elapsed=item.add_time|timesince %}{{ elapsed }} ago{% endblocktranslate %}</td>
 
-                        <td class="pe-3">
-                            <div class="d-flex align-items-center justify-content-end gap-2">
-                                {% if item.book.is_available %}
-                                    <a href="{% url 'chats:negotiate' %}?ownerId={{ item.book.user.id }}&amp;sourceBookId={{ item.book.id }}"
-                                       class="btn btn-success btn-sm">Chat</a>
-                                {% else %}
-                                    <button type="button" class="btn btn-secondary btn-sm" disabled>Chat</button>
-                                {% endif %}
+						<td class="pe-3">
+							<div class="d-flex align-items-center justify-content-end gap-2">
+								{% if item.book.is_available %}
+								<a href="{% url 'chats:negotiate' %}?ownerId={{ item.book.user.id }}&amp;sourceBookId={{ item.book.id }}"
+								   class="btn btn-success btn-sm">{% translate 'Chat' %}</a>
+								{% else %}
+								<button type="button" class="btn btn-secondary btn-sm" disabled>{% translate 'Chat' %}</button>
+								{% endif %}
 
-                                <form method="post" action="{% url 'wishlists:delete_book' item.id %}"
-                                      class="m-0" onsubmit="return confirm('Remove this book from your wishlist?');">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-outline-danger btn-sm"
-                                            title="Remove from wishlist" aria-label="Remove {{ item.book.title }}">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                                             stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
-                                             stroke-linejoin="round" aria-hidden="true">
-                                            <polyline points="3 6 5 6 21 6"></polyline>
-                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                                            <path d="M10 11v6"></path>
-                                            <path d="M14 11v6"></path>
-                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                                        </svg>
-                                    </button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6" class="py-5 text-center text-muted">
-                            No books found in your wishlist.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+								{% translate 'Remove this book from your wishlist?' as remove_confirmation %}
+								<form method="post" action="{% url 'wishlists:delete_book' item.id %}"
+										    class="m-0" data-confirm="{{ remove_confirmation|force_escape }}" onsubmit="return confirm(this.dataset.confirm);">
+									{% csrf_token %}
+									<button type="submit" class="btn btn-outline-danger btn-sm"
+											      title="{% translate 'Remove from wishlist' %}" aria-label="{% blocktranslate with title=item.book.title %}Remove {{ title }}{% endblocktranslate %}">
+										<svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+																stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+																					 stroke-linejoin="round" aria-hidden="true">
+											<polyline points="3 6 5 6 21 6"></polyline>
+											<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+											<path d="M10 11v6"></path>
+											<path d="M14 11v6"></path>
+											<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+										</svg>
+									</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+					{% empty %}
+					<tr>
+						<td colspan="6" class="py-5 text-center text-muted">
+							{% translate 'No books found in your wishlist.' %}
+						</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</div>
 </div>
 {% endblock %}

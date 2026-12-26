@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-Library | BukuSemula
+{% translate 'Library' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -19,20 +19,20 @@ Library | BukuSemula
 		    flex-wrap gap-3 mb-4">
 
 		<div>
-			<span class="section-label">CREATE A LISTING</span>
+			<span class="section-label">{% translate 'CREATE A LISTING' %}</span>
 
 			<h1 class="page-heading mt-2">
-				Give your book a next chapter.
+				{% translate 'Give your book a next chapter.' %}
 			</h1>
 
 			<p class="page-subtitle">
-			A few details, and your textbook is ready to meet its next student.
+			{% translate 'A few details, and your textbook is ready to meet its next student.' %}
 			</p>
 		</div>
 
 		<span class="draft-indicator">
 			<i class="bi bi-circle-fill me-2"></i>
-			Draft · Not published
+			{% translate 'Draft · Not published' %}
 		</span>
 
 	</div>
@@ -63,9 +63,9 @@ Library | BukuSemula
 						<div class="section-number">1</div>
 
 						<div>
-							<h5>Add pictures</h5>
+							<h5>{% translate 'Add pictures' %}</h5>
 							<p>
-							A clear front cover helps students find the right edition.
+							{% translate 'A clear front cover helps students find the right edition.' %}
 							</p>
 						</div>
 					</div>
@@ -77,10 +77,10 @@ Library | BukuSemula
 
 								<div id="cover-preview" class="cover-preview">
 									<i class="bi bi-book"></i>
-									<span>Cover photo</span>
+									<span>{% translate 'Cover photo' %}</span>
 								</div>
 
-								<div class="cover-label">Cover photo</div>
+								<div class="cover-label">{% translate 'Cover photo' %}</div>
 
 							</div>
 						</div>
@@ -93,15 +93,15 @@ Library | BukuSemula
 								<i class="bi bi-cloud-arrow-up upload-icon"></i>
 
 								<div class="upload-title">
-									Click to upload or drag photos here
+									{% translate 'Click to upload or drag photos here' %}
 								</div>
 
 								<div class="upload-info">
-									JPG or PNG · Up to 5 MB each · Maximum 5 photos
+									{% translate 'JPG or PNG · Up to 5 MB each · Maximum 5 photos' %}
 								</div>
 
 								<div class="upload-hint">
-									Include the spine and any highlighting or wear.
+									{% translate 'Include the spine and any highlighting or wear.' %}
 								</div>
 
 								<input
@@ -130,8 +130,8 @@ Library | BukuSemula
 						<span class="section-number">1</span>
 
 						<div>
-							<h5>Add book details</h5>
-							<p>Provide accurate information about your textbook.</p>
+							<h5>{% translate 'Add book details' %}</h5>
+							<p>{% translate 'Provide accurate information about your textbook.' %}</p>
 						</div>
 					</div>
 
@@ -139,7 +139,7 @@ Library | BukuSemula
 					<div class="mb-3">
 
 						<label for="id_language" class="form-label">
-							Book Language *
+							{% translate 'Book Language' %} *
 						</label>
 
 						<select
@@ -148,13 +148,13 @@ Library | BukuSemula
 								id="id_language"
 								name="language"
 								maxlength="200"
-								placeholder="English"
+								placeholder="{% translate 'English' %}"
 								value="{{ form.language.value|default_if_none:'English' }}"
 								required
 								>
-								<option value="ENGLISH">English</option>
-								<option value="MALAY">Malay</option>
-								<option value="CHINESE">中文</option>
+								<option value="ENGLISH">{% translate 'English' %}</option>
+								<option value="MALAY">{% translate 'Malay' %}</option>
+								<option value="CHINESE">{% translate 'Chinese' %}</option>
 						</select>
 
 
@@ -165,7 +165,7 @@ Library | BukuSemula
 					<div class="mb-3">
 
 						<label for="id_name" class="form-label">
-							Book title *
+							{% translate 'Book title' %} *
 						</label>
 
 						<input
@@ -174,14 +174,14 @@ Library | BukuSemula
 								id="id_name"
 								name="title"
 								maxlength="200"
-								placeholder="e.g. Fundamentals of Physics"
+								placeholder="{% translate 'e.g. Fundamentals of Physics' %}"
 								value="{{ form.title.value|default_if_none:'' }}"
 								required
 								>
 
 								{% if form.title.errors %}
 								<div class="text-danger small mt-1">
-									{{ form.name.errors }}
+									{{ form.title.errors }}
 								</div>
 						{% endif %}
 
@@ -192,7 +192,7 @@ Library | BukuSemula
 					<div class="g-3 mb-3">
 
 						<label for="id_author" class="form-label">
-							Author *
+							{% translate 'Author' %} *
 						</label>
 
 						<input
@@ -201,7 +201,7 @@ Library | BukuSemula
 								id="id_author"
 								name="author"
 								maxlength="200"
-								placeholder="Book author"
+								placeholder="{% translate 'Book author' %}"
 								value="{{ form.author.value|default_if_none:'' }}"
 								required
 								>
@@ -213,7 +213,7 @@ Library | BukuSemula
 						<div class="mb-3">
 
 							<label for="id_category" class="form-label">
-								Category *
+								{% translate 'Category' %} *
 							</label>
 
 							<input
@@ -222,7 +222,7 @@ Library | BukuSemula
 									id="id_category"
 									name="category"
 									maxlength="200"
-									placeholder="e.g. Science & Technology"
+									placeholder="{% translate 'e.g. Science & Technology' %}"
 									value="{{ form.category.value|default_if_none:'' }}"
 									required
 									>
@@ -234,7 +234,7 @@ Library | BukuSemula
 							<div class="mb-3">
 
 								<label for="id_description" class="form-label">
-									Description *
+									{% translate 'Description' %} *
 								</label>
 
 								<textarea
@@ -243,14 +243,14 @@ Library | BukuSemula
 										name="description"
 										rows="4"
 										maxlength="1000"
-										placeholder="Tell students about highlighting, notes and any signs of wear."
+										placeholder="{% translate 'Tell students about highlighting, notes and any signs of wear.' %}"
 										required
 										>{{ form.description.value|default_if_none:'' }}</textarea>
 
 								<div class="d-flex justify-content-between mt-2">
 
 									<small class="text-muted">
-										Describe the book's condition and any signs of wear.
+										{% translate "Describe the book's condition and any signs of wear." %}
 									</small>
 
 									<small class="text-muted">
@@ -266,7 +266,7 @@ Library | BukuSemula
 							<div class="mb-2">
 
 								<label class="form-label">
-									Condition *
+									{% translate 'Condition' %} *
 								</label>
 
 								<div class="row g-2">
@@ -284,8 +284,8 @@ Library | BukuSemula
 													>
 
 													<span class="condition-content">
-														<strong>Like new</strong>
-														<small>Minimal signs of use</small>
+														<strong>{% translate 'Like New' %}</strong>
+														<small>{% translate 'Minimal signs of use' %}</small>
 													</span>
 
 										</label>
@@ -305,8 +305,8 @@ Library | BukuSemula
 													>
 
 													<span class="condition-content">
-														<strong>Good</strong>
-														<small>Light notes or wear</small>
+														<strong>{% translate 'Good' %}</strong>
+														<small>{% translate 'Light notes or wear' %}</small>
 													</span>
 
 										</label>
@@ -326,8 +326,8 @@ Library | BukuSemula
 													>
 
 													<span class="condition-content">
-														<strong>Fair</strong>
-														<small>Well-used, still complete</small>
+														<strong>{% translate 'Fair' %}</strong>
+														<small>{% translate 'Well-used, still complete' %}</small>
 													</span>
 
 										</label>
@@ -349,8 +349,8 @@ Library | BukuSemula
 						<span class="section-number">2</span>
 
 						<div>
-							<h5>Set your terms</h5>
-							<p>Let students know your asking price and preferred meetup location.</p>
+							<h5>{% translate 'Set your terms' %}</h5>
+							<p>{% translate 'Let students know your asking price and preferred meetup location.' %}</p>
 						</div>
 
 					</div>
@@ -362,7 +362,7 @@ Library | BukuSemula
 					<div class="mb-3">
 
 						<label for="id_price" class="form-label">
-							Asking price (RM) *
+							{% translate 'Asking price (RM)' %} *
 						</label>
 
 						<input
@@ -378,7 +378,7 @@ Library | BukuSemula
 								>
 
 								<small class="text-muted mt-2 d-block">
-									Your asking price, not an online payment.
+									{% translate 'Your asking price, not an online payment.' %}
 								</small>
 
 					</div>
@@ -386,8 +386,8 @@ Library | BukuSemula
 
 					<div class="mb-3">
 
-						<label for="id_meetup_location" class="form-label">
-							Preferred meetup location
+						<label for="id_location" class="form-label">
+							{% translate 'Preferred meetup location' %}
 						</label>
 
 						<div class="input-group">
@@ -402,7 +402,7 @@ Library | BukuSemula
 									id="id_location"
 									name="location"
 									maxlength="200"
-									placeholder="e.g. University Library"
+									placeholder="{% translate 'e.g. University Library' %}"
 									value="{{ form.location.value|default_if_none:'UKM' }}"
 									>
 
@@ -427,7 +427,7 @@ Library | BukuSemula
 					    align-items-center flex-wrap gap-3">
 
 					<small class="text-muted">
-						* Required fields
+						{% translate '* Required fields' %}
 					</small>
 
 					<div class="d-flex gap-2">
@@ -438,7 +438,7 @@ Library | BukuSemula
 								value="DRAFT"
 								class="btn btn-outline-success px-4"
 								>
-								Save draft
+								{% translate 'Save draft' %}
 						</button>
 
 							<button
@@ -448,7 +448,7 @@ Library | BukuSemula
 									class="btn btn-success px-4"
 									>
 									<i class="bi bi-send me-2"></i>
-									Publish listing
+									{% translate 'Publish listing' %}
 							</button>
 
 					</div>
@@ -466,11 +466,11 @@ Library | BukuSemula
 					<div class="mb-3">
 
 						<h4 class="preview-heading">
-							Book preview
+							{% translate 'Book preview' %}
 						</h4>
 
 						<p class="page-subtitle">
-						Here's how your listing will look to other students.
+						{% translate "Here's how your listing will look to other students." %}
 						</p>
 
 					</div>
@@ -484,7 +484,7 @@ Library | BukuSemula
 								<img
 										id="preview-cover-image"
 										class="w-100 h-100 object-fit-cover d-none"
-										alt="Book cover preview"
+										alt="{% translate 'Book cover preview' %}"
 										>
 
 										<div class="book-cover-placeholder" id="preview-cover-placeholder">
@@ -502,7 +502,7 @@ Library | BukuSemula
 										</div>
 
 										<span class="language-badge" id="preview-language">
-											ENGLISH
+											{% translate 'English' %}
 										</span>
 
 							</div>
@@ -527,7 +527,7 @@ Library | BukuSemula
 
 								<span class="book-condition-badge"
 								      id="preview-condition">
-									Good
+									{% translate 'Good' %}
 								</span>
 
 							</div>
@@ -545,13 +545,13 @@ Library | BukuSemula
 						<div>
 
 							<strong>
-								You're in charge of the exchange.
+								{% translate "You're in charge of the exchange." %}
 							</strong>
 
 							<p>
-							BukuSemula connects students — it doesn't handle
+							{% blocktranslate trimmed %}BukuSemula connects students — it doesn't handle
 							payments, rentals or purchases. Agree on terms
-							and arrange the handover directly in Messages.
+							and arrange the handover directly in Messages.{% endblocktranslate %}
 							</p>
 
 						</div>
@@ -562,26 +562,26 @@ Library | BukuSemula
 					<!-- LISTING TIPS -->
 					<div class="listing-tips mt-4">
 
-						<h6>A great listing starts with...</h6>
+						<h6>{% translate 'A great listing starts with...' %}</h6>
 
 						<div>
 							<i class="bi bi-check2"></i>
-							A clear description of the actual book
+							{% translate 'A clear description of the actual book' %}
 						</div>
 
 						<div>
 							<i class="bi bi-check2"></i>
-							The correct title
+							{% translate 'The correct title' %}
 						</div>
 
 						<div>
 							<i class="bi bi-check2"></i>
-							An honest description of its condition
+							{% translate 'An honest description of its condition' %}
 						</div>
 
 						<div>
 							<i class="bi bi-check2"></i>
-							A fair, student-friendly asking price
+							{% translate 'A fair, student-friendly asking price' %}
 						</div>
 
 					</div>
@@ -597,7 +597,6 @@ Library | BukuSemula
 </div>
 
 {% endblock %}
-
 
 {% block extra_js %}
 

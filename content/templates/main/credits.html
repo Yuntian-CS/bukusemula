@@ -3,7 +3,7 @@
 {% load static %}
 
 {% block title %}
-Credits | BukuSemula
+{% translate 'Credits' %} | BukuSemula
 {% endblock %}
 
 {% block extra_css %}
@@ -14,14 +14,14 @@ Credits | BukuSemula
 <div class="flex">
 	<ul>
 		<li>
-			Account system forked from <a href="https://github.com/egorsmkv/simple-django-login-and-register-dynamic-lang">egorsmkv</a>
+			{% blocktranslate %}Account system forked from <a href="https://github.com/egorsmkv/simple-django-login-and-register-dynamic-lang">egorsmkv</a>{% endblocktranslate %}
 		</li>
 		<li>
 			<img src="{% static 'favicon.ico' %}" height="40">
-			<a href="https://www.flaticon.com/free-icons/study" title="study icons">Study icons created by riajulislam - Flaticon</a>
+			<a href="https://www.flaticon.com/free-icons/study" title="{% translate 'study icons' %}">{% translate 'Study icons created by riajulislam - Flaticon' %}</a>
 		</li>
 		<li>
-			Chatgpt and Gemini are used to generate most of the CSS style and Javascripts.
+			{% translate 'Chatgpt and Gemini are used to generate most of the CSS style and Javascripts.' %}
 		</li>
 	</ul>
 </div>
