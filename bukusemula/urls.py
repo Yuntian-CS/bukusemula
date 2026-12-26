@@ -10,6 +10,7 @@ from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
 from django.contrib.sitemaps import GenericSitemap  # new
 from django.contrib.sitemaps.views import sitemap  # new
+from debug_toolbar.toolbar import debug_toolbar_urls
 
 from books.models import Book
 
@@ -53,12 +54,15 @@ newpatterns = [
 
         re_path(r'^rosetta/', include('rosetta.urls')),
 
-        ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+        ]
 
 # Prefixes all included URLs with the active language code (e.g., /en/, /ms/ , /zh-hans/)
 urlpatterns += i18n_patterns(
         path('', include(newpatterns)),
         )
+#add debug_toolbar
+#urlpatterns = urlpatterns + debug_toolbar_urls()
 
 if settings.DEBUG:
+    urlpatterns += debug_toolbar_urls()
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
