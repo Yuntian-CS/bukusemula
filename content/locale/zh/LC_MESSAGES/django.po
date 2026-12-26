@@ -1,0 +1,558 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: BukuSemula\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 13:54+0800\n"
+"PO-Revision-Date: 2026-12-26 14:00+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+#: accounts/forms.py:25
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:25
+msgid "Password"
+msgstr "密码"
+
+#: accounts/forms.py:38
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:38
+msgid "Remember me"
+msgstr "记住我"
+
+#: accounts/forms.py:48
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:48
+msgid "You entered an invalid password."
+msgstr "您输入的密码无效。"
+
+#: accounts/forms.py:54
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:54
+msgid "Username"
+msgstr "用户名"
+
+#: accounts/forms.py:67
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:67
+msgid "You entered an invalid username."
+msgstr "您输入的用户名无效。"
+
+#: accounts/forms.py:70 accounts/forms.py:88 accounts/forms.py:118
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:70
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:88
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:118
+msgid "This account is not active."
+msgstr "此账户尚未激活。"
+
+#: accounts/forms.py:78 accounts/forms.py:139 accounts/forms.py:188
+#: accounts/forms.py:232
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:78
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:139
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:188
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:232
+msgid "Email"
+msgstr "电子邮件"
+
+#: accounts/forms.py:85 accounts/forms.py:195
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:85
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:195
+msgid "You entered an invalid email address."
+msgstr "您输入的电子邮件地址无效。"
+
+#: accounts/forms.py:104 accounts/forms.py:153
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:104
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:153
+msgid "Email or Username"
+msgstr "电子邮件或用户名"
+
+#: accounts/forms.py:114 accounts/forms.py:163
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:114
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:163
+msgid "You entered an invalid email address or username."
+msgstr "您输入的电子邮件地址或用户名无效。"
+
+#: accounts/forms.py:139
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:139
+msgid "Required. Enter an existing email address."
+msgstr "必填。请输入有效的电子邮件地址。"
+
+#: accounts/forms.py:147
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:147
+msgid "You can not use this email address."
+msgstr "您无法使用此电子邮件地址。"
+
+#: accounts/forms.py:167 accounts/forms.py:198
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:167
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:198
+msgid "This account has already been activated."
+msgstr "此账户已激活。"
+
+#: accounts/forms.py:171 accounts/forms.py:202
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:171
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:202
+msgid "Activation code not found."
+msgstr "未找到激活码。"
+
+#: accounts/forms.py:178 accounts/forms.py:209
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:178
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:209
+msgid ""
+"Activation code has already been sent. You can request a new code in 24 "
+"hours."
+msgstr "激活码已发送。您可以在24小时后申请新的激活码。"
+
+#: accounts/forms.py:227
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:227
+msgid "First name"
+msgstr "名字"
+
+#: accounts/forms.py:228
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:228
+msgid "Last name"
+msgstr "姓氏"
+
+#: accounts/forms.py:242
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:242
+msgid "Please enter another email."
+msgstr "请输入其他电子邮件地址。"
+
+#: accounts/forms.py:248
+#: github-projects/simple-django-login-and-register/source/accounts/forms.py:248
+msgid "You can not use this mail."
+msgstr "您无法使用此电子邮件地址。"
+
+#: accounts/templates/accounts/emails/activate_profile.html:15
+#: accounts/templates/accounts/emails/activate_profile.txt:3
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/activate_profile.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/activate_profile.txt:3
+msgid "To activate your profile, please follow this link:"
+msgstr "如需激活您的个人资料，请点击此链接："
+
+#: accounts/templates/accounts/emails/change_email.html:15
+#: accounts/templates/accounts/emails/change_email.txt:3
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/change_email.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/change_email.txt:3
+msgid "To change your current email address, please follow the link:"
+msgstr "如需更改当前电子邮件地址，请点击此链接："
+
+#: accounts/templates/accounts/emails/forgotten_username.html:15
+#: accounts/templates/accounts/emails/forgotten_username.txt:3
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/forgotten_username.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/forgotten_username.txt:3
+msgid "Your username is:"
+msgstr "您的用户名是："
+
+#: accounts/templates/accounts/emails/restore_password_email.html:15
+#: accounts/templates/accounts/emails/restore_password_email.txt:3
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/restore_password_email.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/restore_password_email.txt:3
+msgid ""
+"You received this email because you requested a password reset for your user "
+"account."
+msgstr "您收到此电子邮件是因为您请求重置账户密码。"
+
+#: accounts/templates/accounts/emails/restore_password_email.html:19
+#: accounts/templates/accounts/emails/restore_password_email.txt:5
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/restore_password_email.html:19
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/emails/restore_password_email.txt:5
+msgid "Please, go to the following page and choose a new password:"
+msgstr "请前往以下页面并设置新密码："
+
+#: accounts/templates/accounts/log_in.html:7
+#: accounts/templates/accounts/log_in.html:14
+#: accounts/templates/accounts/remind_username.html:22
+#: accounts/templates/accounts/resend_activation_code.html:22
+#: accounts/templates/accounts/restore_password.html:22
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_in.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_in.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/remind_username.html:22
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/resend_activation_code.html:22
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password.html:22
+#: content/templates/layouts/default/page.html:239
+msgid "Log in"
+msgstr "登录"
+
+#: accounts/templates/accounts/log_in.html:22
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_in.html:22
+msgid "Forgot your password?"
+msgstr "忘记密码？"
+
+#: accounts/templates/accounts/log_in.html:25
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_in.html:25
+msgid "Forgot your username?"
+msgstr "忘记用户名？"
+
+#: accounts/templates/accounts/log_in.html:28
+#: accounts/templates/accounts/resend_activation_code.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_in.html:28
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/resend_activation_code.html:7
+msgid "Resend an activation code"
+msgstr "重新发送激活码"
+
+#: accounts/templates/accounts/log_out.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out.html:7
+msgid "Logged out"
+msgstr "已退出登录"
+
+#: accounts/templates/accounts/log_out.html:10
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out.html:10
+msgid "Thanks for spending some quality time with the site today."
+msgstr "感谢您今天访问本站。"
+
+#: accounts/templates/accounts/log_out.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out.html:14
+msgid "Log in again"
+msgstr "重新登录"
+
+#: accounts/templates/accounts/log_out_confirm.html:7
+#: accounts/templates/accounts/log_out_confirm.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:15
+#: content/templates/layouts/default/page.html:205
+msgid "Log out"
+msgstr "退出登录"
+
+#: accounts/templates/accounts/log_out_confirm.html:10
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/log_out_confirm.html:10
+msgid "Confirm this action:"
+msgstr "请确认此操作："
+
+#: accounts/templates/accounts/profile/change_email.html:7 accounts/utils.py:32
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_email.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/utils.py:32
+msgid "Change email"
+msgstr "更改电子邮件"
+
+#: accounts/templates/accounts/profile/change_email.html:14
+#: accounts/templates/accounts/profile/change_password.html:14
+#: accounts/templates/accounts/profile/change_profile.html:14
+#: accounts/templates/accounts/restore_password_confirm.html:20
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_email.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_password.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_profile.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_confirm.html:20
+#: content/templates/main/change_language.html:29
+msgid "Change"
+msgstr "更改"
+
+#: accounts/templates/accounts/profile/change_password.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_password.html:7
+msgid "Change password"
+msgstr "更改密码"
+
+#: accounts/templates/accounts/profile/change_profile.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/profile/change_profile.html:7
+msgid "Change profile"
+msgstr "编辑个人资料"
+
+#: accounts/templates/accounts/remind_username.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/remind_username.html:7
+msgid "Remind a username"
+msgstr "找回用户名"
+
+#: accounts/templates/accounts/remind_username.html:14
+#: accounts/templates/accounts/resend_activation_code.html:14
+#: accounts/templates/accounts/restore_password.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/remind_username.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/resend_activation_code.html:14
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password.html:14
+msgid "Next"
+msgstr "下一步"
+
+#: accounts/templates/accounts/restore_password.html:7
+#: accounts/templates/accounts/restore_password_confirm.html:7
+#: accounts/templates/accounts/restore_password_done.html:7
+#: accounts/utils.py:43
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_confirm.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_done.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/utils.py:43
+msgid "Restore password"
+msgstr "重置密码"
+
+#: accounts/templates/accounts/restore_password_confirm.html:12
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_confirm.html:12
+msgid ""
+"Please enter your new password twice so we can verify you typed it in "
+"correctly."
+msgstr "请输入两次新密码，以便我们确认输入正确。"
+
+#: accounts/templates/accounts/restore_password_confirm.html:27
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_confirm.html:27
+msgid ""
+"The password reset link was invalid, possibly because it has already been "
+"used. Please request a new password reset."
+msgstr "密码重置链接无效，可能是因为已被使用。请重新申请重置密码。"
+
+#: accounts/templates/accounts/restore_password_done.html:10
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_done.html:10
+msgid ""
+"We've emailed you instructions for setting your password, if an account "
+"exists with the email you entered."
+msgstr "如果您输入的电子邮件地址对应的账户存在，我们已向您发送设置密码的说明。"
+
+#: accounts/templates/accounts/restore_password_done.html:11
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_done.html:11
+msgid "You should receive them shortly."
+msgstr "您应该很快就能收到。"
+
+#: accounts/templates/accounts/restore_password_done.html:15
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/restore_password_done.html:15
+msgid ""
+"If you don't receive an email, please make sure you've entered the address "
+"you signed up with, and check your spam folder."
+msgstr "如果您没有收到电子邮件，请确认输入的是注册时使用的地址，并检查垃圾邮件文件夹。"
+
+#: accounts/templates/accounts/sign_up.html:7
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/sign_up.html:7
+msgid "Create an account"
+msgstr "创建账户"
+
+#: accounts/templates/accounts/sign_up.html:42
+#: github-projects/simple-django-login-and-register/source/accounts/templates/accounts/sign_up.html:14
+msgid "Create"
+msgstr "创建"
+
+#: accounts/utils.py:21
+#: github-projects/simple-django-login-and-register/source/accounts/utils.py:21
+msgid "Profile activation"
+msgstr "个人资料激活"
+
+#: accounts/utils.py:57
+#: github-projects/simple-django-login-and-register/source/accounts/utils.py:57
+msgid "Your username"
+msgstr "您的用户名"
+
+#: accounts/views.py:168
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:156
+msgid ""
+"You are signed up. To activate the account, follow the link sent to the mail."
+msgstr "您已注册。请点击电子邮件中的链接以激活账户。"
+
+#: accounts/views.py:184
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:165
+msgid "You are successfully signed up!"
+msgstr "注册成功！"
+
+#: accounts/views.py:203
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:183
+msgid "You have successfully activated your account!"
+msgstr "您的账户已成功激活！"
+
+#: accounts/views.py:224
+msgid "Your account has been successfully deactivated."
+msgstr "您的账户已成功停用。"
+
+#: accounts/views.py:257
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:216
+msgid "A new activation code has been sent to your email address."
+msgstr "新的激活码已发送至您的电子邮件地址。"
+
+#: accounts/views.py:308
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:267
+msgid "Profile data has been successfully updated."
+msgstr "个人资料已成功更新。"
+
+#: accounts/views.py:351
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:310
+msgid "To complete the change of email address, click on the link sent to it."
+msgstr "请点击发送至新电子邮件地址的链接，以完成更改。"
+
+#: accounts/views.py:358
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:317
+msgid "Email successfully changed."
+msgstr "电子邮件地址已成功更改。"
+
+#: accounts/views.py:376
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:335
+msgid "You have successfully changed your email!"
+msgstr "您已成功更改电子邮件地址！"
+
+#: accounts/views.py:390
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:349
+msgid "Your username has been successfully sent to your email."
+msgstr "您的用户名已成功发送至您的电子邮件地址。"
+
+#: accounts/views.py:406
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:365
+msgid "Your password was changed."
+msgstr "您的密码已更改。"
+
+#: accounts/views.py:420
+#: github-projects/simple-django-login-and-register/source/accounts/views.py:379
+msgid "Your password has been set. You may go ahead and log in now."
+msgstr "您的密码已设置成功。现在可以登录。"
+
+#: books/models.py:11
+msgid "ID"
+msgstr "编号"
+
+#: books/models.py:15 bukusemula/conf/development/settings.py:170
+#: bukusemula/conf/production/settings.py:112
+#: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:120
+#: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:112
+msgid "English"
+msgstr "英语"
+
+#: books/models.py:16 bukusemula/conf/development/settings.py:171
+msgid "Malay"
+msgstr "马来语"
+
+#: books/models.py:17
+msgid "Chinese"
+msgstr "中文"
+
+#: books/models.py:23 content/templates/layouts/default/page.html:64
+msgid "Language"
+msgstr "语言"
+
+#: books/models.py:29
+msgid "Title"
+msgstr "书名"
+
+#: books/models.py:34
+msgid "Author"
+msgstr "作者"
+
+#: books/models.py:39
+msgid "Category"
+msgstr "类别"
+
+#: books/models.py:44
+msgid "Description"
+msgstr "描述"
+
+#: books/models.py:49
+msgid "Like New"
+msgstr "近全新"
+
+#: books/models.py:50
+msgid "Good"
+msgstr "良好"
+
+#: books/models.py:51
+msgid "Fair"
+msgstr "一般"
+
+#: books/models.py:57
+msgid "Condition"
+msgstr "品相"
+
+#: books/models.py:64
+msgid "Price"
+msgstr "价格"
+
+#: books/models.py:71
+msgid "Location"
+msgstr "地点"
+
+#: books/models.py:78
+msgid "Seller"
+msgstr "卖家"
+
+#: books/models.py:84
+msgid "Published"
+msgstr "已发布"
+
+#: books/models.py:90
+msgid "Available"
+msgstr "可售"
+
+#: books/models.py:96
+msgid "Publication Date"
+msgstr "发布日期"
+
+#: books/models.py:100 books/models.py:113
+msgid "Book"
+msgstr "书籍"
+
+#: books/models.py:101
+msgid "Books"
+msgstr "书籍"
+
+#: books/models.py:120
+msgid "Image"
+msgstr "图片"
+
+#: books/models.py:125
+msgid "Primary Image"
+msgstr "主图"
+
+#: books/models.py:130
+msgid "Upload Date"
+msgstr "上传日期"
+
+#: books/models.py:135
+msgid "Book Image"
+msgstr "书籍图片"
+
+#: books/models.py:136
+msgid "Book Images"
+msgstr "书籍图片"
+
+#: bukusemula/conf/development/settings.py:172
+#: bukusemula/conf/production/settings.py:113
+#: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:121
+#: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:113
+msgid "Simplified Chinese"
+msgstr "简体中文"
+
+#: bukusemula/conf/production/settings.py:114
+#: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:122
+#: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:114
+msgid "French"
+msgstr "法语"
+
+#: bukusemula/conf/production/settings.py:115
+#: github-projects/simple-django-login-and-register/source/app/conf/development/settings.py:123
+#: github-projects/simple-django-login-and-register/source/app/conf/production/settings.py:115
+msgid "Spanish"
+msgstr "西班牙语"
+
+#: content/templates/layouts/default/page.html:74
+msgid "Library"
+msgstr "图书库"
+
+#: content/templates/layouts/default/page.html:88
+msgid "Django administration"
+msgstr "Django 管理后台"
+
+#: content/templates/layouts/default/page.html:102
+msgid "Wishlist"
+msgstr "心愿清单"
+
+#: content/templates/layouts/default/page.html:115
+msgid "Chat"
+msgstr "聊天"
+
+#: content/templates/layouts/default/page.html:160
+msgid "My listing"
+msgstr "我的书籍列表"
+
+#: content/templates/layouts/default/page.html:171
+msgid "My Account"
+msgstr "我的账户"
+
+#: content/templates/layouts/default/page.html:183
+msgid "My Profile"
+msgstr "我的个人资料"
+
+#: content/templates/layouts/default/page.html:225
+msgid "Sign up"
+msgstr "注册"
+
+#: content/templates/layouts/default/page.html:255
+msgid "List books"
+msgstr "发布书籍"
+
+#: content/templates/main/change_language.html:10
+msgid "Change language"
+msgstr "更改语言"
+
+#: content/templates/main/change_language.html:19
+msgid "Select the language"
+msgstr "选择语言"

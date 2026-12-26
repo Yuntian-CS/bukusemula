@@ -7,9 +7,14 @@ from .views import ChangeLanguageView, FAQView, AboutView, HelpView, CreditsView
 from django.urls import path, include
 from django.http import HttpResponse
 from django.conf import settings
-
+from django.conf.urls.i18n import i18n_patterns
+from django.contrib.sitemaps.views import sitemap
 
 urlpatterns = [
+    path("sitemap.xml", sitemap, name="sitemap-xml"),
+]
+
+newpatterns = [
     path("admin/", admin.site.urls),
     path("", IndexPageView.as_view(), name="index"),
     path("i18n/", include("django.conf.urls.i18n")),
@@ -36,6 +41,11 @@ urlpatterns = [
 
 
     ]  + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Prefixes all included URLs with the active language code (e.g., /en/, /ms/ , /zh-hans/)
+urlpatterns += i18n_patterns(
+    path('', include(newpatterns)),
+)
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

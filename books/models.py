@@ -1,74 +1,104 @@
-
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils.translation import gettext_lazy as _
 
 
 class Book(models.Model):
 
     # Book information
-    id = models.BigAutoField(primary_key=True)
-    
+    id = models.BigAutoField(
+        primary_key=True,
+        verbose_name=_("ID")
+    )
+
     LANGUAGE_OPTION = [
-            ('ENGLISH', 'English'),
-            ('MALAY','Malay'),
-            ('CHINESE','Chinese'),
-            ]
+        ("ENGLISH", _("English")),
+        ("MALAY", _("Malay")),
+        ("CHINESE", _("Chinese")),
+    ]
+
     language = models.CharField(
-            max_length=200,
-            choices=LANGUAGE_OPTION,
-            default="ENGLISH"
-            )
+        max_length=200,
+        choices=LANGUAGE_OPTION,
+        verbose_name=_("Language"),
+        default="ENGLISH"
+    )
 
-    title = models.CharField(max_length=200)
+    title = models.CharField(
+        max_length=200,
+        verbose_name=_("Title")
+    )
 
-    author = models.CharField(max_length=200)
+    author = models.CharField(
+        max_length=200,
+        verbose_name=_("Author")
+    )
 
-    category = models.CharField(max_length=200)
+    category = models.CharField(
+        max_length=200,
+        verbose_name=_("Category")
+    )
 
-    description = models.TextField(max_length=1000)
+    description = models.TextField(
+        max_length=1000,
+        verbose_name=_("Description")
+    )
 
     # Book condition
     CONDITION_CHOICES = [
-            ('LIKE_NEW', 'Like New'),
-            ('GOOD', 'Good'),
-            ('FAIR', 'Fair'),
-            ]
+        ("LIKE_NEW", _("Like New")),
+        ("GOOD", _("Good")),
+        ("FAIR", _("Fair")),
+    ]
 
     condition = models.CharField(
-            max_length=20,
-            choices=CONDITION_CHOICES
-            )
+        max_length=20,
+        choices=CONDITION_CHOICES,
+        verbose_name=_("Condition")
+    )
 
     # Price and location
     price = models.DecimalField(
-            max_digits=10,
-            decimal_places=2
-            )
+        max_digits=10,
+        decimal_places=2,
+        verbose_name=_("Price")
+    )
 
     location = models.CharField(
-            max_length=200,
-            blank=True,
-            default="UKM"
-            )
+        max_length=200,
+        blank=True,
+        default="UKM",
+        verbose_name=_("Location")
+    )
 
     # Seller relationship
     user = models.ForeignKey(
-            User,
-            on_delete=models.CASCADE
-            )
+        User,
+        on_delete=models.CASCADE,
+        verbose_name=_("Seller")
+    )
 
     # Book publicity
     is_published = models.BooleanField(
-            default=False,
-            )
+        default=False,
+        verbose_name=_("Published")
+    )
 
-    #Book availbility
+    # Book availability
     is_available = models.BooleanField(
-            default=True,
-            )
+        default=True,
+        verbose_name=_("Available")
+    )
 
     # Date information
-    pub_date = models.DateTimeField(auto_now_add=True)
+    pub_date = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name=_("Publication Date")
+    )
+
+    class Meta:
+        verbose_name = _("Book")
+        verbose_name_plural = _("Books")
 
     def __str__(self):
         return f"{self.title} - {self.user.username}"
@@ -77,24 +107,33 @@ class Book(models.Model):
 class BookImage(models.Model):
 
     book = models.ForeignKey(
-            Book,
-            on_delete=models.CASCADE,
-            related_name="images"
-            )
+        Book,
+        on_delete=models.CASCADE,
+        related_name="images",
+        verbose_name=_("Book")
+    )
 
     image = models.ImageField(
-            upload_to="books/",
-            null=True,
-            blank=True
-            )
+        upload_to="books/",
+        null=True,
+        blank=True,
+        verbose_name=_("Image")
+    )
 
-    is_primary = models.BooleanField(default=False)
+    is_primary = models.BooleanField(
+        default=False,
+        verbose_name=_("Primary Image")
+    )
 
-    uploaded_at = models.DateTimeField(auto_now_add=True)
+    uploaded_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name=_("Upload Date")
+    )
 
     class Meta:
-        ordering = ['-is_primary', 'uploaded_at']
+        ordering = ["-is_primary", "uploaded_at"]
+        verbose_name = _("Book Image")
+        verbose_name_plural = _("Book Images")
 
     def __str__(self):
-        return f"{self.book.title} - Image"
-
+        return f"{self.book.title} - { _('Image') }"
