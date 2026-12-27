@@ -4,14 +4,14 @@
 
 {% block content %}
 
-    <h4>{% translate 'Change profile' %}</h4>
+    <h4>{% translate 'change profile' %}</h4>
 
-    <form method="post">
+    <form method="post" enctype="multipart/form-data" action="{% url 'accounts:change_profile' %}">
 
         {% csrf_token %}
         {% bootstrap_form form %}
 
-        <button class="btn btn-success">{% translate 'Change' %}</button>
+        <button class="btn btn-success">{% translate 'change' %}</button>
 
     </form>
 

@@ -45,6 +45,7 @@ newpatterns = [
         path("categories/", include('categories.urls')),
 
         #sellers
+        path("sellers/", include("sellers.urls")),
         path("listings/", include("listings.urls")),
 
         #wishlist

@@ -9,14 +9,6 @@ from django.utils.http import urlencode
 from .models import Book, BookImage
 
 # ==========================================
-# BOOK LIBRARY
-# ==========================================
-
-def index(request):
-    return redirect("/", request)
-
-
-# ==========================================
 # BOOK DETAIL PAGE
 # ==========================================
 

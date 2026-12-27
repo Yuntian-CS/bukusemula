@@ -7,15 +7,16 @@ from django.forms import (
     BooleanField,
     CharField,
     EmailField,
+    ImageField,
     Form,
+    ModelForm,  
     PasswordInput,
     ValidationError,
 )
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from .models import Activation, User
-
+from .models import User, Activation,UserDetail
 
 class UserCacheMixin:
     user_cache: User | None = None
@@ -50,30 +51,6 @@ class SignIn(UserCacheMixin, Form):
         return password
 
 
-class SignInViaUsernameForm(SignIn):
-    username = CharField(label=_("Username"))
-
-    @property
-    def field_order(self):
-        if settings.USE_REMEMBER_ME:
-            return ["username", "password", "remember_me"]
-        return ["username", "password"]
-
-    def clean_username(self):
-        username = self.cleaned_data["username"]
-
-        user: User | None = User.objects.filter(username=username).first()
-        if not user:
-            raise ValidationError(_("You entered an invalid username."))
-
-        if not user.is_active:
-            raise ValidationError(_("This account is not active."))
-
-        self.user_cache = user
-
-        return username
-
-
 class EmailForm(UserCacheMixin, Form):
     email = EmailField(label=_("Email"))
 
@@ -100,36 +77,6 @@ class SignInViaEmailForm(SignIn, EmailForm):
         return ["email", "password"]
 
 
-class EmailOrUsernameForm(UserCacheMixin, Form):
-    email_or_username = CharField(label=_("Email or Username"))
-
-    def clean_email_or_username(self):
-        email_or_username = self.cleaned_data["email_or_username"]
-
-        user: User | None = User.objects.filter(
-            Q(username=email_or_username) | Q(email__iexact=email_or_username)
-        ).first()
-        if not user:
-            raise ValidationError(
-                _("You entered an invalid email address or username.")
-            )
-
-        if not user.is_active:
-            raise ValidationError(_("This account is not active."))
-
-        self.user_cache = user
-
-        return email_or_username
-
-
-class SignInViaEmailOrUsernameForm(SignIn, EmailOrUsernameForm):
-    @property
-    def field_order(self):
-        if settings.USE_REMEMBER_ME:
-            return ["email_or_username", "password", "remember_me"]
-        return ["email_or_username", "password"]
-
-
 class SignUpForm(UserCreationForm):
     class Meta:
         model = User
@@ -147,41 +94,6 @@ class SignUpForm(UserCreationForm):
             raise ValidationError(_("You can not use this email address."))
 
         return email
-
-
-class ResendActivationCodeForm(UserCacheMixin, Form):
-    email_or_username = CharField(label=_("Email or Username"))
-
-    def clean_email_or_username(self):
-        email_or_username = self.cleaned_data["email_or_username"]
-
-        user: User | None = User.objects.filter(
-            Q(username=email_or_username) | Q(email__iexact=email_or_username)
-        ).first()
-        if not user:
-            raise ValidationError(
-                _("You entered an invalid email address or username.")
-            )
-
-        if user.is_active:
-            raise ValidationError(_("This account has already been activated."))
-
-        activation: Activation | None = Activation.objects.filter(user=user).first()
-        if not activation:
-            raise ValidationError(_("Activation code not found."))
-
-        created_at: datetime = activation.created_at
-        now_with_shift = timezone.now() - timedelta(hours=24)
-        if created_at > now_with_shift:
-            raise ValidationError(
-                _(
-                    "Activation code has already been sent. You can request a new code in 24 hours."
-                )
-            )
-
-        self.user_cache = user
-
-        return email_or_username
 
 
 class ResendActivationCodeViaEmailForm(UserCacheMixin, Form):
@@ -219,14 +131,34 @@ class RestorePasswordForm(EmailForm):
     pass
 
 
-class RestorePasswordViaEmailOrUsernameForm(EmailOrUsernameForm):
-    pass
+class ChangeProfileForm(ModelForm):
+    username = CharField(label=_("Username"), max_length=30, required=False)
+    study_field = CharField(label=_("Study_filed"), max_length=200, required=False)
+    picture = ImageField(label=_("Picture"), required=False)
+    class Meta:
+        model = UserDetail
+        fields = ["study_field","picture"]
 
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Prefer explicit `user`, fall back to `instance.user` if available
+        self.user = user or getattr(self.instance, "user", None)
+        if self.user and not self.is_bound:
+            self.fields["username"].initial = self.user.username
 
-class ChangeProfileForm(Form):
-    first_name = CharField(label=_("First name"), max_length=30, required=False)
-    last_name = CharField(label=_("Last name"), max_length=150, required=False)
+    def clean_username(self):
+        username = self.cleaned_data.get("username", "").strip()
+        if not username:
+            return username
 
+        qs = User.objects.filter(username=username)
+        if self.user and self.user.pk:
+            qs = qs.exclude(pk=self.user.pk)
+
+        if qs.exists():
+            raise ValidationError(_("This username already exists."))
+
+        return username
 
 class ChangeEmailForm(Form):
     email = EmailField(label=_("Email"))
@@ -249,6 +181,3 @@ class ChangeEmailForm(Form):
 
         return email
 
-
-class RemindUsernameForm(EmailForm):
-    pass

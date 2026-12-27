@@ -70,7 +70,7 @@
 					<li class="nav-item">
 
 						<a class="nav-link"
-						   href="{% url 'books:index' %}">
+						   href="{% url 'categories:index' %}">
 							{% translate 'Library' %}
 						</a>
 
@@ -175,16 +175,6 @@
 
 
 						<li>
-
-							<a
-									class="dropdown-item"
-									href="{% url 'accounts:profile' %}"
-									>
-									{% translate 'My Profile' %}
-							</a>
-
-						</li>
-						<li>
 							<button id="enable-notifications" class="btn btn-outline-secondary btn-sm">
 								<i class="bi bi-bell"></i> {% translate 'Enable Notifications' %}
 							</button>
@@ -200,7 +190,7 @@
 
 							<a
 									class="dropdown-item text-danger"
-									href="{% url 'accounts:log_out_confirm' %}"
+									href="{% url 'accounts:log_out' %}"
 									>
 									{% translate 'Log out' %}
 							</a>

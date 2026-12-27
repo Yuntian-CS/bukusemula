@@ -14,7 +14,7 @@
 {% translate 'Email not provided' as email_not_provided %}
 {% translate 'Not provided' as not_provided %}
 {% translate 'Are you sure you want to deactivate your account?' as deactivate_confirmation %}
-
+{% with profile=request.user.userdetail %}
 <div class="my-profile-page">
 
 	<div class="container-fluid px-4 px-lg-5 py-4">
@@ -23,357 +23,320 @@
 			BREADCRUMB AND PAGE TITLE
 			================================== -->
 
-			<div class="profile-page-heading">
+		<div class="profile-page-heading">
 
-				<nav aria-label="{% translate 'Breadcrumb' %}" class="profile-breadcrumb">
+			<nav aria-label="{% translate 'Breadcrumb' %}" class="profile-breadcrumb">
 
-					<a href="{% url 'index' %}">{% translate 'Home' %}</a>
+				<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 
-					<span>/</span>
+				<span>/</span>
 
-					<a href="{% url 'accounts:index' %}">{% translate 'Account' %}</a>
+				<a href="{% url 'accounts:index' %}">{% translate 'Account' %}</a>
 
-					<span>/</span>
+				<span>/</span>
 
-					<span>{% translate 'Profile' %}</span>
+				<span>{% translate 'Profile' %}</span>
 
-				</nav>
+			</nav>
 
-				<h1>{% translate 'My profile' %}</h1>
+			<h1>{% translate 'My profile' %}</h1>
 
-			</div>
+		</div>
+
+
+		<!-- =================================
+			PROFILE LAYOUT
+			================================== -->
+
+		<div class="my-profile-layout">
 
 
 			<!-- =================================
-				PROFILE LAYOUT
+				LEFT SIDEBAR
 				================================== -->
 
-				<div class="my-profile-layout">
+			<aside class="profile-sidebar">
+
+
+				<!-- STUDENT INFORMATION -->
+				<div class="profile-sidebar-card">
+
+					<h5>{% translate 'Student information' %}</h5>
+
+					<div class="profile-information-item">
+
+						<span class="profile-field-label">
+							{% translate 'University' %}
+						</span>
+
+						<span class="profile-field-value">
+							{% translate 'Universiti Kebangsaan Malaysia' %}
+						</span>
+
+					</div>
+
+					{% if profile.study_field %}
+
+					<div class="profile-information-item">
+
+						<span class="profile-field-label">
+							{% translate 'Study field' %}
+						</span>
+
+						<span class="profile-field-value">
+							{{ profile.study_field }}
+						</span>
+
+					</div>
+
+					{% endif %}
+
+				</div>
+
+
+				<!-- ACCOUNT SECURITY -->
+				<div class="profile-sidebar-card">
+
+					<!-- EMAIL VERIFICATION -->
+					<div class="profile-email-verification">
+
+						<div class="verification-heading">
+
+							<i class="bi bi-shield-check"></i>
+
+							<span>
+								{% translate 'University email' %}
+							</span>
+
+						</div>
+
+						<div class="verification-email">
+
+							{{ profile.email|default:email_not_provided }}
+
+						</div>
+
+						<p>
+							{% blocktranslate trimmed %}Your email is private and isn't shown to other students.{% endblocktranslate %}
+						</p>
+
+					</div>
+
+
+					<div class="profile-sidebar-divider"></div>
+
+
+					<!-- CHANGE PASSWORD -->
+					<a href="{% url 'accounts:change_password' %}" class="profile-sidebar-action">
+
+						<span>{% translate 'Change password' %}</span>
+
+						<i class="bi bi-chevron-right"></i>
+
+					</a>
+
+					<!-- CHANGE email -->
+					<a href="{% url 'accounts:change_email' %}" class="profile-sidebar-action">
+
+						<span>{% translate 'Change email' %}</span>
+
+						<i class="bi bi-chevron-right"></i>
+
+					</a>
+					<!-- SIGN OUT -->
+					<form method="POST" action="{% url 'accounts:log_out' %}">
+
+						{% csrf_token %}
+
+						<button type="submit" class="profile-sidebar-action danger">
+
+							<span>{% translate 'Sign out' %}</span>
+
+							<i class="bi bi-box-arrow-right"></i>
+
+						</button>
+
+					</form>
+
+
+					<div class="profile-sidebar-divider"></div>
+
+					<!-- DEACTIVATE ACCOUNT -->
+					<form method="POST" action="{% url 'accounts:deactivate' %}" data-confirm="{{ deactivate_confirmation|force_escape }}" onsubmit="return confirm(this.dataset.confirm);">
+						{% csrf_token %}
+
+						<button type="submit" class="profile-sidebar-action danger">
+							<span>{% translate 'Deactivate account' %}</span>
+							<i class="bi bi-person-x"></i>
+						</button>
+
+					</form>
+
+				</div>
+
+			</aside>
+
+
+			<!-- =================================
+				RIGHT PROFILE CONTENT
+				================================== -->
+
+				<main class="profile-main-card">
+
+
+					<!-- PROFILE HEADER -->
+					<div class="profile-main-header">
+
+						<!-- PROFILE IMAGE -->
+						<div class="profile-main-avatar">
+
+							{% if profile.picture %}
+
+							<img src="/media/{{ profile.picture }}" alt="{{ profile.user.username }}">
+
+							{% else %}
+
+							<img src="https://placehold.co/60x60" alt="{{ profile.user.username }}">
+
+							{% endif %}
+
+
+							<span class="profile-verification-badge">
+								<i class="bi bi-check-circle-fill"></i>
+								{% translate 'Verified student' %}
+							</span>
+
+						</div>
+
+
+						<!-- PROFILE STATISTICS -->
+						<div class="profile-main-actions">
+
+							<div class="profile-statistics">
+
+								<div class="profile-stat">
+
+									<span class="profile-stat-number">
+										{{ total_listed }}
+									</span>
+
+									<span class="profile-stat-label">
+										{% translate 'Listed books' %}
+									</span>
+
+								</div>
+
+
+								<div class="profile-stat">
+
+									<span class="profile-stat-number">
+										{{ available_books }}
+									</span>
+
+									<span class="profile-stat-label">
+										{% translate 'Available now' %}
+									</span>
+
+								</div>
+
+							</div>
+
+
+							<!-- EDIT PROFILE -->
+							<a href="{% url 'accounts:change_profile' %}" class="profile-edit-button">
+
+								<i class="bi bi-pencil-square"></i>
+
+								{% translate 'Change Profile' %}
+
+							</a>
+
+						</div>
+
+					</div>
 
 
 					<!-- =================================
-						LEFT SIDEBAR
+						PROFILE DETAILS
 						================================== -->
 
-						<aside class="profile-sidebar">
+						<div class="profile-details-container">
 
+							<div class="profile-detail-item">
 
-							<!-- STUDENT INFORMATION -->
-							<div class="profile-sidebar-card">
+								<span class="profile-detail-label">
+									{% translate 'Name:' %}
+								</span>
 
-								<h5>{% translate 'Student information' %}</h5>
-
-								<div class="profile-information-item">
-
-									<span class="profile-field-label">
-										{% translate 'University' %}
-									</span>
-
-									<span class="profile-field-value">
-										{% translate 'Universiti Kebangsaan Malaysia' %}
-									</span>
-
-								</div>
-
-								{% if profile.study_field %}
-
-								<div class="profile-information-item">
-
-									<span class="profile-field-label">
-										{% translate 'Study field' %}
-									</span>
-
-									<span class="profile-field-value">
-										{{ profile.study_field }}
-									</span>
-
-								</div>
-
-								{% endif %}
+								<span class="profile-detail-value">
+									{% if profile.user.first_name or profile.user.last_name %}
+									{{ profile.user.first_name }} {{ profile.user.last_name }}
+									{% else %}
+									{{ profile.user.username }}
+									{% endif %}
+								</span>
 
 							</div>
 
 
-							<!-- ACCOUNT SECURITY -->
-							<div class="profile-sidebar-card">
+							<div class="profile-detail-item">
 
-								<!-- EMAIL VERIFICATION -->
-								<div class="profile-email-verification">
+								<span class="profile-detail-label">
+									{% translate 'Username:' %}
+								</span>
 
-									<div class="verification-heading">
-
-										<i class="bi bi-shield-check"></i>
-
-										<span>
-											{% translate 'University email' %}
-										</span>
-
-									</div>
-
-									<div class="verification-email">
-
-										{{ profile.email|default:email_not_provided }}
-
-									</div>
-
-									<p>
-									{% blocktranslate trimmed %}Your email is private and isn't shown to other students.{% endblocktranslate %}
-									</p>
-
-								</div>
-
-
-								<div class="profile-sidebar-divider"></div>
-
-
-								<!-- CHANGE PASSWORD -->
-								<a
-										href="{% url 'accounts:change_password' %}"
-										class="profile-sidebar-action"
-										>
-
-										<span>{% translate 'Change password' %}</span>
-
-										<i class="bi bi-chevron-right"></i>
-
-								</a>
-
-
-								<!-- SIGN OUT -->
-								<form
-										method="POST"
-										action="{% url 'accounts:log_out' %}"
-										>
-
-										{% csrf_token %}
-
-										<button
-												type="submit"
-												class="profile-sidebar-action danger"
-												>
-
-												<span>{% translate 'Sign out' %}</span>
-
-												<i class="bi bi-box-arrow-right"></i>
-
-										</button>
-
-								</form>
-
-
-								<div class="profile-sidebar-divider"></div>
-
-								<!-- DEACTIVATE ACCOUNT -->
-								<form
-										method="POST"
-										action="{% url 'accounts:deactivate' %}"
-										data-confirm="{{ deactivate_confirmation|force_escape }}"
-										onsubmit="return confirm(this.dataset.confirm);"
-										>
-										{% csrf_token %}
-
-										<button
-												type="submit"
-												class="profile-sidebar-action danger"
-												>
-												<span>{% translate 'Deactivate account' %}</span>
-												<i class="bi bi-person-x"></i>
-										</button>
-
-								</form>
+								<span class="profile-detail-value">
+									{{ profile.user.username }}
+								</span>
 
 							</div>
 
-						</aside>
 
+							<div class="profile-detail-item">
 
-						<!-- =================================
-							RIGHT PROFILE CONTENT
-							================================== -->
+								<span class="profile-detail-label">
+									{% translate 'Study Fields:' %}
+								</span>
 
-							<main class="profile-main-card">
+								<span class="profile-detail-value">
+									{{ profile.study_field|default:not_provided }}
+								</span>
 
+							</div>
 
-								<!-- PROFILE HEADER -->
-								<div class="profile-main-header">
+							<div class="profile-detail-item">
 
-									<!-- PROFILE IMAGE -->
-									<div class="profile-main-avatar">
+								<span class="profile-detail-label">
+									{% translate 'Email:' %}
+								</span>
 
-										{% if profile.picture %}
+								<span class="profile-detail-value">
+									{{ profile.email|default:not_provided|urlize }}
+								</span>
 
-										<img
-												src="/media/{{ profile.picture }}"
-												alt="{{ profile_user.username }}"
-												>
+							</div>
 
-												{% else %}
+							<div class="profile-detail-item">
 
-												<img
-														src="https://placehold.co/60x60"
-														alt="{{ profile_user.username }}"
-														>
+								<span class="profile-detail-label">
+									{% translate 'Joined Time:' %}
+								</span>
 
-														{% endif %}
+								<span class="profile-detail-value">
+									{{ profile.user.date_joined|date:"d/m/Y" }}
+								</span>
 
+							</div>
 
-														<span class="profile-verification-badge">
-															<i class="bi bi-check-circle-fill"></i>
-															{% translate 'Verified student' %}
-														</span>
+						</div>
 
-									</div>
+				</main>
 
-
-									<!-- PROFILE STATISTICS -->
-									<div class="profile-main-actions">
-
-										<div class="profile-statistics">
-
-											<div class="profile-stat">
-
-												<span class="profile-stat-number">
-													{{ total_listed }}
-												</span>
-
-												<span class="profile-stat-label">
-													{% translate 'Listed books' %}
-												</span>
-
-											</div>
-
-
-											<div class="profile-stat">
-
-												<span class="profile-stat-number">
-													{{ available_books }}
-												</span>
-
-												<span class="profile-stat-label">
-													{% translate 'Available now' %}
-												</span>
-
-											</div>
-
-										</div>
-
-
-										<!-- EDIT PROFILE -->
-										<a
-												href="{% url 'accounts:change_profile' %}"
-												class="profile-edit-button"
-												>
-
-												<i class="bi bi-pencil-square"></i>
-
-												{% translate 'Edit profile' %}
-
-										</a>
-
-									</div>
-
-								</div>
-
-
-								<!-- =================================
-									PROFILE DETAILS
-									================================== -->
-
-									<div class="profile-details-container">
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Name:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{% if profile_user.first_name or profile_user.last_name %}
-												{{ profile_user.first_name }} {{ profile_user.last_name }}
-												{% else %}
-												{{ profile_user.username }}
-												{% endif %}
-											</span>
-
-										</div>
-
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Username:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{{ profile_user.username }}
-											</span>
-
-										</div>
-
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Study Fields:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{{ profile.study_field|default:not_provided }}
-											</span>
-
-										</div>
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Email:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{{ profile.email|default:not_provided|urlize }}
-											</span>
-
-										</div>
-
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Phone Number:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{% if profile.phone_number %}
-												{{ profile.phone_number }}
-												{% else %}
-												{% translate 'Not provided' %}
-												{% endif %}
-											</span>
-
-										</div>
-
-
-										<div class="profile-detail-item">
-
-											<span class="profile-detail-label">
-												{% translate 'Joined Time:' %}
-											</span>
-
-											<span class="profile-detail-value">
-												{{ profile_user.date_joined|date:"d F, Y" }}
-											</span>
-
-										</div>
-
-									</div>
-
-							</main>
-
-				</div>
+		</div>
 
 	</div>
 
 </div>
 
+{% endwith %}
 {% endblock %}
-

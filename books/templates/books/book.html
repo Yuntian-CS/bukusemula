@@ -23,7 +23,7 @@
 			<ol class="breadcrumb detail-breadcrumb">
 
 				<li class="breadcrumb-item">
-					<a href="{% url 'books:index' %}">
+					<a href="{% url 'categories:index' %}">
 						{% translate 'Browse Books' %}
 					</a>
 				</li>
@@ -219,7 +219,7 @@
 								{% else %}
 
 								<a
-										href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+										href="{% url 'sellers:public_profile' uuid=book.user.userdetail.uuid %}"
 										class="btn-book-primary"
 										>
 										<i class="bi bi-person"></i>
@@ -310,7 +310,7 @@
 						<!-- SELLER PROFILE -->
 						<div class="seller-profile">
 
-							<a href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}">
+							<a href="{% url 'sellers:public_profile' uuid=book.user.userdetail.uuid %}">
 
 								{% if book.user.userdetail.picture %}
 
@@ -336,7 +336,7 @@
 										<div class="seller-profile-info">
 
 											<a
-													href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+													href="{% url 'sellers:public_profile' uuid=book.user.userdetail.uuid %}"
 													class="seller-profile-name"
 													>
 													{{ book.user.username }}
@@ -406,7 +406,7 @@
 
 
 						<a
-								href="{% url 'accounts:user_detail' uuid=book.user.userdetail.uuid %}"
+								href="{% url 'sellers:public_profile' uuid=book.user.userdetail.uuid %}"
 								class="seller-view-profile"
 								>
 								{% blocktranslate with username=book.user.username %}View {{ username }}'s profile{% endblocktranslate %}
@@ -434,7 +434,7 @@
 
 					<h2>{% translate 'Similar listings' %}</h2>
 
-					<a href="{% url 'books:index' %}">
+					<a href="{% url 'categories:index' %}">
 						{% translate 'Browse all books' %}
 						<i class="bi bi-arrow-right"></i>
 					</a>

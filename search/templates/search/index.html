@@ -21,7 +21,7 @@
 				<a href="{% url 'index' %}">{% translate 'Home' %}</a>
 			</li>
 			<li class="breadcrumb-item">
-				<a href="{% url 'books:index' %}">{% translate 'Books' %}</a>
+				<a href="{% url 'categories:index' %}">{% translate 'Books' %}</a>
 			</li>
 		</ol>
 	</nav>
@@ -37,13 +37,13 @@
 		<aside class="col-12 col-lg-3 col-xl-2">
 
 			<form method="GET"
-			      action="{% url 'books:index' %}"
+			      action="{% url 'categories:index' %}"
 			      class="filter-sidebar">
 
 				<div class="filter-header">
 					<h6>{% translate 'Filters' %}</h6>
 
-					<a href="{% url 'books:index' %}"
+					<a href="{% url 'categories:index' %}"
 					   class="reset-filter">
 						{% translate 'Reset all' %}
 					</a>
@@ -294,7 +294,7 @@
 			<!-- SORT FORM -->
 			<form id="sort-form"
 			      method="GET"
-			      action="{% url 'books:index' %}">
+			      action="{% url 'categories:index' %}">
 
 				{% for key, value in request.GET.lists %}
 
@@ -339,7 +339,7 @@
 						{% translate 'Try adjusting your filters or search criteria.' %}
 						</p>
 
-						<a href="{% url 'books:index' %}"
+						<a href="{% url 'categories:index' %}"
 						   class="btn btn-reset-empty">
 							{% translate 'Clear filters' %}
 						</a>

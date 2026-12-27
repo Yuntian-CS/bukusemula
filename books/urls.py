@@ -2,14 +2,11 @@ from django.urls import path
 from django.conf import settings
 from django.conf.urls.static import static
 from . import views
-from .views import (
-        index,
-        )
+from .views import book_detail
 
 app_name = "books"
 
 urlpatterns = [
-        path("", index, name="index"),
         # Book detail
-        path("<int:pk>/", views.book_detail, name="detail"),
+        path("<int:pk>/", book_detail, name="detail"),
         ]

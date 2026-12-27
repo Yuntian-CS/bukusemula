@@ -47,7 +47,7 @@
 							{% if request.user.userdetail.picture %}
 
 							<img
-									src="{{ request.user.userdetail.picture }}"
+									src="/media/{{ request.user.userdetail.picture }}"
 									alt="{{ request.user.username }}"
 									class="account-avatar"
 									>
@@ -104,9 +104,9 @@
 							</div>
 
 
-							<!-- VIEW PUBLIC PROFILE -->
+							<!-- manage profile-->
 							<a
-									href="{% url 'accounts:profile' %}"
+									href="{% url 'accounts:profile_index'  %}"
 									class="account-view-profile"
 									>
 									{% translate 'My Profile' %}
@@ -239,60 +239,6 @@
 								</div>
 
 
-								<!-- =================================
-									COLUMN 3: ORDER HISTORY
-									================================== -->
-
-									<div class="account-column">
-
-										<div class="account-card">
-
-											<div class="account-card-header">
-
-												<h5>{% translate 'Order History' %}</h5>
-
-												<i class="bi bi-chevron-right account-card-arrow"></i>
-
-											</div>
-
-
-											<div class="account-card-divider"></div>
-
-
-											<!-- ORDER HISTORY PLACEHOLDER -->
-											{% if orders %}
-
-											<div class="account-orders">
-
-												{% for order in orders %}
-
-												<div class="account-order-item">
-
-													<span>
-														{% blocktranslate with order_id=order.id %}Order #{{ order_id }}{% endblocktranslate %}
-													</span>
-
-													<span class="account-order-status">
-														{% translate order.status %}
-													</span>
-
-												</div>
-
-												{% endfor %}
-
-											</div>
-
-											{% else %}
-
-											<div class="account-no-orders">
-												{% translate 'None' %}
-											</div>
-
-											{% endif %}
-
-										</div>
-
-									</div>
 
 
 					</section>
