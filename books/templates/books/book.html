@@ -198,7 +198,7 @@
 										{% translate 'Edit Book Information' %}
 								</a>
 
-								{% elif book.user.id == request.user.id %}
+								{% else %}
 
 								<a
 										href="{% url "chats:negotiate"  %}?ownerId={{book.user.id}}&sourceBookId={{ book.id }}"
@@ -214,16 +214,6 @@
 										>
 										<i class="bi bi-envelope"></i>
 										{% translate 'Add to Wishlist' %}
-								</a>
-
-								{% else %}
-
-								<a
-										href="{% url 'sellers:public_profile' uuid=book.user.userdetail.uuid %}"
-										class="btn-book-primary"
-										>
-										<i class="bi bi-person"></i>
-										{% translate 'View seller profile' %}
 								</a>
 
 								{% endif %}

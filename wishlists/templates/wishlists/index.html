@@ -76,7 +76,7 @@
 								{% endif %}
 								<div>
 									{% if detail.uuid %}
-									<a href="{% url 'accounts:user_detail' detail.uuid %}"
+									<a href="{% url 'sellers:public_profile' detail.uuid %}"
 									   class="fw-semibold text-decoration-none text-dark">
 										{{ item.book.user.username }}
 									</a>

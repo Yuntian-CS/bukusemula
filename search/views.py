@@ -1,16 +1,13 @@
-from django.core.paginator import Paginator
-from django.db.models import Count, Prefetch, Q
-from django.shortcuts import render
-
 from decimal import Decimal, InvalidOperation
 from functools import reduce
-import logging
 import operator
+
+from django.core.paginator import Paginator
+from django.db.models import Prefetch, Q, Max, Min
+from django.shortcuts import render
 
 from books.models import Book, BookImage
 from .forms import SearchForm
-
-logger = logging.getLogger(__name__)
 
 # ==========================================
 # BOOK LIBRARY
@@ -43,7 +40,6 @@ def index(request):
                     (
                         Q(title__icontains=word)
                         | Q(author__icontains=word)
-                        | Q(category__icontains=word)
                         | Q(description__icontains=word)
                         for word in words
                         ),
@@ -51,54 +47,14 @@ def index(request):
             books = books.filter(query)
 
     # --------------------------------------
-    # CATEGORY FILTER
-    # --------------------------------------
-    categories = (
-            Book.objects.filter(is_published=True)
-            .values("category")
-            .annotate(count=Count("id"))
-            .order_by("category")
-            )
-
-    selected_category = request.GET.get("category", "").strip()
-    if selected_category:
-        books = books.filter(category=selected_category)
-
-    # --------------------------------------
-    # AUTHOR FILTER
-    # --------------------------------------
-    selected_author = request.GET.get("author", "").strip()
-    selected_initial = request.GET.get("author_initial", "").strip().upper()
-
-    if selected_author:
-        books = books.filter(author__icontains=selected_author)
-
-    if selected_initial:
-        books = books.filter(author__istartswith=selected_initial)
-
-    author_letters_qs = (
-            Book.objects.filter(is_published=True)
-            .values("author")
-            .annotate(count=Count("id"))
-            )
-
-    letter_counts = {}
-    for item in author_letters_qs:
-        author = item["author"].strip()
-        if author:
-            letter = author[0].upper()
-            letter_counts[letter] = letter_counts.get(letter, 0) + item["count"]
-
-    author_letters = [
-            {"letter": letter, "count": count}
-            for letter, count in sorted(letter_counts.items())
-            ]
-
-    # --------------------------------------
     # PRICE FILTER
     # --------------------------------------
-    selected_min_price = request.GET.get("min_price", "").strip()
-    selected_max_price = request.GET.get("max_price", "").strip()
+    bounds = books.aggregate(
+            price_min=Min("price", default=0),
+            price_max=Max("price", default=20),
+            )
+    selected_min_price = request.GET.get("min_price",str(bounds["price_min"])).strip()
+    selected_max_price = request.GET.get("max_price", str(bounds["price_max"])).strip()
 
     try:
         if selected_min_price:
@@ -162,11 +118,6 @@ def index(request):
 
     context = {
             "form": form,
-            "categories": categories,
-            "selected_category": selected_category,
-            "selected_author": selected_author,
-            "author_letters": author_letters,
-            "selected_initial": selected_initial,
             "selected_min_price": selected_min_price,
             "selected_max_price": selected_max_price,
             "conditions": conditions,

@@ -231,9 +231,9 @@ def goto_category(request, category):
     # PRICE FILTER
     # --------------------------------------
     bounds = books.aggregate(
-    price_min=Min("price", default=0),
-    price_max=Max("price", default=20),
-)
+            price_min=Min("price", default=0),
+            price_max=Max("price", default=20),
+            )
     selected_min_price = request.GET.get("min_price",str(bounds["price_min"])).strip()
     selected_max_price = request.GET.get("max_price", str(bounds["price_max"])).strip()
 
@@ -304,7 +304,7 @@ def goto_category(request, category):
             "current_category": _category_label(current_category),
             "category_slug": slug,
             "price_min": bounds["price_min"],
-"price_max": bounds["price_max"],
+            "price_max": bounds["price_max"],
             "selected_min_price": selected_min_price,
             "selected_max_price": selected_max_price,
             "conditions": conditions,

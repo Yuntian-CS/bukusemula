@@ -14,21 +14,15 @@
 
 <div class="container-fluid px-4 px-lg-5 py-4">
 
-	<!-- BREADCRUMB -->
-	<nav aria-label="{% translate 'Breadcrumb' %}" class="mb-3">
-		<ol class="breadcrumb textbooks-breadcrumb">
-			<li class="breadcrumb-item">
-				<a href="{% url 'index' %}">{% translate 'Home' %}</a>
-			</li>
-			<li class="breadcrumb-item">
-				<a href="{% url 'categories:index' %}">{% translate 'Books' %}</a>
-			</li>
-		</ol>
-	</nav>
-
 	<!-- PAGE HEADER -->
 	<div class="page-header mb-4">
-		<h1>{% translate 'Library' %}</h1>
+		<center>
+			<h6>
+				<b>
+					{% translate "Search results for " %}'{{form.q.value}}'
+				</b>
+			</h6>
+		</center>
 	</div>
 
 	<div class="row g-4">
@@ -37,7 +31,7 @@
 		<aside class="col-12 col-lg-3 col-xl-2">
 
 			<form method="GET"
-			      action="{% url 'categories:index' %}"
+			      action="{% url 'search:index' %}"
 			      class="filter-sidebar">
 
 				<div class="filter-header">
@@ -48,93 +42,6 @@
 						{% translate 'Reset all' %}
 					</a>
 				</div>
-
-				<!-- CATEGORY FILTER -->
-				<div class="filter-group">
-
-					<h6>{% translate 'Category' %}</h6>
-
-					<div class="filter-options">
-						{% for category in categories %}
-
-						<label class="filter-option">
-
-							<input
-									type="radio"
-									name="category"
-									value="{{ category.category }}"
-									{% if selected_category == category.category %}
-									checked
-									{% endif %}
-									>
-
-									<span class="custom-radio"></span>
-
-									<span class="filter-label">
-										{% translate category.category %}
-									</span>
-
-									<span class="filter-count">
-										{{ category.count }}
-									</span>
-
-						</label>
-
-						{% endfor %}
-
-					</div>
-
-				</div>
-
-				<div class="filter-divider"></div>
-
-				<!-- AUTHOR FILTER -->
-				<div class="filter-group">
-
-					<h6>{% translate 'Author' %}</h6>
-
-					<input
-							type="text"
-							class="form-control author-search"
-							name="author"
-							placeholder="{% translate 'Search author' %}"
-							value="{{ selected_author }}"
-							>
-
-							<div class="filter-options mt-3">
-
-								{% for item in author_letters %}
-
-								<label class="filter-option">
-
-									<input
-											type="radio"
-											name="author_initial"
-											value="{{ item.letter }}"
-											{% if selected_initial == item.letter %}
-											checked
-											{% endif %}
-											>
-
-											<span class="custom-radio"></span>
-
-											<span class="filter-label">
-												{{ item.letter }}
-											</span>
-
-					<span class="filter-count">
-						{{ item.count }}
-					</span>
-
-								</label>
-
-								{% endfor %}
-
-							</div>
-
-				</div>
-
-				<div class="filter-divider"></div>
 
 				<!-- PRICE FILTER -->
 				<div class="filter-group">
@@ -152,7 +59,7 @@
 									class="form-control price-input"
 									placeholder="RM 0"
 									min="0"
-									step="0.01"
+									step="1"
 									value="{{ selected_min_price }}"
 									>
 						</div>
@@ -164,7 +71,7 @@
 										class="form-control price-input"
 										placeholder="RM 1000"
 										min="0"
-										step="0.01"
+										step="1"
 										value="{{ selected_max_price }}"
 										>
 							</div>
@@ -294,7 +201,7 @@
 			<!-- SORT FORM -->
 			<form id="sort-form"
 			      method="GET"
-			      action="{% url 'categories:index' %}">
+			      action="{% url 'search:index' %}">
 
 				{% for key, value in request.GET.lists %}
 

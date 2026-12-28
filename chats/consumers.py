@@ -113,7 +113,12 @@ class ChatConsumer(WebsocketConsumer):
                 Inquiry.objects.filter(
                     Q(sender_id=self.user.pk) | Q(receiver_id=self.user.pk)
                     )
-                .select_related("sender", "receiver")
+                .select_related(
+                    "sender",
+                    "receiver",
+                    "sender__userdetail",
+                    "receiver__userdetail",
+                    )
                 .order_by("timestamp", "pk")
                 )
         self.send_json({
@@ -302,7 +307,7 @@ class ChatConsumer(WebsocketConsumer):
         detail = getattr(user, "userdetail", None)
 
         if detail and detail.picture:
-            return detail.picture
+            return detail.picture.url
 
         return ""
 
