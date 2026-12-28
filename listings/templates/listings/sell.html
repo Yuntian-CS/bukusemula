@@ -134,32 +134,31 @@
 							<p>{% translate 'Provide accurate information about your textbook.' %}</p>
 						</div>
 					</div>
+<!-- BOOK LANGUAGE -->
+<div class="mb-3">
+	{% with current_lang=form.language.value|default:"ENGLISH" %}
+	<label for="id_language" class="form-label">
+		{% translate 'Book Language' %} *
+	</label>
 
-					<!-- BOOK LANGUAGE -->
-					<div class="mb-3">
-
-						<label for="id_language" class="form-label">
-							{% translate 'Book Language' %} *
-						</label>
-
-						<select
-								type="select"
-								class="form-control"
-								id="id_language"
-								name="language"
-								maxlength="200"
-								placeholder="{% translate 'English' %}"
-								value="{{ form.language.value|default_if_none:'English' }}"
-								required
-								>
-								<option value="ENGLISH">{% translate 'English' %}</option>
-								<option value="MALAY">{% translate 'Malay' %}</option>
-								<option value="CHINESE">{% translate 'Chinese' %}</option>
-						</select>
-
-
-					</div>
-
+	<select
+			class="form-select"
+			id="id_language"
+			name="language"
+			required
+			>
+		<option value="ENGLISH" {% if current_lang == "ENGLISH" %}selected{% endif %}>
+			{% translate 'English' %}
+		</option>
+		<option value="MALAY" {% if current_lang == "MALAY" %}selected{% endif %}>
+			{% translate 'Malay' %}
+		</option>
+		<option value="CHINESE" {% if current_lang == "CHINESE" %}selected{% endif %}>
+			{% translate 'Chinese' %}
+		</option>
+	</select>
+	{% endwith %}
+</div>
 
 					<!-- BOOK TITLE -->
 					<div class="mb-3">
@@ -209,27 +208,24 @@
 					</div>
 
 
-						<!-- CATEGORY -->
-						<div class="mb-3">
+<!-- CATEGORY -->
+<div class="mb-3">
+	<label for="id_category" class="form-label">
+		{% translate 'Category' %} *
+	</label>
 
-							<label for="id_category" class="form-label">
-								{% translate 'Category' %} *
-							</label>
+	<select
+			class="form-select"
+			id="id_category"
+			name="category"
+			data-selected="{{ form.category.value|default_if_none:'' }}"
+			required
+			>
+		<option value="">{% translate 'Select a category' %}</option>
+	</select>
+</div>
 
-							<input
-									type="text"
-									class="form-control"
-									id="id_category"
-									name="category"
-									maxlength="200"
-									placeholder="{% translate 'e.g. Science & Technology' %}"
-									value="{{ form.category.value|default_if_none:'' }}"
-									required
-									>
-
-						</div>
-
-
+{{ main_category_groups|json_script:"main-category-groups-data" }}
 							<!-- DESCRIPTION -->
 							<div class="mb-3">
 
@@ -843,18 +839,6 @@
 
 	});
 
-	//temporary codes
-	const input = document.getElementById("book-images");
-
-	input.addEventListener("change", function () {
-
-		console.log("Selected images:", input.files.length);
-
-		for (const file of input.files) {
-			console.log(file.name, file.size);
-		}
-
-	});
 	document.addEventListener("DOMContentLoaded", function () {
 		const form = document.getElementById("book-list-form");
 		if (!form) return;
@@ -893,6 +877,86 @@
 		});
 	});
 
+(function () {
+	const LANG_MAP = {
+		ENGLISH: "English",
+		MALAY: "Malay",
+		CHINESE: "Chinese",
+	};
+
+	function initCategoryDropdown() {
+		const languageSelect = document.getElementById("id_language");
+		const categorySelect = document.getElementById("id_category");
+		const dataEl = document.getElementById("main-category-groups-data");
+
+		if (!languageSelect || !categorySelect || !dataEl) return;
+
+		let categoryGroups;
+		try {
+			categoryGroups = JSON.parse(dataEl.textContent);
+		} catch (err) {
+			console.error("Failed to parse main_category_groups JSON:", err);
+			return;
+		}
+
+		if (!categoryGroups || typeof categoryGroups !== "object") return;
+
+		const initialSelected = categorySelect.dataset.selected || categorySelect.value;
+
+		function populateCategories(preserveValue) {
+			const rawLang = (languageSelect.value || "ENGLISH").trim().toUpperCase();
+			const selectedLang = LANG_MAP[rawLang] || "English";
+
+			categorySelect.innerHTML = "";
+			const placeholder = document.createElement("option");
+			placeholder.value = "";
+			placeholder.textContent = "Select a category";
+			categorySelect.appendChild(placeholder);
+
+			let restored = false;
+
+			Object.values(categoryGroups).forEach((group) => {
+				if (!group) return;
+				const groupLang = group.language || null;
+				const allowed =
+					selectedLang === "English"
+						? groupLang === null
+						: groupLang === selectedLang;
+
+				if (!allowed) return;
+
+				(group.subcategories || []).forEach((subcat) => {
+					const opt = document.createElement("option");
+					opt.value = subcat;
+					opt.textContent = subcat;
+
+					if (preserveValue && subcat === preserveValue) {
+						opt.selected = true;
+						restored = true;
+					}
+
+					categorySelect.appendChild(opt);
+				});
+			});
+
+			if (!restored) {
+				categorySelect.value = "";
+			}
+		}
+
+		languageSelect.addEventListener("change", () => {
+			populateCategories(categorySelect.value);
+		});
+
+		populateCategories(initialSelected);
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", initCategoryDropdown);
+	} else {
+		initCategoryDropdown();
+	}
+})();
 </script>
 
 {% endblock %}

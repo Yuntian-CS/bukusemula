@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Prefetch, Q, Max, Min
 from django.core.paginator import Paginator
 from django.core.exceptions import ValidationError
 from django.utils.http import urlencode
@@ -227,54 +227,15 @@ def goto_category(request, category):
         if required_language:
             books = books.filter(language__iexact=required_language)
 
-    # Optional sub-filter from sidebar query string (?category=...)
-    categories = (
-            books.values("category")
-            .annotate(count=Count("id"))
-            .order_by("category")
-            )
-
-    # Preserve the original category value for filtering, translate only its label.
-    categories = [
-            {**item, "label": _category_label(item["category"])}
-            for item in categories
-            ]
-
-    selected_category = request.GET.get("category", "").strip()
-    if selected_category:
-        books = books.filter(_build_category_q([selected_category]))
-    # --------------------------------------
-    # AUTHOR FILTER
-    # --------------------------------------
-    selected_author = request.GET.get("author", "").strip()
-    selected_initial = request.GET.get("author_initial", "").strip().upper()
-
-    if selected_author:
-        books = books.filter(author__icontains=selected_author)
-
-    if selected_initial:
-        books = books.filter(author__istartswith=selected_initial)
-
-    # Author alphabetical counts (scoped to current category)
-    author_letters_qs = books.values("author").annotate(count=Count("id"))
-    letter_counts = {}
-
-    for item in author_letters_qs:
-        author = item["author"].strip()
-        if author:
-            letter = author[0].upper()
-            letter_counts[letter] = letter_counts.get(letter, 0) + item["count"]
-
-    author_letters = [
-            {"letter": letter, "count": count}
-            for letter, count in sorted(letter_counts.items())
-            ]
-
     # --------------------------------------
     # PRICE FILTER
     # --------------------------------------
-    selected_min_price = request.GET.get("min_price", "").strip()
-    selected_max_price = request.GET.get("max_price", "").strip()
+    bounds = books.aggregate(
+    price_min=Min("price", default=0),
+    price_max=Max("price", default=20),
+)
+    selected_min_price = request.GET.get("min_price",str(bounds["price_min"])).strip()
+    selected_max_price = request.GET.get("max_price", str(bounds["price_max"])).strip()
 
     try:
         if selected_min_price:
@@ -342,11 +303,8 @@ def goto_category(request, category):
     context = {
             "current_category": _category_label(current_category),
             "category_slug": slug,
-            "categories": categories,
-            "selected_category": selected_category,
-            "selected_author": selected_author,
-            "author_letters": author_letters,
-            "selected_initial": selected_initial,
+            "price_min": bounds["price_min"],
+"price_max": bounds["price_max"],
             "selected_min_price": selected_min_price,
             "selected_max_price": selected_max_price,
             "conditions": conditions,

@@ -14,6 +14,7 @@ from PIL import Image, UnidentifiedImageError
 import logging
 
 from books.models import Book, BookImage
+from categories.views import CATEGORY_SLUG_MAP, MAIN_CATEGORY_GROUPS
 from .forms import BookImageForm, BookForm
 
 # Create your views here.
@@ -159,7 +160,9 @@ def sell(request):
             request,
             "listings/sell.html",
             {
-                "form": form
+                "form": form,
+                "category_choices": CATEGORY_SLUG_MAP,
+                "main_category_groups": MAIN_CATEGORY_GROUPS,
                 }
             )
 
