@@ -4,19 +4,19 @@
 
 {% block content %}
 
-    <h4>{% translate 'Create an account' %}</h4>
+<h4>{% translate 'Create an account' %}</h4>
 
-    <form method="post">
+<form method="post">
 
-        {% csrf_token %}
-        {% bootstrap_form form %}
+	{% csrf_token %}
+	{% bootstrap_form form %}
 	<!--user agreement -->
 	<div> 
-	<input type="checkbox" id="radio-btn" name="agreement" value="HTML" required>
-	I have read and agreed to the 
-	<a class="" data-bs-toggle="collapse" href="#viewDetail" role="button" aria-expanded="false" aria-controls="collapseExample">
-		User agreement
-	</a>	
+		<input type="checkbox" id="radio-btn" name="agreement" value="HTML" required>
+		I have read and agreed to the 
+		<a class="" data-bs-toggle="collapse" href="#viewDetail" role="button" aria-expanded="false" aria-controls="collapseExample">
+			User agreement
+		</a>	
 	</div>
 	<div>
 		<span class="collapse" id="viewDetail">  
@@ -41,6 +41,6 @@
 		<div>
 			<button class="btn btn-success">{% translate 'Create' %}</button>
 
-    </form>
-
-    {% endblock content %}
+</form>
+        {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
+{% endblock content %}

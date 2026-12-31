@@ -38,7 +38,7 @@ newpatterns = [
         path("credits/", CreditsView.as_view(),name="credits"),
 
         path("accounts/", include("accounts.urls")),
-
+        path("accounts/", include("allauth.urls")), #add allauth account routes
         #books
         path("books/", include('books.urls')),
         path("search/", include('search.urls')),

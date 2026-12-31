@@ -9,20 +9,26 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
-import warnings
+
 import os
+import warnings
 from pathlib import Path
+
 from django.utils.translation import gettext_lazy as _
 
 warnings.simplefilter("error", DeprecationWarning)
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
+
+# ==============================================================================
+# Core Paths
+# ==============================================================================
 BASE_DIR = Path(__file__).resolve().parents[3]
 CONTENT_DIR = BASE_DIR / "content"
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
+# ==============================================================================
+# Security & Core Runtime
+# ==============================================================================
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ["SECRET_KEY"]
 
@@ -30,162 +36,225 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 DEBUG = True
 
 ALLOWED_HOSTS = ["127.0.0.1", "www.bukusemula.shop", "bukusemula.shop", "localhost"]
-INTERNAL_IPS = [
-    "127.0.0.1",
-]
+INTERNAL_IPS = ["127.0.0.1"]
 CSRF_TRUSTED_ORIGINS = [
-        'https://bukusemula.shop',
-        'https://www.bukusemula.shop',
-        ]
+    "https://bukusemula.shop",
+    "https://www.bukusemula.shop",
+]
 SITE_ID = 1
+DEFAULT_CHARSET = "utf-8"
 
-#Application definition
 
+# ==============================================================================
+# Application Definition
+# ==============================================================================
 INSTALLED_APPS = [
-        #channels
-        "daphne",
-        #translation
-        "rosetta",
-#        "modeltranslation",
-        'parler',
-        'django.contrib.admin',
-        'django.contrib.auth',
-        'django.contrib.contenttypes',
-        'django.contrib.sessions',
-        'django.contrib.messages',
-        'django.contrib.staticfiles',
-        "django.contrib.sites",
-        "django.contrib.sitemaps",
-        #debug
-        "debug_toolbar",
-        # css
-        "bootstrap5",
-        # Application apps
-        "accounts",
-        "books",
-        "search",
-        "categories",
-        "rs", #recommender system
-        "sellers",
-        "listings",
-        "dashboards",
-        "chats",
-        "wishlists",
-        ]
+    # Channels / ASGI
+    "daphne",
+    # Translation
+    "rosetta",
+    # "modeltranslation",
+    "parler",
+    # Django built-in apps
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django.contrib.sites",
+    "django.contrib.sitemaps",
+    # Debug
+    "debug_toolbar",
+    # Social media accounts login
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
+    'allauth.socialaccount.providers.telegram',
+    # CSS
+    "bootstrap5",
+    # Local apps
+    "accounts",
+    "books",
+    "search",
+    "categories",
+    "rs",  # recommender system
+    "sellers",
+    "listings",
+    "dashboards",
+    "chats",
+    "wishlists",
+]
 
 MIDDLEWARE = [
-        "debug_toolbar.middleware.DebugToolbarMiddleware",
-        'django.middleware.security.SecurityMiddleware',
-        'django.contrib.sessions.middleware.SessionMiddleware',
-        "django.middleware.locale.LocaleMiddleware",
-        'django.middleware.common.CommonMiddleware',
-        'django.middleware.csrf.CsrfViewMiddleware',
-        'django.contrib.auth.middleware.AuthenticationMiddleware',
-        'django.contrib.messages.middleware.MessageMiddleware',
-        'django.middleware.clickjacking.XFrameOptionsMiddleware',
-        
-        ]
+    "debug_toolbar.middleware.DebugToolbarMiddleware",
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.locale.LocaleMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+]
 
-ROOT_URLCONF = 'bukusemula.urls'
+ROOT_URLCONF = "bukusemula.urls"
 
 TEMPLATES = [
-        {
-            'BACKEND': 'django.template.backends.django.DjangoTemplates',
-            'DIRS': [
-                CONTENT_DIR / "templates",
-                ],
-            'APP_DIRS': True,
-            'OPTIONS': {
-                'context_processors': [
-                    'django.template.context_processors.debug',
-                    'django.template.context_processors.request',
-                    'django.contrib.auth.context_processors.auth',
-                    'django.contrib.messages.context_processors.messages',
-                    ],
-                },
-            },
-        ]
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [
+            CONTENT_DIR / "templates",
+        ],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
 
-WSGI_APPLICATION = 'bukusemula.wsgi.application'
-#email settings
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_USE_SSL = False
-EMAIL_HOST_USER = 'noreply.bukusemula@gmail.com'
-EMAIL_HOST_PASSWORD = os.environ['EMAIL_HOST_PASSWORD']
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+WSGI_APPLICATION = "bukusemula.wsgi.application"
+ASGI_APPLICATION = "bukusemula.asgi.application"
 
+
+# ==============================================================================
 # Database
+# ==============================================================================
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
-
 DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-            }
-        }
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": BASE_DIR / "db.sqlite3",
+    }
+}
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
-# Password validation
+# ==============================================================================
+# Authentication & Password Validation
+# ==============================================================================
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
-        {
-            'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-            },
-        {
-            'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-            },
-        {
-            'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-            },
-        {
-            'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-            },
-        ]
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+]
 
+LOGIN_URL = "accounts:log_in"
+LOGIN_REDIRECT_URL = "/"
+LOGOUT_REDIRECT_URL = "index"
+
+
+# ==============================================================================
+# Custom Accounts Settings
+# ==============================================================================
 ENABLE_USER_ACTIVATION = True
 DISABLE_USERNAME = False
 LOGIN_VIA_EMAIL = True
 LOGIN_VIA_EMAIL_OR_USERNAME = False
-LOGIN_REDIRECT_URL = "index"
-LOGIN_URL = "accounts:log_in"
 USE_REMEMBER_ME = True
-
 RESTORE_PASSWORD_VIA_EMAIL_OR_USERNAME = False
 ENABLE_ACTIVATION_AFTER_EMAIL_CHANGE = True
 
 SIGN_UP_FIELDS = [
-        "username",
-        "first_name",
-        "last_name",
-        "email",
-        "password1",
-        "password2",
-        ]
+    "username",
+    "first_name",
+    "last_name",
+    "email",
+    "password1",
+    "password2",
+]
 if DISABLE_USERNAME:
     SIGN_UP_FIELDS = ["first_name", "last_name", "email", "password1", "password2"]
 
+
+# ==============================================================================
+# django-allauth & Social Login
+# ==============================================================================
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+SOCIALACCOUNT_LOGIN_ON_GET = False
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": os.environ["GOOGLE_OAUTH_CLIENT_ID"],
+            "secret": os.environ["GOOGLE_OAUTH_CLIENT_SECRET"],
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "OAUTH_PKCE_ENABLED": True,
+    },
+    'telegram': {
+        'APP': {
+            'client_id': os.environ.get('TELEGRAM_SECRET', '<client_id>:<secret>'),
+
+            # NOTE: For the secret, be sure to provide the complete bot token,
+            # which typically includes the bot ID as a prefix.
+            'secret': os.environ.get('TELEGRAM_SECRET', '<client_id>:<secret>'),
+        },
+        'AUTH_PARAMS': {'auth_date_validity': 30},
+    }
+}
+
+
+# ==============================================================================
+# Sessions & Messages
+# ==============================================================================
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
 MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
 
-#internationalization
+
+# ==============================================================================
+# Email
+# ==============================================================================
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_HOST_USER = "noreply.bukusemula@gmail.com"
+EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+
+# ==============================================================================
+# Internationalization & Localization
+# ==============================================================================
 USE_I18N = True
-
-#default language
 LANGUAGE_CODE = "en-us"
-
-#support languages
 LANGUAGES = [
-        ("en", _("English")),
-        ("ms", _("Malay")),
-        ("zh-hans", _("Simplified Chinese"))
-        ]
-#MODELTRANSLATION_DEFAULT_LANGUAGE = 'en'
-#MODELTRANSLATION_FALLBACK_LANGUAGES = {'default': ('en', 'ms'), 'ms': ('en',), 'zh-hans': ('en',)}
+    ("en", _("English")),
+    ("ms", _("Malay")),
+    ("zh-hans", _("Simplified Chinese")),
+]
+LOCALE_PATHS = [CONTENT_DIR / "locale"]
 
-# Settings for language cookie
+# MODELTRANSLATION_DEFAULT_LANGUAGE = "en"
+# MODELTRANSLATION_FALLBACK_LANGUAGES = {"default": ("en", "ms"), "ms": ("en",), "zh-hans": ("en",)}
+
+# Language cookie settings
 LANGUAGE_COOKIE_NAME = "django_language"
 LANGUAGE_COOKIE_AGE = None
 LANGUAGE_COOKIE_DOMAIN = None
@@ -194,39 +263,27 @@ LANGUAGE_COOKIE_SECURE = False
 LANGUAGE_COOKIE_HTTPONLY = False
 LANGUAGE_COOKIE_SAMESITE = None
 
-
-#localization
 USE_L10N = True
-# If you set this to True, Django will use timezone-aware datetimes.
 USE_TZ = True
 TIME_ZONE = "Asia/Kuala_Lumpur"
 
-# Default charset to use for all HttpResponse objects, if a MIME type isn't
-# manually specified. It's used to construct the Content-Type header.
-DEFAULT_CHARSET = "utf-8"
 
-STATIC_URL = '/static/'
-STATIC_ROOT = os.path.join(BASE_DIR, 'static')
-
-STATICFILES_DIRS = BASE_DIR / "static"
+# ==============================================================================
+# Static & Media Files
+# ==============================================================================
+STATIC_URL = "/static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "static")
+STATICFILES_DIRS = [
+    CONTENT_DIR / "assets",
+]
 
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / 'content' / 'media'
-
-STATICFILES_DIRS = [
-        CONTENT_DIR / "assets",
-        ]
-
-LOCALE_PATHS = [CONTENT_DIR / "locale"]
-
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+MEDIA_ROOT = BASE_DIR / "content" / "media"
 
 
-# Daphne
-ASGI_APPLICATION = "bukusemula.asgi.application"
-
-# Channels
-ASGI_APPLICATION = "bukusemula.asgi.application"
+# ==============================================================================
+# Channels (WebSockets / Redis)
+# ==============================================================================
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
@@ -242,6 +299,3 @@ CHANNEL_LAYERS = {
         },
     },
 }
-
-LOGIN_REDIRECT_URL = "index"
-LOGOUT_REDIRECT_URL = "index"

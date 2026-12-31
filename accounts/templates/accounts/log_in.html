@@ -8,22 +8,22 @@
 
     <form method="post">
 
-        {% csrf_token %}
-        {% bootstrap_form form %}
+	    {% csrf_token %}
+	    {% bootstrap_form form %}
 
-        <button class="btn btn-primary">{% translate 'Log in' %}</button>
+	    <button class="btn btn-primary">{% translate 'Log in' %}</button>
 
     </form>
-
+    {% include "socialaccount/snippets/login.html" with page_layout="entrance" %}
     <hr>
 
     <ul>
-        <li>
-            <a href="{% url 'accounts:restore_password' %}">{% translate 'Forgot your password?' %}</a>
-        </li>
-        <li>
-            <a href="{% url 'accounts:resend_activation_code' %}">{% translate 'Resend an activation code' %}</a>
-        </li>
+	    <li>
+		    <a href="{% url 'accounts:restore_password' %}">{% translate 'Forgot your password?' %}</a>
+	    </li>
+	    <li>
+		    <a href="{% url 'accounts:resend_activation_code' %}">{% translate 'Resend an activation code' %}</a>
+	    </li>
     </ul>
 
-{% endblock content %}
+    {% endblock content %}
