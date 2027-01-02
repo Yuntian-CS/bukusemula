@@ -35,7 +35,7 @@ SECRET_KEY = os.environ["SECRET_KEY"]
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["127.0.0.1", "www.bukusemula.shop", "bukusemula.shop", "localhost"]
+ALLOWED_HOSTS = ["127.0.0.1", "45.38.210.127","www.bukusemula.shop", "bukusemula.shop", "localhost"]
 INTERNAL_IPS = ["127.0.0.1"]
 CSRF_TRUSTED_ORIGINS = [
     "https://bukusemula.shop",
@@ -71,7 +71,8 @@ INSTALLED_APPS = [
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
-    'allauth.socialaccount.providers.telegram',
+    #the telegram auth don't work properly, likely because of the telegram side conf
+    #'allauth.socialaccount.providers.telegram',
     # CSS
     "bootstrap5",
     # Local apps
@@ -238,6 +239,12 @@ EMAIL_HOST_USER = "noreply.bukusemula@gmail.com"
 EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
+
+# ==============================================================================
+# Map Service
+# ==============================================================================
+LOCATIONIQ_API_KEY=os.environ.get("LOCATIONIQ_API_KEY")
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin" #to send refer head to OpenStreetMap server 
 
 # ==============================================================================
 # Internationalization & Localization

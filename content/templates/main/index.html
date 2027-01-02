@@ -18,55 +18,41 @@
 		<div class="container-fluid px-4 px-lg-5 py-4">
 
 			<!-- ================= HERO SECTION ================= -->
-<section class="hero-section rounded-4 mb-5">
+<section class="hero-section rounded-4 mb-5 overflow-hidden">
+	{% if banners %}
+	<div id="heroBannerCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="80000">
 
-	<div class="hero-books-area">
-
-		<!-- Decorative Books -->
-		<div class="hero-book hero-book-one">
-			<div class="hero-book-content">
-				<small>{% translate '12TH EDITION' %}</small>
-				<h5>Campbell Biology</h5>
-				<p>Lisa A. Urry et al.</p>
+		<!-- Slides -->
+		<div class="carousel-inner">
+			{% for banner in banners %}
+			<div class="carousel-item {% if forloop.first %}active{% endif %}">
+				<img src="/media/banner/{{ banner }}"
+				     class="d-block w-100 hero-banner-img"
+				     alt="Banner {{ forloop.counter }}">
 			</div>
-			<img src="https://placehold.co/153x129" alt="Campbell Biology">
+			{% endfor %}
 		</div>
 
-		<div class="hero-book hero-book-two">
-			<div class="hero-book-content">
-				<small>{% translate '8TH EDITION' %}</small>
-				<h5>Calculus: Early Transcendentals</h5>
-				<p>James Stewart</p>
-			</div>
-			<img src="https://placehold.co/165x133" alt="{% translate 'Calculus' %}">
-		</div>
+		<!-- Left & Right Arrows (shown only when there is more than 1 banner) -->
+		{% if banners|length > 1 %}
+		<button class="carousel-control-prev" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="prev">
+			<span class="hero-arrow-btn d-flex align-items-center justify-content-center" aria-hidden="true">
+				<i class="bi bi-chevron-left"></i>
+			</span>
+			<span class="visually-hidden">Previous</span>
+		</button>
 
-		<div class="hero-book hero-book-three">
-			<div class="hero-book-content">
-				<small>{% translate '9TH EDITION' %}</small>
-				<h5>Principles of Economics</h5>
-				<p>N. Gregory Mankiw</p>
-			</div>
-			<img src="https://placehold.co/153x132" alt="{% translate 'Economics' %}">
-		</div>
-
-		<div class="hero-book-tag">
-			<i class="bi bi-recycle"></i>
-			{% translate 'Good books deserve a second life.' %}
-		</div>
+		<button class="carousel-control-next" type="button" data-bs-target="#heroBannerCarousel" data-bs-slide="next">
+			<span class="hero-arrow-btn d-flex align-items-center justify-content-center" aria-hidden="true">
+				<i class="bi bi-chevron-right"></i>
+			</span>
+			<span class="visually-hidden">Next</span>
+		</button>
+		{% endif %}
 
 	</div>
-
-	<!-- Hero Feature Strip -->
-	<div class="hero-feature-strip">
-		<span><i class="bi bi-book"></i> {% translate 'Pre-loved Books' %}</span>
-		<span><i class="bi bi-tags"></i> {% translate 'Student-friendly Prices' %}</span>
-		<span><i class="bi bi-people"></i> {% translate 'Student Community' %}</span>
-		<span><i class="bi bi-arrow-repeat"></i> {% translate 'Give Books a Second Life' %}</span>
-	</div>
-
+	{% endif %}
 </section>
-
 
 <!-- ================= MOST RECENT ================= -->
 <section class="book-section mb-5">

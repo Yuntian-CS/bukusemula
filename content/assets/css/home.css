@@ -27,121 +27,39 @@ h1, h2 {
 ===================================== */
 
 .hero-section {
-    background: var(--primary-green);
-    overflow: hidden;
+  max-width: 960px;          /* Shrinks overall width; remove if you want full width */
+  margin-left: auto;
+  margin-right: auto;
+  background-color: #FEF9E1; /* Matches pale yellow banners if any letterboxing occurs */
 }
 
-.hero-books-area {
-    height: 351px;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.hero-banner-img {
+  height: 360px;             /* Limits the viewing window height (adjust to taste) */
+  object-fit: cover;         /* Fills the window cleanly; swap to `contain` if text gets cropped */
+  object-position: center;
 }
 
-.hero-book {
-    width: 174px;
-    height: 235px;
-    position: absolute;
-    overflow: hidden;
-    border-radius: 4px;
-    box-shadow: 3px 6px 9px rgba(21, 45, 39, 0.2);
-    color: white;
+@media (max-width: 768px) {
+  .hero-banner-img {
+    height: 220px;           /* Shorter height on mobile screens */
+  }
 }
 
-.hero-book img {
-    width: 100%;
-    height: 48%;
-    object-fit: cover;
+/* Dark green circular arrow buttons so they stand out on light yellow banners */
+.hero-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(31, 66, 43, 0.75);
+  color: #ffffff;
+  font-size: 1.2rem;
+  transition: background-color 0.2s ease;
 }
 
-.hero-book-content {
-    height: 52%;
-    padding: 13px;
+.carousel-control-prev:hover .hero-arrow-btn,
+.carousel-control-next:hover .hero-arrow-btn {
+  background-color: rgba(31, 66, 43, 0.95);
 }
-
-.hero-book-content small {
-    font-size: 7px;
-    opacity: 0.7;
-    letter-spacing: 1px;
-}
-
-.hero-book-content h5 {
-    font-family: 'Lora', serif;
-    font-size: 16px;
-    margin-top: 7px;
-}
-
-.hero-book-content p {
-    font-size: 8px;
-    margin-bottom: 0;
-}
-
-.hero-book-one {
-    background: #345B53;
-    transform: rotate(-12deg) translateX(-130px);
-    z-index: 1;
-}
-
-.hero-book-two {
-    background: #243F59;
-    transform: rotate(5deg);
-    z-index: 2;
-}
-
-.hero-book-three {
-    background: #7A4B38;
-    transform: rotate(16deg) translateX(130px);
-    z-index: 1;
-}
-
-
-/* Hero Tag */
-
-.hero-book-tag {
-    position: absolute;
-    bottom: 15px;
-    left: 50%;
-    transform: translateX(-50%);
-
-    background: #F0D68E;
-    color: var(--primary-green);
-
-    padding: 9px 15px;
-    border-radius: 30px;
-
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    z-index: 3;
-}
-
-
-/* Hero Feature Strip */
-
-.hero-feature-strip {
-    min-height: 65px;
-    padding: 15px 20px;
-
-    background: rgba(226, 230, 222, 0.6);
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 35px;
-}
-
-.hero-feature-strip span {
-    font-size: 13px;
-    color: var(--dark-green);
-}
-
-.hero-feature-strip i {
-    margin-right: 6px;
-    font-size: 16px;
-}
-
 
 /* =====================================
    SECTION HEADINGS

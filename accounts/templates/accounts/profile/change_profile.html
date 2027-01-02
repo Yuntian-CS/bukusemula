@@ -3,16 +3,263 @@
 {% load bootstrap5 i18n %}
 
 {% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
-    <h4>{% translate 'change profile' %}</h4>
+<h4>{% translate 'change profile' %}</h4>
 
-    <form method="post" enctype="multipart/form-data" action="{% url 'accounts:change_profile' %}">
+<form method="post" enctype="multipart/form-data" action="{% url 'accounts:change_profile' %}">
+	{% csrf_token %}
+	{% bootstrap_form_errors form %}
 
-        {% csrf_token %}
-        {% bootstrap_form form %}
+	{# Render existing fields via django-bootstrap5, placing location fields manually below #}
+	{% bootstrap_form form exclude="location_search,location_osm_key,location_label,location_name,location_city,location_state,location_country_code,location_lat,location_lon" %}
 
-        <button class="btn btn-success">{% translate 'change' %}</button>
+	<div class="mb-3 position-relative">
+		<label for="id_location_search" class="form-label">
+			{{ form.location_search.label }}
+		</label>
 
-    </form>
+		{{ form.location_search }}
 
+		{% if form.location_search.errors %}
+		<div class="invalid-feedback d-block">
+			{{ form.location_search.errors.0 }}
+		</div>
+		{% endif %}
+
+		{# Dropdown results list #}
+		<div id="location-results"
+		     class="list-group position-absolute w-100 shadow-sm d-none"
+		     style="z-index: 1050; max-height: 240px; overflow-y: auto;">
+		</div>
+
+		<div class="form-text">
+			{% translate 'Type at least 3 characters and pick a location from the list.' %}
+			 <br>* {% translate 'English support only' %}
+			 <br>· <a href="https://locationiq.com" target="_blank" rel="noopener">Search by LocationIQ.com</a>
+		</div>
+
+		{# Hidden canonical fields #}
+		{{ form.location_osm_key }}
+		{{ form.location_label }}
+		{{ form.location_name }}
+		{{ form.location_city }}
+		{{ form.location_state }}
+		{{ form.location_country_code }}
+		{{ form.location_lat }}
+		{{ form.location_lon }}
+	</div>
+
+	{# Small window showing the currently selected location #}
+	<div id="selected-location-card" class="card mb-3 d-none" style="max-width: 440px;">
+		<div class="card-body p-3">
+			<div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+				<div>
+					<div class="text-muted small">{% translate 'Selected location' %}</div>
+					<div id="selected-location-label" class="fw-semibold"></div>
+					<div class="small text-muted mt-1">
+						<span id="selected-location-key" class="badge bg-light text-dark border"></span>
+						<span id="selected-location-coords" class="ms-1"></span>
+					</div>
+				</div>
+				<button type="button" id="clear-location-btn" class="btn btn-sm btn-outline-secondary">
+					{% translate 'Clear' %}
+				</button>
+			</div>
+
+			{# Compact mini-map preview #}
+			<div id="selected-location-map" class="rounded border" style="height: 180px;"></div>
+		</div>
+	</div>
+
+	<button class="btn btn-success">{% translate 'change' %}</button>
+</form>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+	(function () {
+		const searchUrl = "{% url 'accounts:location_search' %}";
+		const searchInput = document.getElementById("id_location_search");
+		const resultsBox = document.getElementById("location-results");
+		const card = document.getElementById("selected-location-card");
+		const previewLabel = document.getElementById("selected-location-label");
+		const previewKey = document.getElementById("selected-location-key");
+		const previewCoords = document.getElementById("selected-location-coords");
+		const clearBtn = document.getElementById("clear-location-btn");
+
+		const fields = {
+			osm_key: document.getElementById("id_location_osm_key"),
+			label: document.getElementById("id_location_label"),
+			name: document.getElementById("id_location_name"),
+			city: document.getElementById("id_location_city"),
+			state: document.getElementById("id_location_state"),
+			country_code: document.getElementById("id_location_country_code"),
+			lat: document.getElementById("id_location_lat"),
+			lon: document.getElementById("id_location_lon"),
+		};
+
+		let debounceTimer = null;
+		let activeController = null;
+		let map = null;
+		let marker = null;
+
+		function ensureMap(lat, lon) {
+			if (!map) {
+				map = L.map("selected-location-map", {
+					zoomControl: true,
+					scrollWheelZoom: false,
+				}).setView([lat, lon], 14);
+
+				L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+					maxZoom: 19,
+					attribution: "&copy; OpenStreetMap contributors",
+				}).addTo(map);
+
+				marker = L.marker([lat, lon]).addTo(map);
+			} else {
+				map.setView([lat, lon], 14);
+				marker.setLatLng([lat, lon]);
+			}
+
+			// Recompute map dimensions after removing Bootstrap's d-none class
+			requestAnimationFrame(() => {
+				map.invalidateSize();
+				map.setView([lat, lon], 14);
+			});
+		}
+
+		function showPreview(item) {
+			previewLabel.textContent = item.label;
+			previewKey.textContent = item.osm_key;
+			const lat = Number(item.lat);
+			const lon = Number(item.lon);
+			previewCoords.textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+			card.classList.remove("d-none");
+			ensureMap(lat, lon);
+		}
+
+		function clearHiddenSelection() {
+			Object.values(fields).forEach((el) => { el.value = ""; });
+			card.classList.add("d-none");
+		}
+
+		function hideResults() {
+			resultsBox.classList.add("d-none");
+			resultsBox.replaceChildren();
+		}
+
+		function selectItem(item) {
+			fields.osm_key.value = item.osm_key;
+			fields.label.value = item.label;
+			fields.name.value = item.name;
+			fields.city.value = item.city || "";
+			fields.state.value = item.state || "";
+			fields.country_code.value = item.country_code;
+			fields.lat.value = item.lat;
+			fields.lon.value = item.lon;
+
+			searchInput.value = item.label;
+			searchInput.classList.remove("is-invalid");
+			hideResults();
+			showPreview(item);
+		}
+
+		function renderResults(items) {
+			resultsBox.replaceChildren();
+			if (!items.length) {
+				const empty = document.createElement("div");
+				empty.className = "list-group-item text-muted small";
+				empty.textContent = "No matching locations found.";
+				resultsBox.appendChild(empty);
+				resultsBox.classList.remove("d-none");
+				return;
+			}
+
+			for (const item of items) {
+				const btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "list-group-item list-group-item-action text-start";
+
+				const title = document.createElement("div");
+				title.className = "fw-semibold small";
+				title.textContent = item.name;
+
+				const meta = document.createElement("div");
+				meta.className = "text-muted";
+				meta.style.fontSize = "0.8rem";
+				meta.textContent = item.label;
+
+				btn.appendChild(title);
+				btn.appendChild(meta);
+
+				// mousedown fires before input blur hides the dropdown
+				btn.addEventListener("mousedown", (e) => {
+					e.preventDefault();
+					selectItem(item);
+				});
+				resultsBox.appendChild(btn);
+			}
+			resultsBox.classList.remove("d-none");
+		}
+
+		async function fetchLocations(query) {
+			if (activeController) activeController.abort();
+			activeController = new AbortController();
+
+			try {
+				const res = await fetch(`${searchUrl}?q=${encodeURIComponent(query)}`, {
+					signal: activeController.signal,
+					headers: { "Accept": "application/json" },
+				});
+				if (!res.ok) throw new Error("Lookup failed");
+				const data = await res.json();
+				renderResults(data.results || []);
+			} catch (err) {
+				if (err.name !== "AbortError") hideResults();
+			}
+		}
+
+		searchInput.addEventListener("input", () => {
+			// Any edit invalidates the previously selected OSM object until re-picked
+			clearHiddenSelection();
+			clearTimeout(debounceTimer);
+
+			const q = searchInput.value.trim();
+			if (q.length < 3) {
+				hideResults();
+				return;
+			}
+			debounceTimer = setTimeout(() => fetchLocations(q), 350);
+		});
+
+		// Prevent pressing Enter in the search box from accidentally submitting the form
+		searchInput.addEventListener("keydown", (e) => {
+			if (e.key === "Enter") {
+				e.preventDefault();
+			}
+		});
+
+		searchInput.addEventListener("blur", () => {
+			setTimeout(hideResults, 150);
+		});
+
+		clearBtn.addEventListener("click", () => {
+			clearHiddenSelection();
+			searchInput.value = "";
+			searchInput.focus();
+			hideResults();
+		});
+
+		// If the user already has a saved home location (or a POST failed validation on another field),
+		// restore the preview window immediately on page load.
+		if (fields.osm_key.value && fields.lat.value && fields.lon.value) {
+			showPreview({
+				osm_key: fields.osm_key.value,
+				label: fields.label.value || searchInput.value,
+				lat: fields.lat.value,
+				lon: fields.lon.value,
+			});
+		}
+	})();
+</script>
 {% endblock content %}

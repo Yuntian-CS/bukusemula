@@ -1,6 +1,8 @@
 {% load bootstrap5 i18n l10n  static %}
 
 {% get_current_language as language_code %}
+{% get_available_languages as languages %}
+{% get_language_info for language_code as current_lang %}
 
 <!DOCTYPE html>
 <html lang="{{ language_code }}">
@@ -57,15 +59,26 @@
 
 				<ul class="nav justify-content-around align-items-center">
 
-					<li class="nav-item">
-
-						<a class="nav-link"
-						   href="{% url 'change_language' %}">
-							{% translate 'Language' %}
-						</a>
-
-					</li>
-
+					<ul class="nav justify-content-around align-items-center">
+						<li class="nav-item dropdown">
+							<a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+								{{ current_lang.name_local }}
+							</a>
+							<ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+								{% for code, name in languages %}
+								<li>
+									<form action="{% url 'set_language' %}" method="post">
+										{% csrf_token %}
+										<input name="next" type="hidden" value="{{ request.get_full_path }}">
+										<button type="submit" name="language" value="{{ code }}" class="dropdown-item">
+											{{ name }}
+										</button>
+									</form>
+								</li>
+								{% endfor %}
+							</ul>
+						</li>
+					</ul>
 
 					<li class="nav-item">
 

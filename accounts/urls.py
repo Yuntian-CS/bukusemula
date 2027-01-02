@@ -44,6 +44,7 @@ urlpatterns = [
             name="restore_password_confirm",
             ),
         path("change/profile/", ChangeProfileView.as_view(), name="change_profile"),
+        path("locations/search/", views.location_search, name="location_search"),
         path("change/password/", ChangePasswordView.as_view(), name="change_password"),
         path("change/email/", ChangeEmailView.as_view(), name="change_email"),
         path(

@@ -1,3 +1,7 @@
+import hashlib
+import requests
+import uuid
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import REDIRECT_FIELD_NAME, authenticate, login, logout
@@ -25,6 +29,9 @@ from django.utils.http import url_has_allowed_host_and_scheme as is_safe_url
 from django.utils.http import urlsafe_base64_encode
 from django.utils.translation import gettext_lazy as _
 from django.urls import reverse_lazy
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.views.decorators.http import require_GET
 from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.debug import sensitive_post_parameters
@@ -42,7 +49,6 @@ from .forms import (
         )
 from .models import Activation, UserDetail
 from books.models import Book, BookImage
-import uuid
 from .utils import (
         send_activation_change_email,
         send_activation_email,
@@ -79,7 +85,7 @@ class LogInView(GuestOnlyView, FormView):
         if settings.USE_REMEMBER_ME and not form.cleaned_data["remember_me"]:
             request.session.set_expiry(0)
 
-        login(request, form.user_cache)
+        login(request, form.user_cache, backend="django.contrib.auth.backends.ModelBackend")
 
         redirect_to = request.POST.get(
                 REDIRECT_FIELD_NAME,
@@ -110,15 +116,15 @@ class SignUpView(GuestOnlyView, FormView):
         user.is_active = not settings.ENABLE_USER_ACTIVATION
         user.save()
 
-        code = get_random_string(20) if settings.ENABLE_USER_ACTIVATION else ""
-
         UserDetail.objects.create(
                 user=user,
-                email=user.email,
                 )
+
+        code = get_random_string(20) if settings.ENABLE_USER_ACTIVATION else ""
 
         Activation.objects.create(
                 user = user,
+                email = user.email,
                 code = code,
                 )
 
@@ -198,9 +204,9 @@ class ResendActivationCodeView(GuestOnlyView, FormView):
         send_activation_email(self.request, user.email, code)
 
         messages.success(
-            self.request,
-            _("A new activation code has been sent to your email address."),
-        )
+                self.request,
+                _("A new activation code has been sent to your email address."),
+                )
 
         return redirect("accounts:resend_activation_code")
 
@@ -219,6 +225,85 @@ class RestorePasswordView(GuestOnlyView, FormView):
         send_reset_password_email(self.request, user.email, token, uid)
 
         return redirect("accounts:restore_password_done")
+
+OSM_TYPE_MAP = {"node": "N", "way": "W", "relation": "R"}
+
+
+@login_required
+@require_GET
+def location_search(request):
+    q = request.GET.get("q", "").strip()
+    if len(q) < 3:
+        return JsonResponse({"results": []})
+
+    cache_key = "loc_ac:" + hashlib.sha256(q.lower().encode("utf-8")).hexdigest()
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return JsonResponse({"results": cached})
+
+    params = {
+            "key": settings.LOCATIONIQ_API_KEY,
+            "q": q,
+            "limit": 6,
+            "countrycodes": "my",      # Remove or comma-separate (e.g. "my,sg") for wider search
+            "normalizecity": 1,        # Maps town/suburb/locality into address.city when missing
+            "dedupe": 1,
+            "accept-language": "en",
+            }
+
+    try:
+        resp = requests.get(
+                "https://api.locationiq.com/v1/autocomplete",
+                params=params,
+                timeout=5,
+                )
+        resp.raise_for_status()
+        raw_items = resp.json()
+    except requests.RequestException:
+        return JsonResponse({"results": [], "error": "lookup_failed"}, status=502)
+
+    seen = set()
+    results = []
+    for item in raw_items:
+        type_char = OSM_TYPE_MAP.get(item.get("osm_type"))
+        osm_id = item.get("osm_id")
+        if not type_char or not osm_id:
+            continue
+
+        osm_key = f"{type_char}:{osm_id}"
+        if osm_key in seen:
+            continue
+        seen.add(osm_key)
+
+        addr = item.get("address") or {}
+        name = (item.get("display_place") or addr.get("city") or "").strip()
+        city = (addr.get("city") or "").strip()
+        state = (addr.get("state") or "").strip()
+        country_code = (addr.get("country_code") or "").strip().upper()
+        if not name or len(country_code) != 2:
+            continue
+
+        # Deduplicate repeated parts like "Kajang, Kajang, Selangor, MY"
+        parts = []
+        for part in (name, city, state, country_code):
+            if part and part not in parts:
+                parts.append(part)
+
+        results.append(
+                {
+                    "osm_key": osm_key,
+                    "label": ", ".join(parts),
+                    "name": name,
+                    "city": city,
+                    "state": state,
+                    "country_code": country_code,
+                    "lat": round(float(item["lat"]), 6),
+                    "lon": round(float(item["lon"]), 6),
+                    }
+                )
+
+    cache.set(cache_key, results, timeout=86400)  # Cache for 24 hours
+    return JsonResponse({"results": results})
 
 class ChangeProfileView(LoginRequiredMixin, FormView):
     template_name = "accounts/profile/change_profile.html"
@@ -295,11 +380,11 @@ class ChangeEmailView(FormView, LoginRequiredMixin):
             send_activation_change_email(self.request, email, code)
 
             messages.success(
-                self.request,
-                _(
-                    "To complete the change of email address, click on the link sent to it."
-                ),
-            )
+                    self.request,
+                    _(
+                        "To complete the change of email address, click on the link sent to it."
+                        ),
+                    )
         else:
             user.email = email
             user.save()
@@ -336,7 +421,7 @@ class ChangePasswordView(BasePasswordChangeView):
         user = form.save()
 
         # Re-authentication
-        login(self.request, user)
+        login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
 
         messages.success(self.request, _("Your password was changed."))
 
@@ -409,5 +494,19 @@ def account_index(request):
 
 @login_required
 def profileIndex(request):
+    #check or create user detail
+    if check_or_create_userDetail(request.user):
+        messages.info(
+                request,
+                "Please complete your profile to have most experiences."
+                )
     return render(request, "accounts/profile/index.html")
 
+def check_or_create_userDetail(user: User) -> bool:
+    #check if there is detail for this user
+    if not hasattr(user, "userdetail"):
+        UserDetail.objects.create(
+                user=user,
+                )
+        return True
+    return False
